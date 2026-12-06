@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting to Sunrise Plaza Mall (Est. 1994)</title>
+  <script>
+    (function () {
+      var p = (window.location.pathname || "/").replace(/^\/lazy-90s-mall/, "").replace(/^\/+/, "");
+      var slug = p ? p.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48) : "legacy";
+      var base = window.location.pathname.indexOf("/lazy-90s-mall") === 0 ? "/lazy-90s-mall/" : "/";
+      window.location.replace(base + "?utm_source=legacy_redirect&utm_medium=social&utm_campaign=" + encodeURIComponent(slug));
+    })();
+  </script>
+</head>
+<body>
+  <p>Walking you over to Sunrise Plaza Mall...</p>
+</body>
+</html>

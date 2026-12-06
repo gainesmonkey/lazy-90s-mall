@@ -6,23 +6,51 @@ function amzUrl(query) {
   return `https://www.amazon.com/s?k=${encodeURIComponent(query)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
 }
 
-// 1. Interactive Mall Floorplan + Side Directory Navigation
+// =========================================================================
+// 1. INTERACTIVE 1994 MALL FLOORPLAN + SIDE DIRECTORY NAVIGATION
+// =========================================================================
 const mapStores = document.querySelectorAll(".map-store");
 const legendRows = document.querySelectorAll(".legend-row");
 const panels = document.querySelectorAll(".store-panel");
+let shopHighlightTimer = null;
 
-function openStore(target) {
-  mapStores.forEach((s) => s.classList.toggle("active", s.dataset.store === target));
+function highlightRetailShop(shopSlug) {
+  document.querySelectorAll(".retail-card").forEach((c) => c.classList.remove("shop-highlight"));
+  if (!shopSlug) return;
+  const targetCard = document.getElementById(`shop-${shopSlug}`);
+  if (!targetCard) return;
+  targetCard.classList.add("shop-highlight");
+  targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  clearTimeout(shopHighlightTimer);
+  shopHighlightTimer = setTimeout(() => {
+    targetCard.classList.remove("shop-highlight");
+  }, 3200);
+}
+
+function openStore(target, shopSlug = null) {
+  if (!target) return;
+  mapStores.forEach((s) => {
+    if (target === "retail" && shopSlug) {
+      s.classList.toggle("active", s.dataset.store === "retail" && s.dataset.shop === shopSlug);
+    } else {
+      s.classList.toggle("active", s.dataset.store === target);
+    }
+  });
   legendRows.forEach((r) => r.classList.toggle("active", r.dataset.store === target));
   panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+
+  if (target === "retail" && shopSlug) {
+    requestAnimationFrame(() => highlightRetailShop(shopSlug));
+  }
 }
 
 mapStores.forEach((s) => {
-  s.addEventListener("click", () => openStore(s.dataset.store));
+  const activate = () => openStore(s.dataset.store, s.dataset.shop || null);
+  s.addEventListener("click", activate);
   s.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      openStore(s.dataset.store);
+      activate();
     }
   });
 });
@@ -31,173 +59,501 @@ legendRows.forEach((r) => {
   r.addEventListener("click", () => openStore(r.dataset.store));
 });
 
-// 2. Store 101: Timber's Video Palace (60s Rewind & Shelve Game)
-const VHS_TAPES = [
-  { title: "Speed (1994)", genre: "Action" },
-  { title: "Terminator 2 (1991)", genre: "Action" },
-  { title: "Die Hard with a Vengeance (1995)", genre: "Action" },
-  { title: "Point Break (1991)", genre: "Action" },
-  { title: "The Matrix (1999)", genre: "Action" },
-  { title: "Dumb and Dumber (1994)", genre: "Comedy" },
-  { title: "Wayne's World (1992)", genre: "Comedy" },
-  { title: "Happy Gilmore (1996)", genre: "Comedy" },
-  { title: "Office Space (1999)", genre: "Comedy" },
-  { title: "Tommy Boy (1995)", genre: "Comedy" },
-  { title: "Scream (1996)", genre: "Horror" },
-  { title: "The Blair Witch Project (1999)", genre: "Horror" },
-  { title: "Candyman (1992)", genre: "Horror" },
-  { title: "I Know What You Did Last Summer (1997)", genre: "Horror" },
-  { title: "The Sixth Sense (1999)", genre: "Horror" },
-];
+// =========================================================================
+// 2. SHARED 1990-1999 HISTORICAL DATA (CPI, PARTY DESK, TRIVIA, KIOSK)
+// =========================================================================
+// Historical US CPI-U annual average multipliers anchored to 2026 baseline (~323.1)
+const CPI_DATA = {
+  1990: { mult: 2.47, salary: 28000, rent: 465, gas: 1.16, pizza: 7.99, movie: 4.23 },
+  1991: { mult: 2.37, salary: 29000, rent: 485, gas: 1.14, pizza: 8.25, movie: 4.21 },
+  1992: { mult: 2.30, salary: 30000, rent: 500, gas: 1.13, pizza: 8.49, movie: 4.15 },
+  1993: { mult: 2.24, salary: 30500, rent: 515, gas: 1.11, pizza: 8.59, movie: 4.14 },
+  1994: { mult: 2.18, salary: 31200, rent: 530, gas: 1.11, pizza: 8.79, movie: 4.18 },
+  1995: { mult: 2.12, salary: 32000, rent: 550, gas: 1.15, pizza: 8.99, movie: 4.35 },
+  1996: { mult: 2.06, salary: 33200, rent: 565, gas: 1.23, pizza: 9.25, movie: 4.42 },
+  1997: { mult: 2.01, salary: 34500, rent: 585, gas: 1.23, pizza: 9.49, movie: 4.59 },
+  1998: { mult: 1.98, salary: 36000, rent: 605, gas: 1.06, pizza: 9.75, movie: 4.69 },
+  1999: { mult: 1.94, salary: 37500, rent: 625, gas: 1.17, pizza: 9.99, movie: 5.08 },
+};
 
-let vhsTimer = null;
-let vhsTimeLeft = 60;
-let vhsScore = 0;
-let vhsStreak = 0;
-let vhsBest = Number(localStorage.getItem("lazy_vhs_best") || 0);
-let currentTape = null;
-let tapeNeedsRewind = false;
+const YEARS_90S = {
+  1990: {
+    song: "Nothing Compares 2 U",
+    movie: "Home Alone",
+    gas: "$1.16",
+    ticket: "$4.23",
+    stamp: "$0.25",
+    tvShow: "The Fresh Prince of Bel-Air",
+    craze: "Super Soaker 50 & Game Boy",
+    slang: "Not! / Radical",
+    movies: ["Home Alone", "Goodfellas", "Total Recall"],
+    snacks: ["Dunkaroos", "Hi-C Ecto Cooler", "Bagel Bites"],
+    trivia: [
+      { q: "Which holiday comedy stayed #1 at the US box office for 12 straight weeks after debuting in November 1990?", a: "Home Alone, starring Macaulay Culkin." },
+      { q: "What iconic space telescope was launched aboard Space Shuttle Discovery in April 1990?", a: "The Hubble Space Telescope." },
+      { q: "Which animated sitcom aired its first full-length regular season episodes on Fox in early 1990?", a: "The Simpsons." },
+      { q: "Who won the 1990 NBA Finals MVP while leading the Detroit Pistons to back-to-back titles?", a: "Isiah Thomas." },
+      { q: "What rapper hit #1 on the Billboard Hot 100 in 1990 with 'Ice Ice Baby'?", a: "Vanilla Ice." },
+    ],
+  },
+  1991: {
+    song: "Smells Like Teen Spirit",
+    movie: "Terminator 2: Judgment Day",
+    gas: "$1.14",
+    ticket: "$4.21",
+    stamp: "$0.29",
+    tvShow: "Home Improvement",
+    craze: "Super Nintendo (SNES) Launch",
+    slang: "All That / Psyche!",
+    movies: ["Terminator 2", "Point Break", "The Silence of the Lambs"],
+    snacks: ["Gushers", "Crystal Pepsi", "3D Doritos"],
+    trivia: [
+      { q: "Which 1991 Nintendo 16-bit console launched in North America bundled with Super Mario World?", a: "The Super Nintendo Entertainment System (SNES)." },
+      { q: "What 1991 thriller swept the Big Five Academy Awards: Picture, Director, Actor, Actress, and Screenplay?", a: "The Silence of the Lambs." },
+      { q: "Which band released the landmark grunge album 'Nevermind' in September 1991?", a: "Nirvana." },
+      { q: "What animated Disney film became the first cartoon ever nominated for Best Picture in 1991?", a: "Beauty and the Beast." },
+      { q: "Which NBA superstar won his very first championship ring in June 1991?", a: "Michael Jordan (with the Chicago Bulls)." },
+    ],
+  },
+  1992: {
+    song: "End of the Road",
+    movie: "Aladdin",
+    gas: "$1.13",
+    ticket: "$4.15",
+    stamp: "$0.29",
+    tvShow: "Batman: The Animated Series",
+    craze: "Dream Team & Sonic the Hedgehog 2",
+    slang: "Schwing! / Booyah",
+    movies: ["Wayne's World", "Aladdin", "A League of Their Own"],
+    snacks: ["Fruit by the Foot", "Capri Sun", "Totino's Pizza Rolls"],
+    trivia: [
+      { q: "What legendary US men's basketball roster dominated the 1992 Barcelona Summer Olympics?", a: "The Dream Team." },
+      { q: "Which late-night talk show host retired from The Tonight Show in May 1992 after 30 years?", a: "Johnny Carson." },
+      { q: "Who voiced the Genie in Disney's highest-grossing film of 1992, Aladdin?", a: "Robin Williams." },
+      { q: "What mega shopping destination opened in Bloomington, Minnesota in August 1992?", a: "Mall of America." },
+      { q: "Which R&B vocal group set a Billboard record with 13 weeks at #1 for 'End of the Road'?", a: "Boyz II Men." },
+    ],
+  },
+  1993: {
+    song: "I Will Always Love You",
+    movie: "Jurassic Park",
+    gas: "$1.11",
+    ticket: "$4.14",
+    stamp: "$0.29",
+    tvShow: "The X-Files",
+    craze: "Mighty Morphin Power Rangers & Beanie Babies",
+    slang: "Da Bomb / Whoa",
+    movies: ["Jurassic Park", "The Sandlot", "Groundhog Day"],
+    snacks: ["Warheads", "Orbitz Soda", "Butterfinger BBs"],
+    trivia: [
+      { q: "Which Steven Spielberg blockbuster smashed box office records with digital dinosaurs in June 1993?", a: "Jurassic Park." },
+      { q: "What collectible plush line debuted from Ty Inc. in 1993 with its original nine animals?", a: "Beanie Babies." },
+      { q: "What iconic baseball quote from 1993's The Sandlot begins 'You're killing me...'?", a: "'You're killing me, Smalls!'" },
+      { q: "Which legendary sitcom aired its 11th and final season finale from a Boston bar in May 1993?", a: "Cheers." },
+      { q: "What martial arts superhero kids' show premiered on Fox Kids in August 1993?", a: "Mighty Morphin Power Rangers." },
+    ],
+  },
+  1994: {
+    song: "The Sign",
+    movie: "Forrest Gump",
+    gas: "$1.11",
+    ticket: "$4.18",
+    stamp: "$0.29",
+    tvShow: "Friends & ER",
+    craze: "Pogs, Slammers & PlayStation (Japan)",
+    slang: "As If / Whatever",
+    movies: ["Pulp Fiction", "Dumb and Dumber", "Speed"],
+    snacks: ["Pop-Tarts Crunch", "Snapple", "Lunchables"],
+    trivia: [
+      { q: "In the 1994 thriller Speed, how fast must the city bus stay above so the bomb does not arm?", a: "50 miles per hour." },
+      { q: "Which sitcom about six New Yorkers hanging out at Central Perk premiered in September 1994?", a: "Friends." },
+      { q: "What Swedish pop quartet topped the 1994 Billboard Year-End Hot 100 with 'The Sign'?", a: "Ace of Base." },
+      { q: "What online bookstore was founded in a Bellevue, Washington garage in July 1994?", a: "Amazon." },
+      { q: "What animated Disney musical featuring 'Circle of Life' roared into theaters in June 1994?", a: "The Lion King." },
+    ],
+  },
+  1995: {
+    song: "Gangsta's Paradise",
+    movie: "Toy Story",
+    gas: "$1.15",
+    ticket: "$4.35",
+    stamp: "$0.32",
+    tvShow: "Seinfeld",
+    craze: "Windows 95 & Sony PlayStation (US)",
+    slang: "Talk to the Hand / Phat",
+    movies: ["Toy Story", "Tommy Boy", "Jumanji"],
+    snacks: ["String Thing", "Fruitopia", "Combos"],
+    trivia: [
+      { q: "Which 1995 Pixar release was the first fully computer-animated feature film in cinema history?", a: "Toy Story." },
+      { q: "What Rolling Stones song was licensed by Microsoft to launch Windows 95 in August 1995?", a: "'Start Me Up'." },
+      { q: "What online auction site launched as AuctionWeb over Labor Day weekend in 1995?", a: "eBay." },
+      { q: "Which gray 32-bit CD game console debuted in North America in September 1995 for $299?", a: "The original Sony PlayStation." },
+      { q: "Which 1995 Beverly Hills teen comedy popularized the phrase 'As if!'?", a: "Clueless." },
+    ],
+  },
+  1996: {
+    song: "Macarena",
+    movie: "Independence Day",
+    gas: "$1.23",
+    ticket: "$4.42",
+    stamp: "$0.32",
+    tvShow: "3rd Rock from the Sun",
+    craze: "Nintendo 64 & Tickle Me Elmo",
+    slang: "Show Me the Money / Chill Pill",
+    movies: ["Independence Day", "Happy Gilmore", "Scream"],
+    snacks: ["Squeezit", "Clearly Canadian", "Cheez-Its"],
+    trivia: [
+      { q: "Which 64-bit game console launched in North America in September 1996 with Super Mario 64?", a: "The Nintendo 64 (N64)." },
+      { q: "What plush Sesame Street toy caused holiday store sellouts across the US in late 1996?", a: "Tickle Me Elmo." },
+      { q: "What 1996 sci-fi blockbuster featured massive alien ships hovering over major cities on July 4th?", a: "Independence Day." },
+      { q: "Which Spanish duo sparked a worldwide dance craze in 1996 with the Bayside Boys mix of 'Macarena'?", a: "Los del Rio." },
+      { q: "Which city hosted the 1996 Centennial Summer Olympic Games?", a: "Atlanta, Georgia." },
+    ],
+  },
+  1997: {
+    song: "MMMBop",
+    movie: "Titanic",
+    gas: "$1.23",
+    ticket: "$4.59",
+    stamp: "$0.32",
+    tvShow: "Buffy the Vampire Slayer",
+    craze: "Tamagotchi & GoldenEye 007",
+    slang: "Bling / My Bad",
+    movies: ["Men in Black", "Titanic", "Good Will Hunting"],
+    snacks: ["Wonder Ball", "Surge", "Ring Pops"],
+    trivia: [
+      { q: "What keychain digital pet from Bandai kept 1997 classrooms beeping during math class?", a: "Tamagotchi." },
+      { q: "Which 1997 N64 first-person shooter became the gold standard for four-player split-screen nights?", a: "GoldenEye 007." },
+      { q: "What DVD-by-mail company was founded in Scotts Valley, California in August 1997?", a: "Netflix." },
+      { q: "Which December 1997 James Cameron epic became the first movie to cross $1 billion worldwide?", a: "Titanic." },
+      { q: "Which band of three brothers from Tulsa, Oklahoma hit #1 in 1997 with 'MMMBop'?", a: "Hanson." },
+    ],
+  },
+  1998: {
+    song: "Too Close",
+    movie: "Saving Private Ryan",
+    gas: "$1.06",
+    ticket: "$4.69",
+    stamp: "$0.32",
+    tvShow: "That '70s Show",
+    craze: "Furby, iMac G3 & Pokemon Red/Blue",
+    slang: "Trippin' / Whack",
+    movies: ["The Truman Show", "Armageddon", "The Big Lebowski"],
+    snacks: ["French Toast Crunch", "Mistic", "Push Pops"],
+    trivia: [
+      { q: "What owl-like electronic talking toy became the hottest holiday gift of 1998?", a: "Furby." },
+      { q: "What translucent Bondi Blue desktop computer helped revive Apple in 1998?", a: "The iMac G3." },
+      { q: "Which search engine was officially incorporated in a Menlo Park garage in September 1998?", a: "Google." },
+      { q: "What two Game Boy RPG cartridges launched Pokemon fever in North America in September 1998?", a: "Pokemon Red and Pokemon Blue." },
+      { q: "Who won the 1998 MLB home run race with 70 homers, beating Roger Maris's single-season record?", a: "Mark McGwire." },
+    ],
+  },
+  1999: {
+    song: "Smooth",
+    movie: "The Matrix",
+    gas: "$1.17",
+    ticket: "$5.08",
+    stamp: "$0.33",
+    tvShow: "SpongeBob SquarePants",
+    craze: "Sega Dreamcast, Napster & Y2K Prep",
+    slang: "Y2K / Wassup!",
+    movies: ["The Matrix", "Office Space", "The Sixth Sense"],
+    snacks: ["Oreo O's", "Mountain Dew", "Cosmic Brownies"],
+    trivia: [
+      { q: "In the 1999 cult comedy Office Space, what color is Milton's prized Swingline stapler?", a: "Red." },
+      { q: "What Sega video game console launched on 9/9/99 with a built-in dial-up modem?", a: "The Sega Dreamcast." },
+      { q: "Which animated yellow sea sponge debuted on Nickelodeon in May 1999?", a: "SpongeBob SquarePants." },
+      { q: "In 1999's The Matrix, which color pill does Neo swallow to see how deep the rabbit hole goes?", a: "The red pill." },
+      { q: "What feared two-digit calendar rollover bug had people stockpiling bottled water before midnight?", a: "The Y2K Bug." },
+    ],
+  },
+};
 
-const elTime = document.getElementById("vhs-time");
-const elScore = document.getElementById("vhs-score");
-const elStreak = document.getElementById("vhs-streak");
-const elBest = document.getElementById("vhs-best");
-const elTitle = document.getElementById("vhs-title");
-const elStatus = document.getElementById("vhs-status");
-const btnStart = document.getElementById("btn-vhs-start");
-const btnRewind = document.getElementById("btn-vhs-rewind");
-const elAisles = document.getElementById("vhs-aisles");
-
-if (elBest && btnStart && btnRewind) {
-elBest.textContent = String(vhsBest);
-
-function nextTape() {
-  currentTape = VHS_TAPES[Math.floor(Math.random() * VHS_TAPES.length)];
-  tapeNeedsRewind = Math.random() < 0.55;
-  elTitle.textContent = currentTape.title;
-  if (tapeNeedsRewind) {
-    elStatus.textContent = "CUSTOMER DID NOT REWIND. Tap Rewind before shelving.";
-    btnRewind.classList.remove("hidden");
-    elAisles.classList.add("hidden");
-  } else {
-    elStatus.textContent = "Rewound and ready. Pick the right aisle.";
-    btnRewind.classList.add("hidden");
-    elAisles.classList.remove("hidden");
-  }
-}
-
-btnStart.addEventListener("click", () => {
-  clearInterval(vhsTimer);
-  vhsTimeLeft = 60;
-  vhsScore = 0;
-  vhsStreak = 0;
-  elTime.textContent = "60";
-  elScore.textContent = "0";
-  elStreak.textContent = "0";
-  btnStart.classList.add("hidden");
-  nextTape();
-  vhsTimer = setInterval(() => {
-    vhsTimeLeft -= 1;
-    elTime.textContent = String(vhsTimeLeft);
-    if (vhsTimeLeft <= 0) {
-      clearInterval(vhsTimer);
-      btnRewind.classList.add("hidden");
-      elAisles.classList.add("hidden");
-      btnStart.classList.remove("hidden");
-      btnStart.textContent = "Clock In Again";
-      if (vhsScore > vhsBest) {
-        vhsBest = vhsScore;
-        localStorage.setItem("lazy_vhs_best", String(vhsBest));
-        if (elBest && btnStart && btnRewind) {
-elBest.textContent = String(vhsBest);
-      }
-      elTitle.textContent = `SHIFT OVER: ${vhsScore} PTS`;
-      elStatus.textContent = "Gate is locked. Timber says not bad for a Friday night.";
-    }
-  }, 1000);
-});
-
-btnRewind.addEventListener("click", () => {
-  tapeNeedsRewind = false;
-  btnRewind.classList.add("hidden");
-  elAisles.classList.remove("hidden");
-  elStatus.textContent = "Rewound. Now shelve it fast.";
-});
-
-document.querySelectorAll(".aisle-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    if (!currentTape || vhsTimeLeft <= 0) return;
-    if (btn.dataset.genre === currentTape.genre) {
-      vhsStreak += 1;
-      vhsScore += 10 + Math.min(vhsStreak * 2, 20);
-    } else {
-      vhsStreak = 0;
-      vhsScore = Math.max(0, vhsScore - 5);
-    }
-    elScore.textContent = String(vhsScore);
-    elStreak.textContent = String(vhsStreak);
-    nextTape();
-  });
-});
-}
-
-// 3. Store 102: First National Inflation Bank
-const CPI_MULT = 2.12; // 1995 to 2026 approximate US CPI multiplier
+// =========================================================================
+// 3. SUITE 102: FIRST NATIONAL INFLATION BANK (1990-1999 + PNG RECEIPT)
+// =========================================================================
 const infForm = document.getElementById("inflation-form");
+const infYearSel = document.getElementById("inf-year");
+const infSalary = document.getElementById("inf-salary");
+const infRent = document.getElementById("inf-rent");
+const infGas = document.getElementById("inf-gas");
+const infPizza = document.getElementById("inf-pizza");
+const infMovie = document.getElementById("inf-movie");
 const receiptLines = document.getElementById("receipt-lines");
+const receiptSubtitle = document.getElementById("receipt-subtitle");
+const btnDownloadReceipt = document.getElementById("btn-download-receipt");
+
+const userTouchedBank = { salary: false, rent: false, gas: false, pizza: false, movie: false };
+
+function getBankState() {
+  const year = Number(infYearSel.value) || 1995;
+  const info = CPI_DATA[year] || CPI_DATA[1995];
+  const salary = Number(infSalary.value) || 0;
+  const rent = Number(infRent.value) || 0;
+  const gas = Number(infGas.value) || 0;
+  const pizza = Number(infPizza.value) || 0;
+  const movie = Number(infMovie.value) || 0;
+  return { year, mult: info.mult, salary, rent, gas, pizza, movie };
+}
+
+function syncBankLabels(year) {
+  document.getElementById("lbl-inf-salary").textContent = `${year} Annual Salary ($)`;
+  document.getElementById("lbl-inf-rent").textContent = `${year} Monthly Rent ($)`;
+  document.getElementById("lbl-inf-gas").textContent = `${year} Gallon of Gas ($)`;
+  document.getElementById("lbl-inf-pizza").textContent = `${year} Large Pizza ($)`;
+  document.getElementById("lbl-inf-movie").textContent = `${year} Movie Ticket ($)`;
+  btnDownloadReceipt.textContent = `Download ${year} vs. 2026 Receipt (PNG)`;
+}
 
 function renderInflation() {
-  const sal = Number(document.getElementById("inf-salary").value) || 0;
-  const rent = Number(document.getElementById("inf-rent").value) || 0;
-  const gas = Number(document.getElementById("inf-gas").value) || 0;
-  const pizza = Number(document.getElementById("inf-pizza").value) || 0;
+  const { year, mult, salary, rent, gas, pizza, movie } = getBankState();
+  const pctUp = Math.round((mult - 1) * 100);
+  syncBankLabels(year);
+  receiptSubtitle.textContent = `${year} vs. 2026 PURCHASING POWER (${mult.toFixed(2)}x CPI / +${pctUp}%)`;
 
   const rows = [
-    ["Salary Needed in 2026", `$${Math.round(sal * CPI_MULT).toLocaleString()}/yr`],
-    ["Equivalent 2026 Rent", `$${Math.round(rent * CPI_MULT).toLocaleString()}/mo`],
-    ["Equivalent 2026 Gas", `$${(gas * CPI_MULT).toFixed(2)}/gal`],
-    ["Equivalent 2026 Pizza", `$${(pizza * CPI_MULT).toFixed(2)}`],
+    [`${year} Salary ($${Math.round(salary).toLocaleString()})`, `$${Math.round(salary * mult).toLocaleString()}/yr`],
+    [`${year} Monthly Rent ($${Math.round(rent).toLocaleString()})`, `$${Math.round(rent * mult).toLocaleString()}/mo`],
+    [`${year} Gas ($${gas.toFixed(2)}/gal)`, `$${(gas * mult).toFixed(2)}/gal`],
+    [`${year} Large Pizza ($${pizza.toFixed(2)})`, `$${(pizza * mult).toFixed(2)}`],
+    [`${year} Movie Ticket ($${movie.toFixed(2)})`, `$${(movie * mult).toFixed(2)}`],
   ];
 
-  receiptLines.innerHTML = rows
-    .map(([k, v]) => `<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`)
-    .join("");
+  receiptLines.innerHTML =
+    rows.map(([k, v]) => `<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`).join("") +
+    `<div class="receipt-divider"></div>` +
+    `<div class="receipt-row receipt-row-total"><span>$100 in ${year} takes in 2026:</span><strong>$${(100 * mult).toFixed(2)}</strong></div>`;
 }
+
+infYearSel.addEventListener("change", () => {
+  const year = Number(infYearSel.value) || 1995;
+  const defs = CPI_DATA[year] || CPI_DATA[1995];
+  if (!userTouchedBank.salary) infSalary.value = String(defs.salary);
+  if (!userTouchedBank.rent) infRent.value = String(defs.rent);
+  if (!userTouchedBank.gas) infGas.value = defs.gas.toFixed(2);
+  if (!userTouchedBank.pizza) infPizza.value = defs.pizza.toFixed(2);
+  if (!userTouchedBank.movie) infMovie.value = defs.movie.toFixed(2);
+  renderInflation();
+});
+
+[
+  [infSalary, "salary"],
+  [infRent, "rent"],
+  [infGas, "gas"],
+  [infPizza, "pizza"],
+  [infMovie, "movie"],
+].forEach(([el, key]) => {
+  el.addEventListener("input", () => {
+    userTouchedBank[key] = true;
+    renderInflation();
+  });
+});
 
 infForm.addEventListener("submit", (e) => {
   e.preventDefault();
   renderInflation();
 });
+
+function downloadInflationReceipt() {
+  const { year, mult, salary, rent, gas, pizza, movie } = getBankState();
+  const pctUp = Math.round((mult - 1) * 100);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 680;
+  canvas.height = 920;
+  const ctx = canvas.getContext("2d");
+
+  // Warm Backdrop
+  ctx.fillStyle = "#e8dfd0";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Paper Receipt Body with Serrated Top & Bottom Edges
+  const rx = 44;
+  const rw = canvas.width - 88;
+  const topY = 38;
+  const botY = canvas.height - 38;
+  const tooth = 16;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = "#fffdf6";
+  ctx.beginPath();
+  ctx.moveTo(rx, topY + 10);
+  for (let x = rx; x < rx + rw; x += tooth) {
+    ctx.lineTo(x + tooth / 2, topY);
+    ctx.lineTo(Math.min(x + tooth, rx + rw), topY + 10);
+  }
+  ctx.lineTo(rx + rw, botY - 10);
+  for (let x = rx + rw; x > rx; x -= tooth) {
+    ctx.lineTo(x - tooth / 2, botY);
+    ctx.lineTo(Math.max(x - tooth, rx), botY - 10);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Header
+  ctx.fillStyle = "#184e3c";
+  ctx.textAlign = "center";
+  ctx.font = "900 28px Consolas, 'Courier New', monospace";
+  ctx.fillText("FIRST NATIONAL INFLATION BANK", canvas.width / 2, 108);
+
+  ctx.fillStyle = "#2c2a26";
+  ctx.font = "bold 16px Consolas, 'Courier New', monospace";
+  ctx.fillText("SUNRISE PLAZA MALL  |  SUITE 102  |  EST. 1994", canvas.width / 2, 138);
+
+  ctx.fillStyle = "#8c2438";
+  ctx.font = "bold 18px Consolas, 'Courier New', monospace";
+  ctx.fillText(`${year} vs. 2026 REALITY RECEIPT`, canvas.width / 2, 174);
+
+  // Dashed Rule Helper
+  const drawDash = (y) => {
+    ctx.save();
+    ctx.strokeStyle = "#4d473d";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(78, y);
+    ctx.lineTo(canvas.width - 78, y);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  drawDash(196);
+
+  // Meta Row
+  ctx.fillStyle = "#22201d";
+  ctx.font = "bold 16px Consolas, 'Courier New', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(`BASE YEAR: ${year}`, 82, 228);
+  ctx.textAlign = "right";
+  ctx.fillText(`US CPI FACTOR: ${mult.toFixed(2)}x (+${pctUp}%)`, canvas.width - 82, 228);
+
+  drawDash(248);
+
+  // Table Headers
+  ctx.fillStyle = "#5f5a50";
+  ctx.font = "bold 15px Consolas, 'Courier New', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("ITEM", 82, 282);
+  ctx.textAlign = "right";
+  ctx.fillText(`${year} PRICE`, 418, 282);
+  ctx.fillText("2026 EQUIV.", canvas.width - 82, 282);
+
+  drawDash(298);
+
+  const items = [
+    ["ANNUAL SALARY", `$${Math.round(salary).toLocaleString()}`, `$${Math.round(salary * mult).toLocaleString()}`],
+    ["MONTHLY RENT", `$${Math.round(rent).toLocaleString()}`, `$${Math.round(rent * mult).toLocaleString()}`],
+    ["GALLON OF GAS", `$${gas.toFixed(2)}`, `$${(gas * mult).toFixed(2)}`],
+    ["LARGE PIZZA", `$${pizza.toFixed(2)}`, `$${(pizza * mult).toFixed(2)}`],
+    ["MOVIE TICKET", `$${movie.toFixed(2)}`, `$${(movie * mult).toFixed(2)}`],
+  ];
+
+  let y = 342;
+  items.forEach(([label, oldVal, newVal]) => {
+    ctx.fillStyle = "#22201d";
+    ctx.font = "bold 19px Consolas, 'Courier New', monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(label, 82, y);
+
+    ctx.fillStyle = "#5f5a50";
+    ctx.font = "19px Consolas, 'Courier New', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(oldVal, 418, y);
+
+    ctx.fillStyle = "#184e3c";
+    ctx.font = "900 20px Consolas, 'Courier New', monospace";
+    ctx.fillText(newVal, canvas.width - 82, y);
+    y += 52;
+  });
+
+  drawDash(y - 10);
+
+  // Summary Box
+  const sumY = y + 12;
+  ctx.fillStyle = "#f4ebd9";
+  ctx.fillRect(78, sumY, canvas.width - 156, 86);
+  ctx.strokeStyle = "#8c2438";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(78, sumY, canvas.width - 156, 86);
+
+  ctx.fillStyle = "#8c2438";
+  ctx.textAlign = "center";
+  ctx.font = "bold 17px Consolas, 'Courier New', monospace";
+  ctx.fillText(`$100.00 OF ${year} PURCHASING POWER`, canvas.width / 2, sumY + 34);
+  ctx.font = "900 30px Consolas, 'Courier New', monospace";
+  ctx.fillText(`EQUALS $${(100 * mult).toFixed(2)} IN 2026`, canvas.width / 2, sumY + 70);
+
+  // Stamp & Cross-Sell Footnote
+  ctx.fillStyle = "#22201d";
+  ctx.font = "bold 15px Consolas, 'Courier New', monospace";
+  ctx.fillText("TELLER #04: APPROVED  |  KEEP THIS RECEIPT", canvas.width / 2, sumY + 126);
+  ctx.fillStyle = "#5f5a50";
+  ctx.font = "14px Consolas, 'Courier New', monospace";
+  ctx.fillText("Kids Money Smarts: FlannelFinanceClub.com ($29)", canvas.width / 2, sumY + 154);
+  ctx.fillText("Free Cash Flow Tools: suite.gainescapitalbooks.com", canvas.width / 2, sumY + 178);
+
+  // Retro Receipt Barcode
+  const barY = sumY + 202;
+  const pattern = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 2, 1, 2, 3, 1, 4];
+  let bx = 178;
+  ctx.fillStyle = "#1a1816";
+  pattern.forEach((w, idx) => {
+    if (idx % 2 === 0) {
+      ctx.fillRect(bx, barY, w * 3.5, 44);
+    }
+    bx += w * 4.4;
+  });
+
+  ctx.fillStyle = "#5f5a50";
+  ctx.font = "13px Consolas, 'Courier New', monospace";
+  ctx.fillText(`0 19940 ${year}0 20265  |  LAZYENT.COM`, canvas.width / 2, barY + 64);
+
+  const link = document.createElement("a");
+  link.download = `inflation-receipt-${year}-vs-2026.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+btnDownloadReceipt.addEventListener("click", downloadInflationReceipt);
 renderInflation();
 
-// 4. Shared 1990-1999 Data (Party Desk + Time-Capsule Kiosk)
-const YEARS_90S = {
-  1990: { song: "Nothing Compares 2 U", movie: "Home Alone", gas: "$1.16", movies: ["Home Alone", "Goodfellas", "Total Recall"], snacks: ["Dunkaroos", "Surge / Hi-C Ecto Cooler", "Bagel Bites"] },
-  1991: { song: "Smells Like Teen Spirit", movie: "Terminator 2", gas: "$1.14", movies: ["Terminator 2", "Point Break", "Silence of the Lambs"], snacks: ["Gushers", "Crystal Pepsi", "3D Doritos"] },
-  1992: { song: "End of the Road", movie: "Aladdin", gas: "$1.13", movies: ["Wayne's World", "Aladdin", "A League of Their Own"], snacks: ["Fruit by the Foot", "Capri Sun", "Pizza Rolls"] },
-  1993: { song: "I Will Always Love You", movie: "Jurassic Park", gas: "$1.11", movies: ["Jurassic Park", "The Sandlot", "Groundhog Day"], snacks: ["Warheads", "Orbitz Soda", "Butterfinger BBs"] },
-  1994: { song: "The Sign", movie: "Forrest Gump", gas: "$1.11", movies: ["Pulp Fiction", "Dumb and Dumber", "Speed"], snacks: ["Pop-Tarts Crunch", "Snapple", "Lunchables"] },
-  1995: { song: "Gangsta's Paradise", movie: "Toy Story", gas: "$1.15", movies: ["Toy Story", "Tommy Boy", "Jumanji"], snacks: ["String Thing", "Zima / Fruitopia", "Combos"] },
-  1996: { song: "Macarena", movie: "Independence Day", gas: "$1.23", movies: ["Independence Day", "Happy Gilmore", "Scream"], snacks: ["Squeezit", "Clearly Canadian", "Cheez-Its"] },
-  1997: { song: "MMMBop", movie: "Titanic", gas: "$1.23", movies: ["Men in Black", "Titanic", "Good Will Hunting"], snacks: ["Wonder Ball", "Surge", "Ring Pops"] },
-  1998: { song: "Too Close", movie: "Saving Private Ryan", gas: "$1.06", movies: ["The Truman Show", "Armageddon", "The Big Lebowski"], snacks: ["French Toast Crunch", "Mistic", "Push Pops"] },
-  1999: { song: "Smooth", movie: "The Matrix", gas: "$1.17", movies: ["The Matrix", "Office Space", "The Sixth Sense"], snacks: ["Oreo O's", "Mountain Dew", "Cosmic Brownies"] },
-};
-
-// Store 103: 199X House Party Desk
+// =========================================================================
+// 4. SUITE 103: 199X HOUSE PARTY DESK (5 CLICK-TO-REVEAL TRIVIA + PRINT)
+// =========================================================================
 const partyYearsEl = document.getElementById("party-years");
 const partyOutputEl = document.getElementById("party-output");
+const btnPrintParty = document.getElementById("btn-print-party");
 
 function renderPartyYear(yr) {
   const d = YEARS_90S[yr];
-  partyYearsEl.querySelectorAll(".year-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.year) === yr));
+  partyYearsEl.querySelectorAll(".year-btn").forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.year) === yr);
+  });
+
   const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(`top hits ${yr}`)}`;
+  const triviaHtml = d.trivia
+    .map(
+      (item, idx) => `
+      <div class="trivia-item">
+        <div class="trivia-q"><span class="trivia-num">Q${idx + 1}</span>${item.q}</div>
+        <button type="button" class="trivia-toggle" data-trivia-idx="${idx}" aria-expanded="false">Reveal Answer</button>
+        <div class="trivia-answer hidden" id="trivia-ans-${idx}">Answer: ${item.a}</div>
+      </div>
+    `
+    )
+    .join("");
+
   partyOutputEl.innerHTML = `
     <div class="party-grid">
       <div class="party-card">
         <h3>${yr} SOUNDTRACK</h3>
         <p>Top Track: <strong>${d.song}</strong></p>
-        <a class="btn-outline" href="${spotifyUrl}" target="_blank" rel="noopener">Open ${yr} Hits on Spotify &rarr;</a>
+        <p>TV Hit: <strong>${d.tvShow}</strong></p>
+        <a class="btn-outline btn-sm no-print" href="${spotifyUrl}" target="_blank" rel="noopener">Open ${yr} Hits on Spotify &rarr;</a>
       </div>
       <div class="party-card">
         <h3>3 VHS MOVIES</h3>
@@ -205,18 +561,61 @@ function renderPartyYear(yr) {
       </div>
       <div class="party-card">
         <h3>90s SNACK TABLE</h3>
-        <ul>${d.snacks.map((s) => `<li><a href="${amzUrl(s + " 90s snack")}" target="_blank" rel="noopener" style="color:#18e0c8">${s}</a></li>`).join("")}</ul>
+        <ul>${d.snacks
+          .map(
+            (s) =>
+              `<li><a class="party-snack-link" href="${amzUrl(s + " 90s snack")}" target="_blank" rel="noopener">${s}</a></li>`
+          )
+          .join("")}</ul>
       </div>
       <div class="party-card">
-        <h3>QUICK TRIVIA</h3>
+        <h3>${yr} HOUSE RULES &amp; FACTS</h3>
         <ul>
           <li>Avg gas price in ${yr}: <strong>${d.gas}/gal</strong></li>
+          <li>Avg movie ticket: <strong>${d.ticket}</strong></li>
           <li>#1 Box Office hit: <strong>${d.movie}</strong></li>
           <li>Rule: Phones in a basket for 60 minutes.</li>
         </ul>
       </div>
     </div>
+
+    <div class="party-trivia-section">
+      <div class="party-trivia-head">
+        <h3>${yr} HOUSE PARTY TRIVIA (5 CLICK-TO-REVEAL Q&amp;As)</h3>
+        <button type="button" class="btn-outline btn-sm no-print" id="btn-toggle-all-trivia">Reveal All Answers</button>
+      </div>
+      <div class="trivia-list">
+        ${triviaHtml}
+      </div>
+    </div>
   `;
+
+  partyOutputEl.querySelectorAll(".trivia-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = btn.dataset.triviaIdx;
+      const ans = document.getElementById(`trivia-ans-${idx}`);
+      if (!ans) return;
+      const isHidden = ans.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Reveal Answer" : "Hide Answer";
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    });
+  });
+
+  const btnAll = document.getElementById("btn-toggle-all-trivia");
+  if (btnAll) {
+    let allShown = false;
+    btnAll.addEventListener("click", () => {
+      allShown = !allShown;
+      partyOutputEl.querySelectorAll(".trivia-answer").forEach((ans) => {
+        ans.classList.toggle("hidden", !allShown);
+      });
+      partyOutputEl.querySelectorAll(".trivia-toggle").forEach((btn) => {
+        btn.textContent = allShown ? "Hide Answer" : "Reveal Answer";
+        btn.setAttribute("aria-expanded", String(allShown));
+      });
+      btnAll.textContent = allShown ? "Hide All Answers" : "Reveal All Answers";
+    });
+  }
 }
 
 Object.keys(YEARS_90S).forEach((y) => {
@@ -230,8 +629,20 @@ Object.keys(YEARS_90S).forEach((y) => {
 });
 renderPartyYear(1994);
 
-// Store 104: Time-Capsule Kiosk (HTML5 Canvas)
+if (btnPrintParty) {
+  btnPrintParty.addEventListener("click", () => {
+    window.print();
+  });
+}
+
+// =========================================================================
+// 5. SUITE 104: THE TIME-CAPSULE KIOSK (VINTAGE 2-COLUMN BROADSHEET CANVAS)
+// =========================================================================
 const kioskYearSel = document.getElementById("kiosk-year");
+const kioskNameInput = document.getElementById("kiosk-name");
+const kioskOccSel = document.getElementById("kiosk-occasion");
+const kioskDedicationInput = document.getElementById("kiosk-dedication");
+
 Object.keys(YEARS_90S).forEach((y) => {
   const opt = document.createElement("option");
   opt.value = y;
@@ -240,66 +651,281 @@ Object.keys(YEARS_90S).forEach((y) => {
   kioskYearSel.appendChild(opt);
 });
 
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = "left") {
+  const words = String(text || "").trim().split(/\s+/);
+  let line = "";
+  let curY = y;
+  ctx.textAlign = align;
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line, x, curY);
+      line = words[i];
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, curY);
+    curY += lineHeight;
+  }
+  return curY;
+}
+
 function renderKioskPoster() {
   const canvas = document.getElementById("kiosk-canvas");
   const ctx = canvas.getContext("2d");
-  const name = (document.getElementById("kiosk-name").value || "LEGEND").toUpperCase();
+  const name = (kioskNameInput.value || "LEGEND").trim().toUpperCase();
   const yr = Number(kioskYearSel.value) || 1994;
-  const occ = document.getElementById("kiosk-occasion").value || "BORN IN";
+  const occ = kioskOccSel.value || "BORN IN";
+  const dedication = (kioskDedicationInput.value || "").trim();
   const d = YEARS_90S[yr];
+  const cpi = CPI_DATA[yr] || CPI_DATA[1994];
 
-  ctx.fillStyle = "#f4ebd9";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const W = canvas.width;
+  const H = canvas.height;
 
-  ctx.strokeStyle = "#1a1a1a";
-  ctx.lineWidth = 10;
-  ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
-  ctx.lineWidth = 3;
-  ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+  // Vintage Newsprint Paper Background + Subtle Edge Vignette
+  const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 760);
+  bgGrad.addColorStop(0, "#f7f0df");
+  bgGrad.addColorStop(1, "#e5d7bb");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#1a1a1a";
+  // Outer Broadsheet Double Borders
+  ctx.strokeStyle = "#1d1a16";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, W - 76, H - 76);
+
+  // Masthead Ear Boxes (Left & Right)
+  ctx.strokeStyle = "#1d1a16";
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(56, 56, 138, 62);
+  ctx.strokeRect(W - 194, 56, 138, 62);
+
+  ctx.fillStyle = "#1d1a16";
   ctx.textAlign = "center";
-  ctx.font = "bold 28px Georgia, serif";
-  ctx.fillText("THE SUNRISE PLAZA CHRONICLE  |  SPECIAL EDITION", 450, 96);
+  ctx.font = "bold 13px Georgia, serif";
+  ctx.fillText(`VOL. ${yr - 1900}  *  NO. 104`, 125, 80);
+  ctx.font = "italic 12px Georgia, serif";
+  ctx.fillText("Sunrise Plaza Mall", 125, 102);
 
-  ctx.fillRect(60, 114, 780, 4);
+  ctx.font = "bold 13px Georgia, serif";
+  ctx.fillText("PRICE: 50 CENTS", W - 125, 80);
+  ctx.font = "italic 12px Georgia, serif";
+  ctx.fillText("Collector's Issue", W - 125, 102);
 
-  ctx.font = "bold 74px Georgia, serif";
-  ctx.fillText(`${occ} ${yr}`, 450, 210);
+  // Classic Broadsheet Masthead Title
+  ctx.fillStyle = "#181512";
+  ctx.font = "900 36px Georgia, 'Times New Roman', serif";
+  ctx.fillText("THE SUNRISE PLAZA", W / 2, 86);
+  ctx.font = "900 28px Georgia, 'Times New Roman', serif";
+  ctx.fillText("CHRONICLE", W / 2, 118);
 
-  ctx.fillStyle = "#b8255f";
-  ctx.font = "bold 62px Georgia, serif";
-  ctx.fillText(name, 450, 290);
+  // Dateline Bar
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillRect(56, 132, W - 112, 4);
+  ctx.fillRect(56, 166, W - 112, 2);
+  ctx.font = "bold 14px Georgia, serif";
+  ctx.fillText(`ESTABLISHED 1994   |   YEAR IN REVIEW: ${yr}   |   SPECIAL FRONT-PAGE EDITION`, W / 2, 155);
 
-  ctx.fillStyle = "#1a1a1a";
-  ctx.fillRect(60, 326, 780, 3);
+  // Main Occasion Banner Headline
+  ctx.fillStyle = "#181512";
+  ctx.font = "900 66px Georgia, 'Times New Roman', serif";
+  ctx.fillText(`${occ} ${yr}`, W / 2, 240);
 
+  // Featured Name Ribbon
+  ctx.fillStyle = "#8c2438";
+  ctx.fillRect(76, 260, W - 152, 74);
+  ctx.strokeStyle = "#1d1a16";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(76, 260, W - 152, 74);
+
+  ctx.fillStyle = "#fffaf0";
+  let nameSize = 52;
+  ctx.font = `900 ${nameSize}px Georgia, 'Times New Roman', serif`;
+  while (ctx.measureText(name).width > W - 196 && nameSize > 26) {
+    nameSize -= 2;
+    ctx.font = `900 ${nameSize}px Georgia, 'Times New Roman', serif`;
+  }
+  ctx.fillText(name, W / 2, 314);
+
+  // Custom Dedication Deck
+  let colsTopY = 368;
+  if (dedication) {
+    ctx.fillStyle = "#2d2822";
+    ctx.font = "italic 21px Georgia, serif";
+    const endY = wrapCanvasText(ctx, `"${dedication}"`, W / 2, 368, W - 160, 28, "center");
+    colsTopY = Math.max(404, endY + 12);
+  }
+
+  // Horizontal Rule Above 2-Column Broadsheet Body
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillRect(56, colsTopY, W - 112, 3);
+  const bodyTop = colsTopY + 26;
+  const bodyBottom = H - 106;
+
+  // Vertical Center Column Divider
+  ctx.fillRect(W / 2 - 1, bodyTop - 10, 2, bodyBottom - bodyTop + 10);
+
+  // ---------------- LEFT COLUMN (x: 64 to 428) ----------------
+  const leftX = 66;
+  const leftW = 360;
+  let ly = bodyTop + 14;
+
+  // Section 1: Box Office & Radio
+  ctx.fillStyle = "#184e3c";
+  ctx.fillRect(leftX, ly - 22, leftW, 32);
+  ctx.fillStyle = "#fffaf0";
   ctx.textAlign = "left";
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText(`#1 MOVIE IN ${yr}:`, 84, 410);
-  ctx.font = "28px Georgia, serif";
-  ctx.fillText(d.movie, 84, 452);
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText(`BOX OFFICE & RADIO IN ${yr}`, leftX + 12, ly);
+  ly += 36;
 
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText(`#1 SONG ON THE RADIO:`, 84, 530);
-  ctx.font = "28px Georgia, serif";
-  ctx.fillText(d.song, 84, 572);
+  ctx.fillStyle = "#181512";
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText("#1 BOX OFFICE HIT:", leftX, ly);
+  ly += 24;
+  ctx.font = "21px Georgia, serif";
+  ly = wrapCanvasText(ctx, d.movie, leftX, ly, leftW, 26, "left") + 10;
 
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText(`AVERAGE GALLON OF GAS:`, 84, 650);
-  ctx.font = "28px Georgia, serif";
-  ctx.fillText(`${d.gas} per gallon`, 84, 692);
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText("#1 RADIO TRACK:", leftX, ly);
+  ly += 24;
+  ctx.font = "21px Georgia, serif";
+  ly = wrapCanvasText(ctx, d.song, leftX, ly, leftW, 26, "left") + 10;
 
-  ctx.font = "bold 30px Georgia, serif";
-  ctx.fillText(`TOP VHS RENTALS:`, 84, 770);
-  ctx.font = "26px Georgia, serif";
-  ctx.fillText(d.movies.join("  /  "), 84, 812);
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText("FRIDAY NIGHT VHS PICKS:", leftX, ly);
+  ly += 24;
+  ctx.font = "18px Georgia, serif";
+  d.movies.forEach((m) => {
+    ctx.fillText(`*  ${m}`, leftX + 6, ly);
+    ly += 25;
+  });
 
+  // Rule between left column boxes
+  ly += 10;
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillRect(leftX, ly, leftW, 2);
+  ly += 34;
+
+  // Section 2: Cost of Living Ledger
+  ctx.fillStyle = "#244573";
+  ctx.fillRect(leftX, ly - 22, leftW, 32);
+  ctx.fillStyle = "#fffaf0";
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText(`COST OF LIVING LEDGER (${yr})`, leftX + 12, ly);
+  ly += 38;
+
+  const ledger = [
+    ["Gallon of Regular Gas", d.gas],
+    ["Average Movie Ticket", d.ticket],
+    ["First-Class Mail Stamp", d.stamp],
+    ["Typical Monthly Rent", `$${cpi.rent}/mo`],
+    ["2026 Inflation Factor", `${cpi.mult.toFixed(2)}x`],
+  ];
+
+  ledger.forEach(([k, v]) => {
+    ctx.fillStyle = "#22201d";
+    ctx.font = "17px Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.fillText(k, leftX, ly);
+    ctx.font = "bold 18px Georgia, serif";
+    ctx.textAlign = "right";
+    ctx.fillText(v, leftX + leftW, ly);
+    ctx.strokeStyle = "#bfb194";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(leftX, ly + 8);
+    ctx.lineTo(leftX + leftW, ly + 8);
+    ctx.stroke();
+    ly += 34;
+  });
+
+  // ---------------- RIGHT COLUMN (x: 474 to 834) ----------------
+  const rightX = 474;
+  const rightW = 360;
+  let ry = bodyTop + 14;
+
+  // Section 1: Culture Snapshot
+  ctx.fillStyle = "#8c2438";
+  ctx.fillRect(rightX, ry - 22, rightW, 32);
+  ctx.fillStyle = "#fffaf0";
+  ctx.textAlign = "left";
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText(`${yr} CULTURE SNAPSHOT`, rightX + 12, ry);
+  ry += 36;
+
+  const snapshot = [
+    ["MUST-SEE TV:", d.tvShow],
+    ["BIGGEST CRAZE:", d.craze],
+    ["SLANG WATCH:", d.slang],
+    ["SNACK TABLE:", d.snacks.join(", ")],
+  ];
+
+  snapshot.forEach(([heading, val]) => {
+    ctx.fillStyle = "#181512";
+    ctx.font = "bold 16px Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.fillText(heading, rightX, ry);
+    ry += 22;
+    ctx.fillStyle = "#2c2822";
+    ctx.font = "18px Georgia, serif";
+    ry = wrapCanvasText(ctx, val, rightX, ry, rightW, 24, "left") + 12;
+  });
+
+  // Rule
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillRect(rightX, ry, rightW, 2);
+  ry += 32;
+
+  // Section 2: Special Broadsheet Dispatch Story
+  ctx.fillStyle = "#181512";
+  ctx.textAlign = "left";
+  ctx.font = "bold 20px Georgia, serif";
+  ctx.fillText("SPECIAL FRONT-PAGE DISPATCH", rightX, ry);
+  ry += 28;
+
+  const occPhraseMap = {
+    "BORN IN": `arrived on the scene in ${yr}`,
+    "CLASS OF": `walked across the stage with the legendary Class of ${yr}`,
+    "SURVIVED": `made it through ${yr} with style and zero Wi-Fi`,
+    "MARRIED IN": `tied the knot in ${yr} while the radio played "${d.song}"`,
+  };
+  const occPhrase = occPhraseMap[occ] || `made headlines in ${yr}`;
+
+  // Classic Broadsheet Drop Cap Box
+  ctx.fillStyle = "#184e3c";
+  ctx.fillRect(rightX, ry - 6, 44, 48);
+  ctx.fillStyle = "#fffaf0";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#555";
-  ctx.font = "italic 22px Georgia, serif";
-  ctx.fillText("Printed at The Time-Capsule Kiosk  |  lazyent.com", 450, 1085);
+  ctx.font = "900 34px Georgia, serif";
+  ctx.fillText("I", rightX + 22, ry + 30);
+
+  ctx.fillStyle = "#22201d";
+  ctx.font = "17px Georgia, serif";
+  const lead1 = `n a year when gas ran ${d.gas} a gallon and movie fans lined up around the block for ${d.movie},`;
+  const nextY = wrapCanvasText(ctx, lead1, rightX + 54, ry + 12, rightW - 54, 24, "left");
+  const lead2 = `${name} ${occPhrase}. Back then, malls had fountains, VHS tapes needed rewinding, and Friday nights belonged to Sunrise Plaza.`;
+  wrapCanvasText(ctx, lead2, rightX, Math.max(nextY + 4, ry + 54), rightW, 24, "left");
+
+  // Footer Colophon
+  ctx.fillStyle = "#1d1a16";
+  ctx.fillRect(56, H - 94, W - 112, 3);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#4d473d";
+  ctx.font = "italic bold 19px Georgia, serif";
+  ctx.fillText("Printed at The Time-Capsule Kiosk  |  Suite 104  |  lazyent.com", W / 2, H - 58);
 }
+
+[kioskNameInput, kioskYearSel, kioskOccSel, kioskDedicationInput].forEach((el) => {
+  el.addEventListener("input", renderKioskPoster);
+  el.addEventListener("change", renderKioskPoster);
+});
 
 document.getElementById("btn-kiosk-render").addEventListener("click", renderKioskPoster);
 document.getElementById("btn-kiosk-download").addEventListener("click", () => {
@@ -312,79 +938,237 @@ document.getElementById("btn-kiosk-download").addEventListener("click", () => {
 });
 renderKioskPoster();
 
-// 5. Store 105: Parody Retail Wing (Amazon Associates)
+// =========================================================================
+// 6. SUITE 105: PARODY RETAIL WING (6 STORES x 4 ITEMS = 24 AMAZON LINKS)
+// =========================================================================
 const PARODY_STORES = [
   {
+    slug: "brokebuster",
+    suite: "SUITE 105A",
     name: "Broke-Buster Retro Media",
-    desc: "Classic 90s box sets, VHS nostalgia decor, and movie night essentials.",
+    desc: "Be kind, please rewind. Classic 90s box sets, VHS decor, and Friday night movie gear.",
     items: [
       ["90s Classic Movie Blu-ray Box Sets", "90s movie collection blu ray box set"],
-      ["Retro VHS Storage & Lamps", "retro vhs tape lamp decor"],
-      ["Microwave Popcorn Popper Bowl", "retro movie night popcorn popper"],
+      ["Retro VHS Tape Lamp & Shelf Decor", "retro vhs tape lamp decor"],
+      ["Stovetop & Microwave Popcorn Popper", "retro movie night popcorn popper bowl"],
+      ["90s Cult Classic Movie Poster Pack", "90s movie posters wall decor"],
     ],
   },
   {
+    slug: "radioshackled",
+    suite: "SUITE 105B",
     name: "RadioShackled Electronics",
-    desc: "Pocket retro handhelds, cassette players, and desk gadgets.",
+    desc: "We still ask for your zip code at checkout. Pocket retro handhelds, cassette decks, and desk tech.",
     items: [
       ["Retro Handheld Game Consoles", "anbernic retro handheld game console"],
-      ["Portable Cassette Players", "portable cassette tape player walkman style"],
-      ["90s Digital Retro Watches", "casio retro digital watch 90s"],
+      ["Portable Cassette Tape Players", "portable cassette tape player walkman style"],
+      ["Classic 90s Digital Wristwatches", "casio retro digital watch 90s"],
+      ["Mini Tabletop Arcade Machines", "my arcade retro mini arcade machine"],
     ],
   },
   {
+    slug: "kbish",
+    suite: "SUITE 105C",
     name: "KB-ish Toy Vault",
-    desc: "Board games, handheld virtual pets, and 90s collectibles.",
+    desc: "Stacked to the ceiling with board games, keychain pets, and living-room trivia classics.",
     items: [
-      ["Classic 90s Board Games", "classic 90s board games family"],
+      ["Classic 90s Family Board Games", "classic 90s board games family"],
       ["Tamagotchi Original Digital Pets", "tamagotchi original 90s"],
-      ["90s Trivia Card Games", "90s trivia card game"],
+      ["90s Nostalgia Trivia Card Games", "90s trivia card game"],
+      ["Retro 90s Water Ring Toss & Fidget Toys", "retro 90s toys nostalgia gift"],
     ],
   },
   {
-    name: "Food Court Snack Bar",
-    desc: "90s candy variety boxes and throwback sodas delivered to your door.",
+    slug: "samscds",
+    suite: "SUITE 105E",
+    name: "Sam's Slightly Used CDs",
+    desc: "12 CDs for a penny (plus shipping). Vinyl reissues, CD binders, and retro boomboxes.",
     items: [
-      ["90s Retro Candy Nostalgia Box", "90s retro candy gift box"],
-      ["Dunkaroos & Throwback Snacks", "90s throwback snacks variety pack"],
-      ["90s Ceramic Coffee Mugs", "90s nostalgia coffee mug"],
+      ["90s Rock & Grunge Greatest Hits Vinyl", "90s grunge rock greatest hits vinyl record"],
+      ["Portable Retro CD Boombox Player", "retro portable cd player boombox bluetooth"],
+      ["Classic Zippered 90s CD Binder Case", "zippered cd storage binder case 90s"],
+      ["90s Hip-Hop & R&B Classics Vinyl", "90s hip hop classics vinyl record"],
+    ],
+  },
+  {
+    slug: "hotishtopic",
+    suite: "SUITE 105F",
+    name: "Hot-ish Topic Apparel",
+    desc: "Flannel shirts, windbreakers, band tees, and neon 90s throwback accessories.",
+    items: [
+      ["Heavyweight 90s Grunge Flannel Shirts", "mens heavyweight flannel shirt 90s grunge"],
+      ["Retro 90s Colorblock Windbreaker Jacket", "90s retro colorblock windbreaker jacket"],
+      ["Vintage 90s Graphic Band & Pop Culture Tees", "vintage 90s retro graphic t shirt"],
+      ["90s Bucket Hats & Retro Sunglasses Pack", "90s retro bucket hat sunglasses"],
+    ],
+  },
+  {
+    slug: "foodcourt",
+    suite: "SUITE 105D",
+    name: "Food Court Snack Bar",
+    desc: "Orange smoothies, Mall Pretzel vibes, and giant 90s candy variety boxes shipped right to your door.",
+    items: [
+      ["90s Retro Candy Nostalgia Gift Box", "90s retro candy gift box"],
+      ["Dunkaroos & Throwback Snack Variety Pack", "90s throwback snacks variety pack"],
+      ["Classic 90s Novelty Ceramic Coffee Mugs", "90s nostalgia coffee mug"],
+      ["Retro Soda & Root Beer Sampler Pack", "craft retro glass bottle soda variety pack"],
     ],
   },
 ];
 
 document.getElementById("retail-grid").innerHTML = PARODY_STORES.map(
   (s) => `
-    <div class="retail-card">
+    <div class="retail-card" id="shop-${s.slug}" data-shop-card="${s.slug}">
+      <span class="retail-suite-tag">${s.suite}</span>
       <h3>${s.name}</h3>
       <p>${s.desc}</p>
       <div class="retail-links">
-        ${s.items.map(([label, q]) => `<a href="${amzUrl(q)}" target="_blank" rel="noopener">${label} &rarr;</a>`).join("")}
+        ${s.items
+          .map(([label, q]) => `<a href="${amzUrl(q)}" target="_blank" rel="noopener">${label} &rarr;</a>`)
+          .join("")}
       </div>
     </div>
   `
 ).join("");
 
-// 6. Clickable 1994 Wall Payphone Easter Egg
-const PAYPHONE_GAGS = [
-  "OPERATOR: You have a collect call from... 'MomComePickMeUpAtTheMall'. Press 1 to accept.",
-  "MOM: Be home by 10:00 PM. If you make me drive back out to Sunrise Plaza, you're grounded till Easter.",
-  "DIAL-UP MODEM: *BEEEE-DOOOO-KSHHHHHH-BZZZZZT* ... Your sister just picked up the kitchen phone.",
-  "TIMBER: Hey, you left your membership card on the counter. Also, Jurassic Park is 4 days overdue. That's $8.",
-  "PRANK CALLER: Hey, is your refrigerator running? Never mind, this is a payphone in 1994. Nice flannel, Timber.",
-];
-const payphoneEl = document.getElementById("mall-payphone");
-if (payphoneEl) {
-  let gagIdx = 0;
-  const triggerPayphone = () => {
-    const msg = PAYPHONE_GAGS[gagIdx % PAYPHONE_GAGS.length];
-    gagIdx += 1;
-    alert("1994 MALL PAYPHONE (25c)\n\n" + msg);
-  };
-  payphoneEl.addEventListener("click", triggerPayphone);
-  payphoneEl.addEventListener("keydown", (e) => {
+// =========================================================================
+// 7. 2 CLICKABLE 1994 WALL PAYPHONES (WEB AUDIO DIAL-TONE + DTMF + MODAL)
+// =========================================================================
+const PAYPHONE_LINES = {
+  west: {
+    location: "WEST CONCOURSE WALL PAYPHONE (OUTSIDE SUITE 101)",
+    title: "LINE 1: WEST WING PAYPHONE",
+    gags: [
+      "OPERATOR: You have a collect call from... 'MomComePickMeUpAtTimberVideo'. Press 1 to accept charges.",
+      "TIMBER: Hey, you left your laminated membership card on the counter. Also, Jurassic Park is 4 days overdue. That is $8.",
+      "DIAL-UP MODEM: *BEEEE-DOOOO-KSHHHHHH-BZZZZZT* ... Your little sister just picked up the kitchen extension.",
+      "MOM: Be home by 10:00 PM. If I have to drive the minivan back to Sunrise Plaza, you are grounded until Easter.",
+      "ARCADE KID: Dude, somebody just put their quarter up on the Tapper bezel. Get back over here before you lose next game!",
+    ],
+  },
+  east: {
+    location: "EAST CONCOURSE WALL PAYPHONE (BY FOOD COURT & BANK)",
+    title: "LINE 2: EAST WING PAYPHONE",
+    gags: [
+      "MALL SECURITY: Attention shopper, whoever parked a teal 1992 Geo Metro by the East Entrance left their headlights on.",
+      "WEATHER & TIME LINE: At the tone, the time will be 7:42 PM. Current temperature: 68 degrees and flannel-ready. *BEEP*",
+      "MOVIE PHONE: Hello and welcome to Sunrise Plaza Movie Line! Press 1 for Speed, press 2 for Forrest Gump, or stay on the line.",
+      "FOOD COURT PAGER: Your giant cinnamon pretzel order is up! Please stop feeding quarters to the Center Court fountain.",
+      "PRANK CALLER: Hey, is your refrigerator running? Never mind, you are calling from a mall wall payphone in 1994. Nice try.",
+    ],
+  },
+};
+
+let phoneAudioCtx = null;
+
+function ensurePhoneAudio() {
+  if (!phoneAudioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) phoneAudioCtx = new AudioCtx();
+  }
+  if (phoneAudioCtx && phoneAudioCtx.state === "suspended") {
+    phoneAudioCtx.resume();
+  }
+  return phoneAudioCtx;
+}
+
+function playDualTone(f1, f2, startOffset, duration, vol = 0.045) {
+  const ctx = ensurePhoneAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + startOffset;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+  gain.gain.setValueAtTime(vol, now + Math.max(0.015, duration - 0.015));
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  [f1, f2].forEach((freq) => {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  });
+  gain.connect(ctx.destination);
+}
+
+function playPayphoneRingSequence() {
+  try {
+    // 1. Metallic Quarter Coin Drop
+    playDualTone(2200, 3150, 0.0, 0.055, 0.04);
+    // 2. Authentic North American Dial Tone (350 Hz + 440 Hz)
+    playDualTone(350, 440, 0.08, 0.24, 0.04);
+    // 3. Three DTMF Touch-Tone Beeps (5-5-5)
+    playDualTone(770, 1336, 0.36, 0.075, 0.045);
+    playDualTone(697, 1209, 0.46, 0.075, 0.045);
+    playDualTone(852, 1477, 0.56, 0.09, 0.045);
+  } catch (_) {}
+}
+
+function playPayphoneHangup() {
+  try {
+    playDualTone(480, 620, 0.0, 0.07, 0.035);
+  } catch (_) {}
+}
+
+const payphoneModal = document.getElementById("payphone-modal");
+const payphoneLocEl = document.getElementById("payphone-loc");
+const payphoneTitleEl = document.getElementById("payphone-modal-title");
+const payphoneMsgEl = document.getElementById("payphone-msg");
+const btnPayphoneNext = document.getElementById("btn-payphone-next");
+const btnPayphoneClose = document.getElementById("btn-payphone-close");
+
+const payphoneIndices = { west: 0, east: 0 };
+let activePayphoneWing = "west";
+
+function openPayphoneModal(wing) {
+  activePayphoneWing = wing === "east" ? "east" : "west";
+  const bank = PAYPHONE_LINES[activePayphoneWing];
+  const idx = payphoneIndices[activePayphoneWing] % bank.gags.length;
+  payphoneIndices[activePayphoneWing] = idx + 1;
+
+  payphoneLocEl.textContent = bank.location;
+  payphoneTitleEl.textContent = bank.title;
+  payphoneMsgEl.textContent = bank.gags[idx];
+  payphoneModal.classList.remove("hidden");
+  playPayphoneRingSequence();
+}
+
+function closePayphoneModal() {
+  if (payphoneModal.classList.contains("hidden")) return;
+  payphoneModal.classList.add("hidden");
+  playPayphoneHangup();
+}
+
+function bindPayphoneElement(id, wing) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("click", () => openPayphoneModal(wing));
+  el.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      triggerPayphone();
+      openPayphoneModal(wing);
     }
   });
 }
+
+bindPayphoneElement("mall-payphone-west", "west");
+bindPayphoneElement("mall-payphone-east", "east");
+
+if (btnPayphoneNext) {
+  btnPayphoneNext.addEventListener("click", () => openPayphoneModal(activePayphoneWing));
+}
+if (btnPayphoneClose) {
+  btnPayphoneClose.addEventListener("click", closePayphoneModal);
+}
+if (payphoneModal) {
+  payphoneModal.addEventListener("click", (e) => {
+    if (e.target === payphoneModal) closePayphoneModal();
+  });
+}
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && payphoneModal && !payphoneModal.classList.contains("hidden")) {
+    closePayphoneModal();
+  }
+});
