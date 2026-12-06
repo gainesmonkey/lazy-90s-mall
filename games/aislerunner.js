@@ -886,51 +886,45 @@ window.LAZY_GAMES.aislerunner = (function () {
   }
 
   function drawQuarter(ctx, cx, cy, t, col, row) {
-    const phase = t * 4.4 + col * 0.55 + row * 0.72;
-    const cosP = Math.cos(phase);
-    const spin = Math.abs(cosP);
-    const rx = Math.max(1.8, 6.2 * spin);
-    const ry = 6.2;
-    const rimShift = cosP >= 0 ? 1.6 : -1.6;
+    // 32-bit Fluffy Buttered Movie Popcorn Kernel!
+    const bob = Math.sin(t * 3.6 + col * 0.65 + row * 0.8) * 1.1;
+    const py = cy + bob;
 
-    // Subtle warm floor glow underneath coin
-    ctx.fillStyle = "rgba(255, 210, 76, 0.14)";
+    // Subtle warm buttery glow on carpet
+    ctx.fillStyle = "rgba(255, 226, 130, 0.14)";
     ctx.beginPath();
-    ctx.arc(cx, cy + 1, 8.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy + 2, 8.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3D metallic thickness rim (shifts with rotation)
-    ctx.fillStyle = "#92400e";
+    // Crisp dark pixel outline silhouette
+    ctx.fillStyle = "#3b2307";
     ctx.beginPath();
-    ctx.ellipse(cx + rimShift * (1 - spin * 0.5), cy + 1, rx, ry, 0, 0, Math.PI * 2);
+    ctx.arc(cx - 3.2, py - 1.2, 4.1, 0, Math.PI * 2);
+    ctx.arc(cx + 3.2, py - 1.0, 3.9, 0, Math.PI * 2);
+    ctx.arc(cx, py - 3.4, 4.0, 0, Math.PI * 2);
+    ctx.arc(cx, py + 2.2, 3.8, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bright gold coin face with gradient
-    const faceGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-    faceGrad.addColorStop(0, "#fff3a1");
-    faceGrad.addColorStop(0.45, "#ffd24c");
-    faceGrad.addColorStop(1, "#d97706");
-    ctx.fillStyle = faceGrad;
+    // Fluffy ivory-cream popped lobes
+    ctx.fillStyle = "#fff8dc";
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.arc(cx - 3.0, py - 1.2, 3.1, 0, Math.PI * 2);
+    ctx.arc(cx + 3.0, py - 1.0, 2.9, 0, Math.PI * 2);
+    ctx.arc(cx, py - 3.2, 3.0, 0, Math.PI * 2);
+    ctx.arc(cx, py + 2.0, 2.8, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner milled quarter ring
-    if (rx > 3.2) {
-      ctx.strokeStyle = "rgba(146, 64, 14, 0.55)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // Warm golden melted-butter center kernel
+    ctx.fillStyle = "#f5b82e";
+    ctx.beginPath();
+    ctx.arc(cx, py - 0.2, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d97706";
+    ctx.fillRect(cx - 1, py + 0.5, 2, 1.8);
 
-    // Specular star shine glint when face catches light
-    if (spin > 0.72) {
-      const glintAlpha = (spin - 0.72) / 0.28;
-      ctx.fillStyle = `rgba(255, 255, 255, ${glintAlpha})`;
-      ctx.fillRect(cx - 1, cy - 5, 2, 4);
-      ctx.fillRect(cx - 2.5, cy - 3.5, 5, 1.5);
-    }
+    // Specular white highlight dot
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(cx - 2.6, py - 3.4, 1.8, 1.8);
   }
 
   function drawTopHud(ctx, api, t) {
@@ -964,16 +958,18 @@ window.LAZY_GAMES.aislerunner = (function () {
     ctx.fillStyle = "#ffd24c";
     ctx.fillText("VIDEO PALACE '94", 20, 22);
 
-    // Mini gold quarter icon + counter
-    ctx.fillStyle = "#ffd24c";
+    // Mini buttered popcorn icon + counter
+    ctx.fillStyle = "#fff8dc";
     ctx.beginPath();
-    ctx.arc(26, 34, 4.5, 0, Math.PI * 2);
+    ctx.arc(24, 34, 3.0, 0, Math.PI * 2);
+    ctx.arc(28, 34, 2.8, 0, Math.PI * 2);
+    ctx.arc(26, 31.5, 3.0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#fff9db";
-    ctx.fillRect(25, 31, 2, 2);
+    ctx.fillStyle = "#f5b82e";
+    ctx.fillRect(25, 33, 2, 2);
     ctx.fillStyle = "#93c5fd";
     ctx.font = "bold 11px Consolas, monospace";
-    ctx.fillText(`QUARTERS LEFT: ${dotsLeft}`, 36, 38);
+    ctx.fillText(`POPCORN LEFT: ${dotsLeft}`, 36, 38);
 
     // Center panel: Jolt Cola Rush Energy Gauge or Wave Marquee
     ctx.fillStyle = "rgba(10, 14, 34, 0.82)";

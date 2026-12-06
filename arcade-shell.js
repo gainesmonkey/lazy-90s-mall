@@ -13,7 +13,7 @@ window.LAZY_ARCADE = (function () {
     { id: "breaker", num: "05", name: "Rewind Breaker", spoof: "Arkanoid", tag: "Smash Late-Fee Bricks" },
     { id: "latefee", num: "06", name: "Late Fee Collector", spoof: "Paperboy", tag: "Skateboard Overdue Toss" },
     { id: "rampage", num: "07", name: "Food Court Rampage", spoof: "Rampage", tag: "Giant Timber Mall Smash" },
-    { id: "aislerunner", num: "08", name: "Aisle Runner 1994", spoof: "Pac-Man", tag: "Grab Quarters in Aisles" },
+    { id: "aislerunner", num: "08", name: "Aisle Runner 1994", spoof: "Pac-Man", tag: "Chomp Popcorn in Aisles" },
     { id: "lander", num: "09", name: "VCR Drop-Box Lander", spoof: "Lunar Lander", tag: "Soft-Land the Rented VCR" },
     { id: "y2k", num: "10", name: "Y2K Bug Defense", spoof: "Missile Command", tag: "Save the 6 Mall CRTs" },
   ];
