@@ -6,19 +6,29 @@ function amzUrl(query) {
   return `https://www.amazon.com/s?k=${encodeURIComponent(query)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
 }
 
-// 1. Directory Navigation
-const tiles = document.querySelectorAll(".store-tile");
+// 1. Interactive Mall Floorplan + Side Directory Navigation
+const mapStores = document.querySelectorAll(".map-store");
+const legendRows = document.querySelectorAll(".legend-row");
 const panels = document.querySelectorAll(".store-panel");
 
-tiles.forEach((tile) => {
-  tile.addEventListener("click", () => {
-    const target = tile.dataset.store;
-    tiles.forEach((t) => {
-      t.classList.toggle("active", t === tile);
-      t.setAttribute("aria-selected", String(t === tile));
-    });
-    panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+function openStore(target) {
+  mapStores.forEach((s) => s.classList.toggle("active", s.dataset.store === target));
+  legendRows.forEach((r) => r.classList.toggle("active", r.dataset.store === target));
+  panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+}
+
+mapStores.forEach((s) => {
+  s.addEventListener("click", () => openStore(s.dataset.store));
+  s.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openStore(s.dataset.store);
+    }
   });
+});
+
+legendRows.forEach((r) => {
+  r.addEventListener("click", () => openStore(r.dataset.store));
 });
 
 // 2. Store 101: Timber's Video Palace (60s Rewind & Shelve Game)

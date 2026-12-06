@@ -3,229 +3,308 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The 1994 Mall Directory | L.A.Z.Y. Entertainment</title>
-  <meta name="description" content="Walk through the 1994 illuminated mall directory. Play Timber's VHS arcade game, test your 1995 vs. 2026 inflation reality, generate a 199X house party, and browse retro nostalgia." />
+  <title>Sunrise Plaza Mall Directory (Est. 1994) | L.A.Z.Y. Entertainment</title>
+  <meta name="description" content="Walk through the 1994 backlit mall directory. Play Timber's VHS arcade game, test your 1995 vs. 2026 inflation reality, generate a 199X house party, and browse retro nostalgia." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="scanlines" aria-hidden="true"></div>
-
-  <header class="mall-header">
-    <div class="mall-header-inner">
-      <div class="mall-brand">
-        <span class="badge-est">EST. 1994</span>
-        <h1>SUNRISE PLAZA <span>MALL DIRECTORY</span></h1>
-        <p class="mall-sub">A L.A.Z.Y. Entertainment 90s Nostalgia Playground</p>
+  <div class="kiosk-outer">
+    <!-- Top Illuminated Mall Marquee -->
+    <header class="mall-marquee">
+      <div class="marquee-left">
+        <span class="mall-crest">EST. 1994</span>
+        <div>
+          <h1>SUNRISE PLAZA MALL</h1>
+          <p>LEVEL 1 DIRECTORY &amp; CONCOURSE MAP &bull; L.A.Z.Y. ENTERTAINMENT</p>
+        </div>
       </div>
-      <div class="you-are-here">
-        <span class="pulse-dot"></span>
-        <span>YOU ARE HERE: CENTER COURT</span>
+      <div class="marquee-right">
+        <span class="here-pill"><span class="here-star">&#9733;</span> YOU ARE HERE: CENTER COURT</span>
+        <span class="mall-hours">OPEN DAILY 10AM - 9PM</span>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="mall-shell">
-    <!-- Directory Navigation / Floorplan -->
-    <section class="directory-board" aria-label="Mall Directory">
-      <div class="board-top">
-        <h2>LEVEL 1 DIRECTORY &amp; FLOORPLAN</h2>
-        <span class="board-clock" id="mall-clock">FRI 8:45 PM</span>
+    <!-- Authentic Backlit Mall Directory Kiosk: SVG Floorplan + Numbered Legend -->
+    <section class="directory-kiosk" aria-label="1994 Mall Floorplan and Directory">
+      <div class="map-frame">
+        <div class="map-header-strip">
+          <span>NORTH CONCOURSE &uarr;</span>
+          <span>TAP ANY STORE ON THE MAP TO ENTER</span>
+          <span>LEVEL 1</span>
+        </div>
+
+        <svg class="mall-svg" viewBox="0 0 920 500" role="img" aria-label="Interactive 1994 Shopping Mall Floorplan">
+          <!-- Outer Mall Footprint -->
+          <rect x="16" y="16" width="888" height="468" rx="14" fill="#e9e1cf" stroke="#2c2a26" stroke-width="5"/>
+
+          <!-- Tiled Concourse Walkways (Cross Shape) -->
+          <path d="M 355 50 H 565 V 175 H 845 V 325 H 565 V 450 H 355 V 325 H 75 V 175 H 355 Z"
+                fill="#f8f4e8" stroke="#b9ae96" stroke-width="3"/>
+
+          <!-- Center Court Octagon & Fountain -->
+          <polygon points="405,190 515,190 550,225 550,275 515,310 405,310 370,275 370,225"
+                   fill="#e6f2ef" stroke="#184e3c" stroke-width="3"/>
+          <circle cx="460" cy="250" r="30" fill="#68b8c4" stroke="#184e3c" stroke-width="2.5"/>
+          <circle cx="460" cy="250" r="14" fill="#a8e0e8"/>
+          <text x="460" y="297" text-anchor="middle" class="map-micro">CENTER COURT FOUNTAIN</text>
+
+          <!-- Payphones / Restrooms / Entrances -->
+          <rect x="405" y="28" width="110" height="26" rx="4" fill="#2c2a26"/>
+          <text x="460" y="45" text-anchor="middle" class="map-entrance">NORTH ENTRANCE</text>
+
+          <rect x="405" y="446" width="110" height="26" rx="4" fill="#2c2a26"/>
+          <text x="460" y="463" text-anchor="middle" class="map-entrance">MAIN ENTRANCE</text>
+
+          <rect x="26" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#6f6758" stroke-width="1.5"/>
+          <text x="52" y="246" text-anchor="middle" class="map-utility">WC</text>
+          <text x="52" y="262" text-anchor="middle" class="map-utility">PHONE</text>
+
+          <rect x="842" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#6f6758" stroke-width="1.5"/>
+          <text x="868" y="246" text-anchor="middle" class="map-utility">FOOD</text>
+          <text x="868" y="262" text-anchor="middle" class="map-utility">COURT</text>
+
+          <!-- STORE 101: TIMBER'S VIDEO PALACE (Anchor NW) -->
+          <g class="map-store active" data-store="video" tabindex="0" role="button" aria-label="101 Timber's Video Palace">
+            <rect x="44" y="44" width="295" height="122" rx="6" class="store-shape shape-video"/>
+            <text x="62" y="72" class="map-num">101 &bull; ANCHOR</text>
+            <text x="62" y="102" class="map-title">TIMBER'S VIDEO PALACE</text>
+            <text x="62" y="126" class="map-sub">60s VHS Rewind Arcade + Channel</text>
+          </g>
+
+          <!-- STORE 102: FIRST NATIONAL INFLATION BANK (NE) -->
+          <g class="map-store" data-store="bank" tabindex="0" role="button" aria-label="102 First National Inflation Bank">
+            <rect x="581" y="44" width="295" height="122" rx="6" class="store-shape shape-bank"/>
+            <text x="599" y="72" class="map-num">102 &bull; SERVICES</text>
+            <text x="599" y="102" class="map-title">INFLATION BANK</text>
+            <text x="599" y="126" class="map-sub">1995 vs. 2026 Reality Check</text>
+          </g>
+
+          <!-- STORE 103: 199X HOUSE PARTY DESK (SW) -->
+          <g class="map-store" data-store="party" tabindex="0" role="button" aria-label="103 199X House Party Desk">
+            <rect x="44" y="336" width="295" height="120" rx="6" class="store-shape shape-party"/>
+            <text x="62" y="364" class="map-num">103 &bull; ENTERTAINMENT</text>
+            <text x="62" y="394" class="map-title">199X HOUSE PARTY DESK</text>
+            <text x="62" y="418" class="map-sub">Playlists, VHS Picks &amp; Trivia</text>
+          </g>
+
+          <!-- STORE 104: THE TIME-CAPSULE KIOSK (Center South Kiosk) -->
+          <g class="map-store" data-store="kiosk" tabindex="0" role="button" aria-label="104 The Time-Capsule Kiosk">
+            <rect x="380" y="346" width="160" height="86" rx="8" class="store-shape shape-kiosk"/>
+            <text x="460" y="370" text-anchor="middle" class="map-num">104 &bull; KIOSK</text>
+            <text x="460" y="394" text-anchor="middle" class="map-title-sm">TIME-CAPSULE</text>
+            <text x="460" y="414" text-anchor="middle" class="map-sub-sm">$15 Printable Poster</text>
+          </g>
+
+          <!-- STORE 105: PARODY RETAIL WING (SE) -->
+          <g class="map-store" data-store="retail" tabindex="0" role="button" aria-label="105 Parody Retail Wing">
+            <rect x="581" y="336" width="295" height="120" rx="6" class="store-shape shape-retail"/>
+            <text x="599" y="364" class="map-num">105 &bull; RETAIL WING</text>
+            <text x="599" y="394" class="map-title">PARODY RETAIL WING</text>
+            <text x="599" y="418" class="map-sub">Broke-Buster, RadioShackled &amp; More</text>
+          </g>
+
+          <!-- YOU ARE HERE STAR -->
+          <g class="you-here-pin">
+            <circle cx="460" cy="212" r="14" fill="rgba(214, 38, 60, 0.25)"/>
+            <circle cx="460" cy="212" r="7" fill="#d6263c" stroke="#fff" stroke-width="2"/>
+            <rect x="405" y="164" width="110" height="22" rx="4" fill="#d6263c"/>
+            <text x="460" y="179" text-anchor="middle" class="map-here-lbl">YOU ARE HERE</text>
+          </g>
+        </svg>
       </div>
 
-      <div class="store-grid" role="tablist">
-        <button class="store-tile active" data-store="video" role="tab" aria-selected="true">
-          <span class="store-num">101</span>
-          <span class="store-name">Timber's Video Palace</span>
-          <span class="store-tag">60s VHS Arcade Game</span>
+      <!-- Classic Side Directory Index -->
+      <aside class="directory-legend" aria-label="Store Index">
+        <div class="legend-title">STORE DIRECTORY</div>
+        <button class="legend-row active" data-store="video">
+          <span class="leg-code c-video">101</span>
+          <span class="leg-text"><strong>Timber's Video Palace</strong><small>60s VHS Arcade Game</small></span>
         </button>
-
-        <button class="store-tile" data-store="bank" role="tab" aria-selected="false">
-          <span class="store-num">102</span>
-          <span class="store-name">First National Inflation Bank</span>
-          <span class="store-tag">1995 vs. 2026 Reality Check</span>
+        <button class="legend-row" data-store="bank">
+          <span class="leg-code c-bank">102</span>
+          <span class="leg-text"><strong>First National Inflation Bank</strong><small>1995 vs. 2026 Calculator</small></span>
         </button>
-
-        <button class="store-tile" data-store="party" role="tab" aria-selected="false">
-          <span class="store-num">103</span>
-          <span class="store-name">199X House Party Desk</span>
-          <span class="store-tag">Playlist, Movies &amp; Trivia</span>
+        <button class="legend-row" data-store="party">
+          <span class="leg-code c-party">103</span>
+          <span class="leg-text"><strong>199X House Party Desk</strong><small>Playlists, Movies &amp; Trivia</small></span>
         </button>
-
-        <button class="store-tile" data-store="kiosk" role="tab" aria-selected="false">
-          <span class="store-num">104</span>
-          <span class="store-name">The Time-Capsule Kiosk</span>
-          <span class="store-tag">199X Printable Poster ($15)</span>
+        <button class="legend-row" data-store="kiosk">
+          <span class="leg-code c-kiosk">104</span>
+          <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>199X Printable Poster ($15)</small></span>
         </button>
-
-        <button class="store-tile" data-store="retail" role="tab" aria-selected="false">
-          <span class="store-num">105</span>
-          <span class="store-name">Parody Retail Wing</span>
-          <span class="store-tag">Retro Finds &amp; Gear</span>
+        <button class="legend-row" data-store="retail">
+          <span class="leg-code c-retail">105</span>
+          <span class="leg-text"><strong>Parody Retail Wing</strong><small>Curated 90s Retro Finds</small></span>
         </button>
-      </div>
+        <div class="legend-note">
+          <strong>MALL SECURITY NOTICE:</strong><br />
+          No rollerblades in Center Court. Please rewind all VHS rentals before 9:00 PM.
+        </div>
+      </aside>
     </section>
 
-    <!-- STORE 101: TIMBER'S VIDEO PALACE -->
-    <section class="store-panel active" id="panel-video">
-      <div class="panel-head">
-        <div>
-          <span class="panel-kicker">SUITE 101 &bull; ANCHOR STORE</span>
-          <h2>Timber's Video Palace</h2>
-          <p>Closing time is in 60 seconds. Rewind returned tapes and shelve them in the right aisle before the manager locks the gate.</p>
-        </div>
-        <a class="btn-outline" href="https://www.youtube.com/@Timberatthevideostore" target="_blank" rel="noopener">Watch Timber on YouTube &rarr;</a>
-      </div>
-
-      <div class="arcade-box">
-        <div class="arcade-hud">
-          <div class="hud-stat"><span>TIME</span><strong id="vhs-time">60</strong></div>
-          <div class="hud-stat"><span>SCORE</span><strong id="vhs-score">0</strong></div>
-          <div class="hud-stat"><span>STREAK</span><strong id="vhs-streak">0</strong></div>
-          <div class="hud-stat"><span>BEST</span><strong id="vhs-best">0</strong></div>
+    <!-- ACTIVE STORE INTERIOR -->
+    <main class="mall-interior">
+      <!-- STORE 101: TIMBER'S VIDEO PALACE -->
+      <section class="store-panel active" id="panel-video">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SUITE 101 &bull; ANCHOR STORE</span>
+            <h2>Timber's Video Palace</h2>
+            <p>Closing time is in 60 seconds. Rewind returned tapes and shelve them in the right aisle before the manager locks the gate.</p>
+          </div>
+          <a class="btn-outline" href="https://www.youtube.com/@Timberatthevideostore" target="_blank" rel="noopener">Watch Timber on YouTube &rarr;</a>
         </div>
 
-        <div class="vhs-stage" id="vhs-stage">
-          <div class="vhs-tape-card" id="vhs-tape-card">
-            <span class="vhs-label-top">BE KIND, PLEASE REWIND</span>
-            <h3 id="vhs-title">PRESS START TO CLOCK IN</h3>
-            <p id="vhs-status">Tap Start Shift to begin your 60-second video store shift.</p>
+        <div class="arcade-box">
+          <div class="arcade-hud">
+            <div class="hud-stat"><span>TIME</span><strong id="vhs-time">60</strong></div>
+            <div class="hud-stat"><span>SCORE</span><strong id="vhs-score">0</strong></div>
+            <div class="hud-stat"><span>STREAK</span><strong id="vhs-streak">0</strong></div>
+            <div class="hud-stat"><span>BEST</span><strong id="vhs-best">0</strong></div>
+          </div>
+
+          <div class="vhs-stage">
+            <div class="vhs-tape-card">
+              <span class="vhs-label-top">BE KIND, PLEASE REWIND</span>
+              <h3 id="vhs-title">PRESS START TO CLOCK IN</h3>
+              <p id="vhs-status">Tap Start Shift to begin your 60-second video store shift.</p>
+            </div>
+          </div>
+
+          <div class="vhs-controls">
+            <button class="btn-primary" id="btn-vhs-start">Start 60s Shift</button>
+            <button class="btn-gold hidden" id="btn-vhs-rewind">Rewind Tape (Tap!)</button>
+          </div>
+
+          <div class="aisle-buttons hidden" id="vhs-aisles">
+            <button class="aisle-btn" data-genre="Action">ACTION</button>
+            <button class="aisle-btn" data-genre="Comedy">COMEDY</button>
+            <button class="aisle-btn" data-genre="Horror">HORROR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STORE 102: FIRST NATIONAL INFLATION BANK -->
+      <section class="store-panel" id="panel-bank">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SUITE 102 &bull; FINANCIAL REALITY CHECK</span>
+            <h2>First National Inflation Bank</h2>
+            <p>Could you afford your 1995 life today? Plug in 1995 numbers and see the 2026 inflation-adjusted reality in 3 seconds.</p>
           </div>
         </div>
 
-        <div class="vhs-controls">
-          <button class="btn-neon" id="btn-vhs-start">Start 60s Shift</button>
-          <button class="btn-amber hidden" id="btn-vhs-rewind">Rewind Tape (Tap!)</button>
-        </div>
+        <div class="two-col">
+          <form class="card-form" id="inflation-form">
+            <label>
+              1995 Annual Salary ($)
+              <input type="number" id="inf-salary" value="32000" min="1000" step="500" />
+            </label>
+            <label>
+              1995 Monthly Rent ($)
+              <input type="number" id="inf-rent" value="550" min="50" step="25" />
+            </label>
+            <label>
+              1995 Gallon of Gas ($)
+              <input type="number" id="inf-gas" value="1.15" min="0.50" step="0.05" />
+            </label>
+            <label>
+              1995 Large Pizza ($)
+              <input type="number" id="inf-pizza" value="8.99" min="1" step="0.50" />
+            </label>
+            <button type="submit" class="btn-primary">Print 2026 Reality Receipt</button>
+          </form>
 
-        <div class="aisle-buttons hidden" id="vhs-aisles">
-          <button class="aisle-btn" data-genre="Action">ACTION</button>
-          <button class="aisle-btn" data-genre="Comedy">COMEDY</button>
-          <button class="aisle-btn" data-genre="Horror">HORROR</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STORE 102: FIRST NATIONAL INFLATION BANK -->
-    <section class="store-panel" id="panel-bank">
-      <div class="panel-head">
-        <div>
-          <span class="panel-kicker">SUITE 102 &bull; FINANCIAL REALITY CHECK</span>
-          <h2>First National Inflation Bank</h2>
-          <p>Could you afford your 1995 life today? Plug in 1995 numbers and see the 2026 inflation-adjusted reality in 3 seconds.</p>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <form class="card-form" id="inflation-form">
-          <label>
-            1995 Annual Salary ($)
-            <input type="number" id="inf-salary" value="32000" min="1000" step="500" />
-          </label>
-          <label>
-            1995 Monthly Rent ($)
-            <input type="number" id="inf-rent" value="550" min="50" step="25" />
-          </label>
-          <label>
-            1995 Gallon of Gas ($)
-            <input type="number" id="inf-gas" value="1.15" min="0.50" step="0.05" />
-          </label>
-          <label>
-            1995 Large Pizza ($)
-            <input type="number" id="inf-pizza" value="8.99" min="1" step="0.50" />
-          </label>
-          <button type="submit" class="btn-neon">Print 2026 Reality Receipt</button>
-        </form>
-
-        <div class="receipt-box" id="inflation-result">
-          <div class="receipt-header">
-            <strong>FIRST NATIONAL INFLATION BANK</strong>
-            <span>1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
-          </div>
-          <div class="receipt-lines" id="receipt-lines"></div>
-          <div class="cross-sell-stack">
-            <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family" target="_blank" rel="noopener">
-              <strong>Parents: Prep Your Kids for 2035 Prices</strong>
-              <span>Flannel Finance Club teaches kids real money smarts with zero subscriptions ($29 one-time). &rarr;</span>
-            </a>
-            <a class="cross-card" href="https://suite.gainescapitalbooks.com" target="_blank" rel="noopener">
-              <strong>Business Owners: See Your Real 13-Week Cash Flow</strong>
-              <span>Run free financial tools in the Gaines Fin Suite from Gaines Capital Books. &rarr;</span>
-            </a>
+          <div class="receipt-box">
+            <div class="receipt-header">
+              <strong>FIRST NATIONAL INFLATION BANK</strong>
+              <span>1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
+            </div>
+            <div class="receipt-lines" id="receipt-lines"></div>
+            <div class="cross-sell-stack">
+              <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family" target="_blank" rel="noopener">
+                <strong>Parents: Prep Your Kids for 2035 Prices</strong>
+                <span>Flannel Finance Club teaches kids real money smarts with zero subscriptions ($29 one-time). &rarr;</span>
+              </a>
+              <a class="cross-card" href="https://suite.gainescapitalbooks.com" target="_blank" rel="noopener">
+                <strong>Business Owners: See Your Real 13-Week Cash Flow</strong>
+                <span>Run free financial tools in the Gaines Fin Suite from Gaines Capital Books. &rarr;</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- STORE 103: 199X HOUSE PARTY DESK -->
-    <section class="store-panel" id="panel-party">
-      <div class="panel-head">
-        <div>
-          <span class="panel-kicker">SUITE 103 &bull; INSTANT THROWBACK PLANNER</span>
-          <h2>199X House Party Desk</h2>
-          <p>Pick any year from 1990 to 1999 to generate your instant playlist, 3 VHS movies, retro snack list, and 5 trivia questions.</p>
+      <!-- STORE 103: 199X HOUSE PARTY DESK -->
+      <section class="store-panel" id="panel-party">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SUITE 103 &bull; INSTANT THROWBACK PLANNER</span>
+            <h2>199X House Party Desk</h2>
+            <p>Pick any year from 1990 to 1999 to generate your instant playlist, 3 VHS movies, retro snack list, and trivia.</p>
+          </div>
         </div>
-      </div>
+        <div class="year-picker" id="party-years"></div>
+        <div id="party-output"></div>
+      </section>
 
-      <div class="year-picker" id="party-years"></div>
-      <div class="party-output" id="party-output"></div>
-    </section>
-
-    <!-- STORE 104: THE TIME-CAPSULE KIOSK -->
-    <section class="store-panel" id="panel-kiosk">
-      <div class="panel-head">
-        <div>
-          <span class="panel-kicker">SUITE 104 &bull; PRINTABLE GIFT STUDIO</span>
-          <h2>The Time-Capsule Kiosk</h2>
-          <p>Generate a custom 199X Birthday or Graduation Front-Page Poster in seconds. Preview free below.</p>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card-form">
-          <label>
-            Name on Headline
-            <input type="text" id="kiosk-name" value="MATT" maxlength="28" />
-          </label>
-          <label>
-            Select Year (1990 to 1999)
-            <select id="kiosk-year"></select>
-          </label>
-          <label>
-            Occasion
-            <select id="kiosk-occasion">
-              <option value="BORN IN">Born In</option>
-              <option value="CLASS OF">Class Of</option>
-              <option value="SURVIVED">Survived</option>
-            </select>
-          </label>
-          <button type="button" class="btn-neon" id="btn-kiosk-render">Refresh Poster Preview</button>
-          <button type="button" class="btn-amber" id="btn-kiosk-download">Download High-Res Poster ($15 Preview)</button>
-          <p class="fine-note">Stripe $15 checkout gate wires right here when ready for live launch.</p>
+      <!-- STORE 104: THE TIME-CAPSULE KIOSK -->
+      <section class="store-panel" id="panel-kiosk">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SUITE 104 &bull; PRINTABLE GIFT STUDIO</span>
+            <h2>The Time-Capsule Kiosk</h2>
+            <p>Generate a custom 199X Birthday or Graduation Front-Page Poster in seconds. Preview free below.</p>
+          </div>
         </div>
 
-        <div class="canvas-wrap">
-          <canvas id="kiosk-canvas" width="900" height="1160"></canvas>
+        <div class="two-col">
+          <div class="card-form">
+            <label>
+              Name on Headline
+              <input type="text" id="kiosk-name" value="MATT" maxlength="28" />
+            </label>
+            <label>
+              Select Year (1990 to 1999)
+              <select id="kiosk-year"></select>
+            </label>
+            <label>
+              Occasion
+              <select id="kiosk-occasion">
+                <option value="BORN IN">Born In</option>
+                <option value="CLASS OF">Class Of</option>
+                <option value="SURVIVED">Survived</option>
+              </select>
+            </label>
+            <button type="button" class="btn-primary" id="btn-kiosk-render">Refresh Poster Preview</button>
+            <button type="button" class="btn-gold" id="btn-kiosk-download">Download High-Res Poster ($15 Preview)</button>
+            <p class="fine-note">Stripe $15 checkout gate wires right here when ready for live launch.</p>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="kiosk-canvas" width="900" height="1160"></canvas>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- STORE 105: PARODY RETAIL WING -->
-    <section class="store-panel" id="panel-retail">
-      <div class="panel-head">
-        <div>
-          <span class="panel-kicker">SUITE 105 &bull; RETRO FINDS DIRECTORY</span>
-          <h2>The Parody Retail Wing</h2>
-          <p>Affectionate 90s parody storefronts curated with real retro gear, handhelds, board games, and snacks on Amazon.</p>
+      <!-- STORE 105: PARODY RETAIL WING -->
+      <section class="store-panel" id="panel-retail">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SUITE 105 &bull; RETRO FINDS DIRECTORY</span>
+            <h2>The Parody Retail Wing</h2>
+            <p>Affectionate 90s parody storefronts curated with real retro gear, handhelds, board games, and snacks on Amazon.</p>
+          </div>
         </div>
-      </div>
+        <div class="retail-grid" id="retail-grid"></div>
+      </section>
+    </main>
 
-      <div class="retail-grid" id="retail-grid"></div>
-    </section>
-  </main>
-
-  <footer class="mall-footer">
-    <p>&copy; 2026 Gaines Capital LLC. L.A.Z.Y. Entertainment is a brand of Gaines Capital LLC. All rights reserved. As an Amazon Associate, we earn from qualifying purchases.</p>
-  </footer>
+    <footer class="mall-footer">
+      <p>&copy; 2026 Gaines Capital LLC. L.A.Z.Y. Entertainment is a brand of Gaines Capital LLC. All rights reserved. As an Amazon Associate, we earn from qualifying purchases.</p>
+    </footer>
+  </div>
 
   <script src="./app.js"></script>
 </body>
