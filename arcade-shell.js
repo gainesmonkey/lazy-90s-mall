@@ -337,37 +337,40 @@ window.LAZY_ARCADE = (function () {
         return `
           <button type="button" class="cab-pill arcade-cabinet ${isActive ? "active" : ""}" data-cab="${c.id}" role="tab" aria-selected="${isActive ? "true" : "false"}">
             <span class="cab-now-playing" aria-hidden="true">NOW PLAYING</span>
-            <span class="cab-marquee">
-              <span class="cab-marquee-top">
-                <span class="cab-num">#${c.num}</span>
-                <span class="cab-led" aria-hidden="true"></span>
-              </span>
-              <strong class="cab-title">${c.name}</strong>
+            <span class="cab-marquee-art-box">
+              <img class="cab-marquee-img" src="./assets/marquees/${c.id}.jpg" alt="${c.name}" loading="lazy" />
+              <span class="cab-marquee-glass" aria-hidden="true"></span>
+              <span class="cab-num-badge">#${c.num}</span>
             </span>
             <span class="cab-bezel">
               <span class="cab-speaker-grille" aria-hidden="true"></span>
-              <span class="cab-crt">
+              <span class="cab-crt-square">
+                <span class="cab-crt-title">${c.name}</span>
                 <span class="cab-spoof-badge">${c.spoof.toUpperCase()}</span>
                 <small class="cab-crt-tag">${c.tag}</small>
+                <span class="cab-crt-prompt">INSERT 25&cent; &bull; CLICK TO PLAY</span>
               </span>
             </span>
-            <span class="cab-deck-shelf" aria-hidden="true">
-              <span class="cab-joystick">
-                <span class="cab-joy-base"></span>
-                <span class="cab-joy-stick"></span>
-                <span class="cab-joy-ball"></span>
+            <span class="cab-deck-3d" aria-hidden="true">
+              <span class="cab-deck-top">
+                <span class="cab-joy-3d">
+                  <span class="cab-joy-washer"></span>
+                  <span class="cab-joy-shaft"></span>
+                  <span class="cab-joy-sphere"></span>
+                </span>
+                <span class="cab-p1-btn">1P</span>
+                <span class="cab-btns-3d">
+                  <span class="cab-btn-3d cab-btn-3d-1"><span class="cab-btn-cap"></span></span>
+                  <span class="cab-btn-3d cab-btn-3d-2"><span class="cab-btn-cap"></span></span>
+                </span>
               </span>
-              <span class="cab-p1-dot"></span>
-              <span class="cab-buttons">
-                <span class="cab-btn cab-btn-1"></span>
-                <span class="cab-btn cab-btn-2"></span>
-              </span>
+              <span class="cab-deck-lip"></span>
             </span>
-            <span class="cab-lower" aria-hidden="true">
+            <span class="cab-base" aria-hidden="true">
               <span class="cab-side-stripe cab-side-left"></span>
-              <span class="cab-coin-door">
+              <span class="cab-coin-door-dual">
                 <span class="cab-coin-slot">25&cent;</span>
-                <span class="cab-coin-return"></span>
+                <span class="cab-coin-slot">25&cent;</span>
               </span>
               <span class="cab-side-stripe cab-side-right"></span>
             </span>

@@ -271,7 +271,9 @@ window.LAZY_GAMES.dialup = (function () {
     }
 
     const ratio = aliveList.length / 36;
-    const marchSpeed = (34 + (wave - 1) * 10) + (1 - ratio) * (115 + wave * 14);
+    // Authentic Space Invaders acceleration curve: deliberate & readable when full, frantic on the last few invaders!
+    const panicCurve = Math.pow(1 - ratio, 1.85);
+    const marchSpeed = (18 + (wave - 1) * 6) + panicCurve * (135 + wave * 12);
     const formationShift = marchDir * marchSpeed * dt;
 
     let hitWall = false;
@@ -288,7 +290,7 @@ window.LAZY_GAMES.dialup = (function () {
 
     if (hitWall) {
       marchDir *= -1;
-      const dropY = 16;
+      const dropY = 13;
       aliveList.forEach((e) => {
         e.homeY += dropY;
         e.homeX += marchDir * 6;

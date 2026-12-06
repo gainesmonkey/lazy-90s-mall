@@ -5,10 +5,10 @@
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
 window.LAZY_GAMES.stockroom = (function () {
-  const GRAVITY = 940;
+  const GRAVITY = 1080;
   const MOVE_SPEED = 175;
   const CLIMB_SPEED = 135;
-  const JUMP_VEL = -405;
+  const JUMP_VEL = -305;
 
   // 6 Platforms: 0 (Ground) -> 1 -> 2 -> 3 -> 4 (Manager) -> 5 (Goal Shelf)
   // Slopes match reel roll directions cleanly!
@@ -265,9 +265,9 @@ window.LAZY_GAMES.stockroom = (function () {
           player.vy += GRAVITY * dt;
           player.y += player.vy * dt;
 
-          // Land on any girder crossed while falling
+          // Land ONLY on current floor or lower girders (classic Donkey Kong: ladders are the only way UP!)
           if (player.vy >= 0) {
-            for (let fi = FLOORS.length - 1; fi >= 0; fi--) {
+            for (let fi = player.floor; fi >= 0; fi--) {
               const f = FLOORS[fi];
               if (player.x >= f.x1 - 8 && player.x <= f.x2 + 8) {
                 const gy = floorY(fi, player.x);
