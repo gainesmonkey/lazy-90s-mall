@@ -3772,3 +3772,65 @@ body {
     font-size: 44px;
   }
 }
+
+
+/* ============================================================================
+   CENTERED FULL-FOCUS PLAYABLE ARCADE CABINET MODAL OVERLAY
+   ============================================================================ */
+.arcade-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(8, 11, 20, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 14px;
+  overflow-y: auto;
+  animation: modalFadeIn 0.18s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.arcade-modal-shell {
+  width: 100%;
+  max-width: 840px;
+  margin: auto 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px var(--brass);
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalPopIn {
+  from { transform: translateY(18px) scale(0.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.cab-marquee-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-exit-arcade {
+  background: #e11d48;
+  color: #ffffff;
+  border: 2px solid #fda4af;
+  border-radius: 7px;
+  padding: 6px 13px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.btn-exit-arcade:hover {
+  background: #be123c;
+  transform: translateY(-1px);
+}

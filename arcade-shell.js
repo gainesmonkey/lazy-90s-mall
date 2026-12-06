@@ -644,6 +644,26 @@ window.LAZY_ARCADE = (function () {
     if (m) m.classList.add("hidden");
   }
 
+  let arcadeModalOpen = false;
+  function openArcadeModal() {
+    const m = document.getElementById("arcade-modal");
+    if (m) {
+      m.classList.remove("hidden");
+      arcadeModalOpen = true;
+      document.body.style.overflow = "hidden";
+    }
+  }
+  function closeArcadeModal() {
+    running = false;
+    closeInitialsModal();
+    closeChangeMachine();
+    const m = document.getElementById("arcade-modal");
+    if (m) m.classList.add("hidden");
+    arcadeModalOpen = false;
+    document.body.style.overflow = "";
+    input.up = input.down = input.left = input.right = input.action = false;
+  }
+
   const api = {
     W, H, imgs, sfx, input,
     isSpritesReady: () => loadedCount >= totalImgs,
@@ -869,14 +889,33 @@ window.LAZY_ARCADE = (function () {
         `;
       }).join("");
       shelf.querySelectorAll(".cab-pill").forEach((btn) => {
-        btn.addEventListener("click", () => selectCabinet(btn.dataset.cab));
+        btn.addEventListener("click", () => {
+          selectCabinet(btn.dataset.cab);
+          openArcadeModal();
+        });
+      });
+    }
+
+    const btnExitArcade = document.getElementById("btn-exit-arcade");
+    if (btnExitArcade) btnExitArcade.addEventListener("click", closeArcadeModal);
+    const arcadeBackdrop = document.getElementById("arcade-modal");
+    if (arcadeBackdrop) {
+      arcadeBackdrop.addEventListener("click", (e) => {
+        if (e.target === arcadeBackdrop) closeArcadeModal();
       });
     }
 
     // Keyboard
     window.addEventListener("keydown", (e) => {
+      if (!arcadeModalOpen) return;
       const panel = document.getElementById("panel-video");
       if (!panel || !panel.classList.contains("active")) return;
+
+      if (!initialsModalOpen && e.key === "Escape") {
+        e.preventDefault();
+        closeArcadeModal();
+        return;
+      }
 
       // Classic 1984 Up/Down Initials Modal keyboard controls (no direct letter typing!)
       if (initialsModalOpen) {

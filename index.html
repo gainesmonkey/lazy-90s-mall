@@ -398,10 +398,15 @@
         <!-- 10-Cabinet Arcade Floor Selector -->
         <div class="cabinet-selector" id="cabinet-selector" role="tablist" aria-label="10 Arcade Cabinets"></div>
 
-        <div class="arcade-box">
+        <!-- Centered Full-Focus Playable Arcade Cabinet Modal -->
+        <div class="arcade-modal-backdrop hidden" id="arcade-modal" role="dialog" aria-modal="true" aria-labelledby="active-cab-title">
+        <div class="arcade-box arcade-modal-shell">
           <div class="cab-marquee-bar">
             <strong id="active-cab-title">#01 Timber's Video Tapper</strong>
-            <span class="cab-live-badge">16-BIT EDITION</span>
+            <div class="cab-marquee-actions">
+              <span class="cab-live-badge">16-BIT / 32-BIT EDITION</span>
+              <button type="button" class="btn-exit-arcade" id="btn-exit-arcade">&times; EXIT TO ARCADE FLOOR</button>
+            </div>
           </div>
 
           <div class="arcade-hud hud-5">
@@ -529,6 +534,7 @@
               <button class="btn-outline" id="btn-close-change">Back to Cabinet</button>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
