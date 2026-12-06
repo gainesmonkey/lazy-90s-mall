@@ -4159,3 +4159,67 @@ body {
   background: #be123c;
   transform: translateY(-1px);
 }
+
+
+/* ============================================================================
+   CLICK-TO-ENTER STORE FOCUS: ACTIVE STORE JUMPS TO TOP, MALL MAP DROPS BELOW
+   ============================================================================ */
+.kiosk-outer {
+  display: flex;
+  flex-direction: column;
+}
+.mall-marquee { order: 1; }
+.directory-kiosk { order: 2; }
+.mall-interior { order: 3; }
+.mall-footer { order: 4; }
+
+.store-exit-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+body.in-store .mall-interior {
+  order: 2;
+}
+
+body.in-store .directory-kiosk {
+  order: 3;
+  border-top: 3px solid #cbd5e1;
+  border-bottom: none;
+}
+
+body.in-store .store-exit-bar {
+  display: flex;
+}
+
+.btn-exit-to-map {
+  background: #0f3d42;
+  color: #ffffff;
+  border: 2px solid #c8a24b;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.btn-exit-to-map:hover {
+  background: #16243b;
+  transform: translateY(-1px);
+}
+
+.store-exit-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}

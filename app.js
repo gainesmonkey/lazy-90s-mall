@@ -27,7 +27,7 @@ function highlightRetailShop(shopSlug) {
   }, 3200);
 }
 
-function openStore(target, shopSlug = null) {
+function openStore(target, shopSlug = null, focusTop = true) {
   if (!target) return;
   mapStores.forEach((s) => {
     if (target === "retail" && shopSlug) {
@@ -39,9 +39,24 @@ function openStore(target, shopSlug = null) {
   legendRows.forEach((r) => r.classList.toggle("active", r.dataset.store === target));
   panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
 
-  if (target === "retail" && shopSlug) {
+  if (focusTop) {
+    document.body.classList.add("in-store");
+    if (target === "retail" && shopSlug) {
+      requestAnimationFrame(() => highlightRetailShop(shopSlug));
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  } else if (target === "retail" && shopSlug) {
     requestAnimationFrame(() => highlightRetailShop(shopSlug));
   }
+}
+
+const btnExitToMap = document.getElementById("btn-exit-to-map");
+if (btnExitToMap) {
+  btnExitToMap.addEventListener("click", () => {
+    document.body.classList.remove("in-store");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 mapStores.forEach((s) => {
