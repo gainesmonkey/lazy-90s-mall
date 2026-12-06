@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sunrise Plaza Mall Directory (Est. 1994) | L.A.Z.Y. Entertainment</title>
-  <meta name="description" content="Walk through the 1994 backlit mall directory. Play Timber's VHS arcade game, test your 1995 vs. 2026 inflation reality, generate a 199X house party, and browse retro nostalgia." />
+  <meta name="description" content="Walk through the 1994 backlit architectural mall directory. Play Timber's 10-cabinet arcade, test 1990-1999 vs. 2026 inflation, build a 199X house party sheet, print a vintage front-page poster, and browse 6 parody retro shops." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -29,88 +29,270 @@
       <div class="map-frame">
         <div class="map-header-strip">
           <span>NORTH CONCOURSE &uarr;</span>
-          <span>TAP ANY STORE ON THE MAP TO ENTER</span>
-          <span>LEVEL 1</span>
+          <span>TAP ANY STOREFRONT OR PAYPHONE ON THE FLOORPLAN</span>
+          <span>LEVEL 1 &bull; ARCHITECTURAL PLAN</span>
         </div>
 
-        <svg class="mall-svg" viewBox="0 0 920 500" role="img" aria-label="Interactive 1994 Shopping Mall Floorplan">
-          <!-- Outer Mall Footprint -->
-          <rect x="16" y="16" width="888" height="468" rx="14" fill="#e9e1cf" stroke="#2c2a26" stroke-width="5"/>
+        <svg class="mall-svg" viewBox="0 0 1000 560" role="img" aria-label="Interactive 1994 Sunrise Plaza Mall Architectural Floorplan">
+          <defs>
+            <!-- Terrazzo Concourse Tile Pattern -->
+            <pattern id="terrazzo-tile" width="24" height="24" patternUnits="userSpaceOnUse">
+              <rect width="24" height="24" fill="#f7f2e4"/>
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e4dac3" stroke-width="0.9"/>
+              <circle cx="6" cy="8" r="0.8" fill="#cfc3a8"/>
+              <circle cx="17" cy="14" r="0.9" fill="#d9ceb5"/>
+              <circle cx="11" cy="20" r="0.7" fill="#c7baa0"/>
+            </pattern>
 
-          <!-- Tiled Concourse Walkways (Cross Shape) -->
-          <path d="M 355 50 H 565 V 175 H 845 V 325 H 565 V 450 H 355 V 325 H 75 V 175 H 355 Z"
-                fill="#f8f4e8" stroke="#b9ae96" stroke-width="3"/>
+            <!-- Diagonal Skylight Glass Pattern -->
+            <pattern id="skylight-beams" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <rect width="38" height="38" fill="rgba(165, 222, 232, 0.14)"/>
+              <line x1="0" y1="0" x2="0" y2="38" stroke="rgba(45, 118, 128, 0.22)" stroke-width="2"/>
+            </pattern>
 
-          <!-- Center Court Octagon & Fountain -->
-          <polygon points="405,190 515,190 550,225 550,275 515,310 405,310 370,275 370,225"
-                   fill="#e6f2ef" stroke="#184e3c" stroke-width="3"/>
-          <circle cx="460" cy="250" r="30" fill="#68b8c4" stroke="#184e3c" stroke-width="2.5"/>
-          <circle cx="460" cy="250" r="14" fill="#a8e0e8"/>
-          <text x="460" y="297" text-anchor="middle" class="map-micro">CENTER COURT FOUNTAIN</text>
+            <!-- Subtle Fountain Water Gradient -->
+            <radialGradient id="fountain-grad" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#c9f5fb"/>
+              <stop offset="55%" stop-color="#6cc3d4"/>
+              <stop offset="100%" stop-color="#2c8497"/>
+            </radialGradient>
 
-          <!-- Payphones / Restrooms / Entrances -->
-          <rect x="405" y="28" width="110" height="26" rx="4" fill="#2c2a26"/>
-          <text x="460" y="45" text-anchor="middle" class="map-entrance">NORTH ENTRANCE</text>
+            <!-- Reusable Potted 1994 Ficus Palm -->
+            <g id="ficus-palm">
+              <rect x="-10" y="-10" width="20" height="20" rx="4" fill="#b86b42" stroke="#5a341e" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="8" fill="#4f3320"/>
+              <path d="M 0 0 L -13 -6 M 0 0 L -6 -13 M 0 0 L 7 -13 M 0 0 L 13 -5 M 0 0 L 12 7 M 0 0 L 4 13 M 0 0 L -8 12 M 0 0 L -13 4"
+                    stroke="#1e6b43" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M 0 0 L -10 -4 M 0 0 L 0 -11 M 0 0 L 10 -4 M 0 0 L 8 8 M 0 0 L -7 8"
+                    stroke="#46a36b" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="3" fill="#2f8554"/>
+            </g>
 
-          <rect x="405" y="446" width="110" height="26" rx="4" fill="#2c2a26"/>
-          <text x="460" y="463" text-anchor="middle" class="map-entrance">MAIN ENTRANCE</text>
+            <!-- Reusable Food Court Table + 4 Chairs -->
+            <g id="fc-table">
+              <circle cx="0" cy="-12" r="3.5" fill="#9c6a44" stroke="#47301e" stroke-width="1"/>
+              <circle cx="0" cy="12" r="3.5" fill="#9c6a44" stroke="#47301e" stroke-width="1"/>
+              <circle cx="-12" cy="0" r="3.5" fill="#9c6a44" stroke="#47301e" stroke-width="1"/>
+              <circle cx="12" cy="0" r="3.5" fill="#9c6a44" stroke="#47301e" stroke-width="1"/>
+              <circle cx="0" cy="0" r="8" fill="#fffaf0" stroke="#7d6e58" stroke-width="1.4"/>
+            </g>
+          </defs>
 
-          <g id="mall-payphone" class="map-store" tabindex="0" role="button" aria-label="Mall Wall Payphone">
-            <rect x="26" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#8c2438" stroke-width="2"/>
-            <text x="52" y="244" text-anchor="middle" class="map-utility">PAY</text>
-            <text x="52" y="260" text-anchor="middle" class="map-utility">PHONE</text>
+          <!-- Architectural Double-Line Outer Mall Walls (Chamfered Wing Corners) -->
+          <polygon points="54,14 946,14 986,54 986,506 946,546 54,546 14,506 14,54"
+                   fill="#c9beaa" stroke="#23201c" stroke-width="5"/>
+          <polygon points="62,24 938,24 976,62 976,498 938,536 62,536 24,498 24,62"
+                   fill="#e3d9c3" stroke="#23201c" stroke-width="2.5"/>
+
+          <!-- Tiled Terrazzo Concourse Corridors (Cross + Center Atrium) -->
+          <path d="M 368 48 H 632 V 202 H 938 V 358 H 632 V 512 H 368 V 358 H 62 V 202 H 368 Z"
+                fill="url(#terrazzo-tile)" stroke="#a3977f" stroke-width="2.5"/>
+
+          <!-- Diagonal Glass Skylight Ceiling Beams over Concourse Corridors -->
+          <rect x="438" y="54" width="124" height="132" fill="url(#skylight-beams)" stroke="#88a8ac" stroke-width="1" stroke-dasharray="6 4"/>
+          <rect x="438" y="376" width="124" height="128" fill="url(#skylight-beams)" stroke="#88a8ac" stroke-width="1" stroke-dasharray="6 4"/>
+          <rect x="86" y="250" width="278" height="60" fill="url(#skylight-beams)" stroke="#88a8ac" stroke-width="1" stroke-dasharray="6 4"/>
+          <rect x="636" y="250" width="278" height="60" fill="url(#skylight-beams)" stroke="#88a8ac" stroke-width="1" stroke-dasharray="6 4"/>
+
+          <!-- Center Court Octagonal Atrium -->
+          <polygon points="426,188 574,188 632,236 632,324 574,372 426,372 368,324 368,236"
+                   fill="#ebf5f2" stroke="#184e3c" stroke-width="3.5"/>
+          <polygon points="432,196 568,196 622,240 622,320 568,364 432,364 378,320 378,240"
+                   fill="url(#skylight-beams)" stroke="#8bb5a6" stroke-width="1.2"/>
+
+          <!-- Center Court 3-Tier Blue Fountain -->
+          <g aria-label="Center Court Three-Tier Fountain">
+            <circle cx="500" cy="290" r="38" fill="#d9ceb8" stroke="#6d6250" stroke-width="2.5"/>
+            <circle cx="500" cy="290" r="33" fill="url(#fountain-grad)" stroke="#184e3c" stroke-width="1.8"/>
+            <circle cx="500" cy="290" r="22" fill="#8ad8e6" stroke="#226e7f" stroke-width="1.5"/>
+            <circle cx="500" cy="290" r="11" fill="#cbf6fc" stroke="#2c8497" stroke-width="1.2"/>
+            <circle cx="500" cy="290" r="4" fill="#ffffff"/>
+            <text x="500" y="344" text-anchor="middle" class="map-micro">CENTER COURT FOUNTAIN</text>
           </g>
 
-          <rect x="842" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#6f6758" stroke-width="1.5"/>
-          <text x="868" y="246" text-anchor="middle" class="map-utility">FOOD</text>
-          <text x="868" y="262" text-anchor="middle" class="map-utility">COURT</text>
+          <!-- 4 Potted 90s Ficus Palms in Center Court Corners -->
+          <use href="#ficus-palm" x="412" y="226"/>
+          <use href="#ficus-palm" x="588" y="226"/>
+          <use href="#ficus-palm" x="412" y="334"/>
+          <use href="#ficus-palm" x="588" y="334"/>
 
-          <!-- STORE 101: TIMBER'S VIDEO PALACE (Anchor NW) -->
-          <g class="map-store active" data-store="video" tabindex="0" role="button" aria-label="101 Timber's Video Palace">
-            <rect x="44" y="44" width="295" height="122" rx="6" class="store-shape shape-video"/>
-            <text x="62" y="72" class="map-num">101 &bull; ANCHOR</text>
-            <text x="62" y="102" class="map-title">TIMBER'S VIDEO PALACE</text>
-            <text x="62" y="126" class="map-sub">60s VHS Rewind Arcade + Channel</text>
+          <!-- Wooden Mall Benches around Center Court & West Wing -->
+          <g class="mall-benches" aria-label="Wooden Mall Benches">
+            <!-- West Atrium Bench -->
+            <rect x="380" y="264" width="11" height="34" rx="2" fill="#9c6638" stroke="#472b14" stroke-width="1.2"/>
+            <line x1="385.5" y1="265" x2="385.5" y2="297" stroke="#633e1f" stroke-width="1"/>
+            <!-- East Atrium Bench -->
+            <rect x="609" y="264" width="11" height="34" rx="2" fill="#9c6638" stroke="#472b14" stroke-width="1.2"/>
+            <line x1="614.5" y1="265" x2="614.5" y2="297" stroke="#633e1f" stroke-width="1"/>
+            <!-- South Atrium Bench -->
+            <rect x="472" y="352" width="56" height="10" rx="2" fill="#9c6638" stroke="#472b14" stroke-width="1.2"/>
+            <line x1="474" y1="357" x2="526" y2="357" stroke="#633e1f" stroke-width="1"/>
+            <!-- West Concourse Benches -->
+            <rect x="214" y="274" width="44" height="10" rx="2" fill="#9c6638" stroke="#472b14" stroke-width="1.2"/>
+            <rect x="278" y="274" width="44" height="10" rx="2" fill="#9c6638" stroke="#472b14" stroke-width="1.2"/>
           </g>
 
-          <!-- STORE 102: FIRST NATIONAL INFLATION BANK (NE) -->
-          <g class="map-store" data-store="bank" tabindex="0" role="button" aria-label="102 First National Inflation Bank">
-            <rect x="581" y="44" width="295" height="122" rx="6" class="store-shape shape-bank"/>
-            <text x="599" y="72" class="map-num">102 &bull; SERVICES</text>
-            <text x="599" y="102" class="map-title">INFLATION BANK</text>
-            <text x="599" y="126" class="map-sub">1995 vs. 2026 Reality Check</text>
+          <!-- North Concourse Utilities: Escalators (Left) & Restrooms WC (Right) -->
+          <g aria-label="Escalators to Level 2">
+            <rect x="376" y="100" width="52" height="58" rx="4" fill="#d9cfb8" stroke="#2c2a26" stroke-width="1.8"/>
+            <line x1="384" y1="112" x2="420" y2="112" stroke="#2c2a26" stroke-width="1.5"/>
+            <line x1="384" y1="118" x2="420" y2="118" stroke="#2c2a26" stroke-width="1.5"/>
+            <line x1="384" y1="124" x2="420" y2="124" stroke="#2c2a26" stroke-width="1.5"/>
+            <line x1="384" y1="130" x2="420" y2="130" stroke="#2c2a26" stroke-width="1.5"/>
+            <line x1="384" y1="136" x2="420" y2="136" stroke="#2c2a26" stroke-width="1.5"/>
+            <text x="402" y="151" text-anchor="middle" class="map-utility">ESC &uarr;&darr;</text>
           </g>
 
-          <!-- STORE 103: 199X HOUSE PARTY DESK (SW) -->
-          <g class="map-store" data-store="party" tabindex="0" role="button" aria-label="103 199X House Party Desk">
-            <rect x="44" y="336" width="295" height="120" rx="6" class="store-shape shape-party"/>
-            <text x="62" y="364" class="map-num">103 &bull; ENTERTAINMENT</text>
-            <text x="62" y="394" class="map-title">199X HOUSE PARTY DESK</text>
-            <text x="62" y="418" class="map-sub">Playlists, VHS Picks &amp; Trivia</text>
+          <g aria-label="Restrooms WC">
+            <rect x="572" y="100" width="52" height="58" rx="4" fill="#d9cfb8" stroke="#2c2a26" stroke-width="1.8"/>
+            <circle cx="590" cy="115" r="3.5" fill="#244573"/>
+            <rect x="586.5" y="120" width="7" height="11" rx="2" fill="#244573"/>
+            <circle cx="606" cy="115" r="3.5" fill="#8c2438"/>
+            <polygon points="606,120 601,131 611,131" fill="#8c2438"/>
+            <text x="598" y="151" text-anchor="middle" class="map-utility">WC</text>
           </g>
 
-          <!-- STORE 104: THE TIME-CAPSULE KIOSK (Center South Kiosk) -->
-          <g class="map-store" data-store="kiosk" tabindex="0" role="button" aria-label="104 The Time-Capsule Kiosk">
-            <rect x="380" y="346" width="160" height="86" rx="8" class="store-shape shape-kiosk"/>
-            <text x="460" y="370" text-anchor="middle" class="map-num">104 &bull; KIOSK</text>
-            <text x="460" y="394" text-anchor="middle" class="map-title-sm">TIME-CAPSULE</text>
-            <text x="460" y="414" text-anchor="middle" class="map-sub-sm">$15 Printable Poster</text>
+          <!-- East Wing Food Court Seating Zone -->
+          <g aria-label="Food Court Seating Area">
+            <rect x="752" y="218" width="154" height="124" rx="8" fill="#f3ead5" stroke="#b9a989" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="829" y="234" text-anchor="middle" class="map-micro">FOOD COURT SEATING</text>
+            <use href="#fc-table" x="782" y="264"/>
+            <use href="#fc-table" x="829" y="264"/>
+            <use href="#fc-table" x="876" y="264"/>
+            <use href="#fc-table" x="782" y="314"/>
+            <use href="#fc-table" x="829" y="314"/>
+            <use href="#fc-table" x="876" y="314"/>
           </g>
 
-          <!-- STORE 105: PARODY RETAIL WING (SE) -->
-          <g class="map-store" data-store="retail" tabindex="0" role="button" aria-label="105 Parody Retail Wing">
-            <rect x="581" y="336" width="295" height="120" rx="6" class="store-shape shape-retail"/>
-            <text x="599" y="364" class="map-num">105 &bull; RETAIL WING</text>
-            <text x="599" y="394" class="map-title">PARODY RETAIL WING</text>
-            <text x="599" y="418" class="map-sub">Broke-Buster, RadioShackled &amp; More</text>
+          <!-- North / South / East / West Entrances with Automatic-Door Arrows -->
+          <g aria-label="North Entrance">
+            <rect x="424" y="18" width="152" height="28" rx="4" fill="#23201c"/>
+            <text x="500" y="36" text-anchor="middle" class="map-entrance">&uarr; NORTH ENTRANCE &darr;</text>
+            <line x1="478" y1="48" x2="522" y2="48" stroke="#184e3c" stroke-width="4" stroke-dasharray="18 6"/>
           </g>
 
-          <!-- YOU ARE HERE STAR -->
-          <g class="you-here-pin">
-            <circle cx="460" cy="212" r="14" fill="rgba(214, 38, 60, 0.25)"/>
-            <circle cx="460" cy="212" r="7" fill="#d6263c" stroke="#fff" stroke-width="2"/>
-            <rect x="405" y="164" width="110" height="22" rx="4" fill="#d6263c"/>
-            <text x="460" y="179" text-anchor="middle" class="map-here-lbl">YOU ARE HERE</text>
+          <g aria-label="South Main Entrance">
+            <rect x="414" y="514" width="172" height="28" rx="4" fill="#23201c"/>
+            <text x="500" y="532" text-anchor="middle" class="map-entrance">&uarr; SOUTH MAIN ENTRANCE &darr;</text>
+            <line x1="476" y1="512" x2="524" y2="512" stroke="#184e3c" stroke-width="4" stroke-dasharray="18 6"/>
+          </g>
+
+          <g aria-label="West Entrance">
+            <rect x="18" y="236" width="38" height="88" rx="4" fill="#23201c"/>
+            <text x="37" y="280" text-anchor="middle" class="map-entrance" transform="rotate(-90 37 280)">&larr; WEST &rarr;</text>
+            <line x1="60" y1="262" x2="60" y2="298" stroke="#184e3c" stroke-width="4" stroke-dasharray="14 6"/>
+          </g>
+
+          <g aria-label="East Entrance">
+            <rect x="944" y="236" width="38" height="88" rx="4" fill="#23201c"/>
+            <text x="963" y="280" text-anchor="middle" class="map-entrance" transform="rotate(90 963 280)">&larr; EAST &rarr;</text>
+            <line x1="940" y1="262" x2="940" y2="298" stroke="#184e3c" stroke-width="4" stroke-dasharray="14 6"/>
+          </g>
+
+          <!-- 2 Clickable Wall Payphones -->
+          <g id="mall-payphone-west" class="map-payphone" tabindex="0" role="button" aria-label="West Wing Wall Payphone (25 cents)">
+            <rect x="92" y="206" width="94" height="34" rx="5" fill="#244573" stroke="#ffd24c" stroke-width="2"/>
+            <text x="139" y="221" text-anchor="middle" class="map-phone-top">&#9742; PAYPHONE</text>
+            <text x="139" y="234" text-anchor="middle" class="map-phone-sub">WEST WALL &bull; 25&cent;</text>
+          </g>
+
+          <g id="mall-payphone-east" class="map-payphone" tabindex="0" role="button" aria-label="East Wing Wall Payphone (25 cents)">
+            <rect x="646" y="206" width="94" height="34" rx="5" fill="#8c2438" stroke="#ffd24c" stroke-width="2"/>
+            <text x="693" y="221" text-anchor="middle" class="map-phone-top">&#9742; PAYPHONE</text>
+            <text x="693" y="234" text-anchor="middle" class="map-phone-sub">EAST WALL &bull; 25&cent;</text>
+          </g>
+
+          <!-- STORE 101: TIMBER'S VIDEO PALACE & 10-CABINET ARCADE (NW Anchor) -->
+          <g class="map-store active" data-store="video" tabindex="0" role="button" aria-label="Suite 101 Timber's Video Palace and 10-Cabinet Arcade">
+            <polygon points="70,42 362,42 362,182 344,198 44,198 44,66" class="store-shape shape-video"/>
+            <!-- Architectural Storefront Double Doors -->
+            <rect x="176" y="193" width="44" height="7" fill="#ffd24c"/>
+            <rect x="357" y="98" width="7" height="36" fill="#ffd24c"/>
+            <text x="68" y="74" class="map-num">SUITE 101 &bull; NW ANCHOR</text>
+            <text x="68" y="106" class="map-title">TIMBER'S VIDEO PALACE</text>
+            <text x="68" y="132" class="map-sub">&amp; 10-CABINET 16-BIT ARCADE</text>
+            <text x="68" y="160" class="map-sub-dim">VHS Counter + Shared Quarter Wallet</text>
+          </g>
+
+          <!-- STORE 102: FIRST NATIONAL INFLATION BANK (NE Wing) -->
+          <g class="map-store" data-store="bank" tabindex="0" role="button" aria-label="Suite 102 First National Inflation Bank">
+            <polygon points="638,42 930,42 956,66 956,198 656,198 638,182" class="store-shape shape-bank"/>
+            <rect x="780" y="193" width="44" height="7" fill="#ffd24c"/>
+            <rect x="636" y="98" width="7" height="36" fill="#ffd24c"/>
+            <text x="662" y="74" class="map-num">SUITE 102 &bull; NE WING</text>
+            <text x="662" y="106" class="map-title">FIRST NATIONAL</text>
+            <text x="662" y="132" class="map-title">INFLATION BANK</text>
+            <text x="662" y="160" class="map-sub-dim">1990-1999 vs. 2026 Reality Receipt</text>
+          </g>
+
+          <!-- STORE 103: 199X HOUSE PARTY DESK (SW Wing) -->
+          <g class="map-store" data-store="party" tabindex="0" role="button" aria-label="Suite 103 199X House Party Desk">
+            <polygon points="44,362 344,362 362,378 362,518 70,518 44,494" class="store-shape shape-party"/>
+            <rect x="176" y="360" width="44" height="7" fill="#ffd24c"/>
+            <rect x="357" y="424" width="7" height="36" fill="#ffd24c"/>
+            <text x="68" y="396" class="map-num">SUITE 103 &bull; SW WING</text>
+            <text x="68" y="428" class="map-title">199X HOUSE PARTY DESK</text>
+            <text x="68" y="454" class="map-sub">Playlists, VHS Picks &amp; 5-Q Trivia</text>
+            <text x="68" y="482" class="map-sub-dim">Printable 90s Throwback Party Sheet</text>
+          </g>
+
+          <!-- STORE 104: THE TIME-CAPSULE KIOSK (Center Concourse Island Kiosk) -->
+          <g class="map-store" data-store="kiosk" tabindex="0" role="button" aria-label="Suite 104 The Time-Capsule Kiosk">
+            <polygon points="424,394 576,394 588,406 588,468 576,480 424,480 412,468 412,406" class="store-shape shape-kiosk"/>
+            <text x="500" y="418" text-anchor="middle" class="map-num-dark">104 &bull; ISLAND KIOSK</text>
+            <text x="500" y="442" text-anchor="middle" class="map-title-sm">TIME-CAPSULE</text>
+            <text x="500" y="462" text-anchor="middle" class="map-sub-sm">199X Front-Page Poster</text>
+          </g>
+
+          <!-- STORE 105: PARODY RETAIL WING (4 Clickable Inline Storefronts on SE/East Concourse) -->
+          <g aria-label="Suite 105 Parody Retail Wing Inline Storefronts">
+            <!-- Outer Wing Frame -->
+            <polygon points="638,362 956,362 956,494 930,518 638,518" fill="#135957" stroke="#23201c" stroke-width="2.5"/>
+
+            <!-- 105A: Broke-Buster -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="brokebuster" tabindex="0" role="button" aria-label="Suite 105A Broke-Buster Retro Media">
+              <rect x="644" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="702" y="365" width="32" height="5" fill="#ffd24c"/>
+              <text x="654" y="387" class="map-num-xs">105A &bull; MEDIA</text>
+              <text x="654" y="407" class="map-title-xs">BROKE-BUSTER</text>
+              <text x="654" y="424" class="map-sub-xs">VHS &amp; Movie Gear</text>
+            </g>
+
+            <!-- 105B: RadioShackled -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="radioshackled" tabindex="0" role="button" aria-label="Suite 105B RadioShackled Electronics">
+              <rect x="800" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="858" y="365" width="32" height="5" fill="#ffd24c"/>
+              <text x="810" y="387" class="map-num-xs">105B &bull; TECH</text>
+              <text x="810" y="407" class="map-title-xs">RADIOSHACKLED</text>
+              <text x="810" y="424" class="map-sub-xs">Handhelds &amp; Audio</text>
+            </g>
+
+            <!-- 105C: KB-ish Toys -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="kbish" tabindex="0" role="button" aria-label="Suite 105C KB-ish Toys">
+              <rect x="644" y="442" width="150" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="641" y="462" width="5" height="28" fill="#ffd24c"/>
+              <text x="654" y="461" class="map-num-xs">105C &bull; TOYS</text>
+              <text x="654" y="481" class="map-title-xs">KB-ISH TOYS</text>
+              <text x="654" y="498" class="map-sub-xs">Games &amp; Virtual Pets</text>
+            </g>
+
+            <!-- 105D: Food Court Snacks -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="foodcourt" tabindex="0" role="button" aria-label="Suite 105D Food Court Snacks">
+              <polygon points="800,442 950,442 950,490 928,510 800,510" class="store-shape shape-retail"/>
+              <rect x="858" y="439" width="32" height="5" fill="#ffd24c"/>
+              <text x="810" y="461" class="map-num-xs">105D &bull; SNACKS</text>
+              <text x="810" y="481" class="map-title-xs">FOOD COURT SNACKS</text>
+              <text x="810" y="498" class="map-sub-xs">90s Candy &amp; Treats</text>
+            </g>
+          </g>
+
+          <!-- Glowing Red "★ YOU ARE HERE" Star Marker + Pulsing Ring -->
+          <g class="you-here-pin" aria-label="You Are Here Center Court">
+            <circle cx="500" cy="236" r="18" class="here-pulse-ring"/>
+            <circle cx="500" cy="236" r="10" fill="#d6263c" stroke="#ffffff" stroke-width="2"/>
+            <polygon points="500,228 502.3,233.2 508,233.7 503.6,237.4 504.9,243 500,240 495.1,243 496.4,237.4 492,233.7 497.7,233.2" fill="#ffe45e"/>
+            <rect x="434" y="198" width="132" height="22" rx="11" fill="#d6263c" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="500" y="213" text-anchor="middle" class="map-here-lbl">&#9733; YOU ARE HERE</text>
           </g>
         </svg>
       </div>
@@ -120,45 +302,53 @@
         <div class="legend-title">STORE DIRECTORY</div>
         <button class="legend-row active" data-store="video">
           <span class="leg-code c-video">101</span>
-          <span class="leg-text"><strong>Timber's Video Palace</strong><small>60s VHS Arcade Game</small></span>
+          <span class="leg-text"><strong>Timber's Video Palace</strong><small>10-Cabinet 16-Bit Arcade</small></span>
         </button>
         <button class="legend-row" data-store="bank">
           <span class="leg-code c-bank">102</span>
-          <span class="leg-text"><strong>First National Inflation Bank</strong><small>1995 vs. 2026 Calculator</small></span>
+          <span class="leg-text"><strong>First National Inflation Bank</strong><small>1990-1999 vs. 2026 Receipt</small></span>
         </button>
         <button class="legend-row" data-store="party">
           <span class="leg-code c-party">103</span>
-          <span class="leg-text"><strong>199X House Party Desk</strong><small>Playlists, Movies &amp; Trivia</small></span>
+          <span class="leg-text"><strong>199X House Party Desk</strong><small>Playlists, VHS &amp; 5-Q Trivia</small></span>
         </button>
         <button class="legend-row" data-store="kiosk">
           <span class="leg-code c-kiosk">104</span>
-          <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>199X Printable Poster ($15)</small></span>
+          <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>199X Broadsheet Poster ($15)</small></span>
         </button>
         <button class="legend-row" data-store="retail">
           <span class="leg-code c-retail">105</span>
-          <span class="leg-text"><strong>Parody Retail Wing</strong><small>Curated 90s Retro Finds</small></span>
+          <span class="leg-text"><strong>Parody Retail Wing</strong><small>6 Curated 90s Parody Shops</small></span>
         </button>
         <div class="legend-note">
           <strong>MALL SECURITY NOTICE:</strong><br />
-          No rollerblades in Center Court. Please rewind all VHS rentals before 9:00 PM.
+          No rollerblades in Center Court. Click either concourse payphone (25&cent;) for local 1994 calls.
         </div>
       </aside>
     </section>
 
     <!-- ACTIVE STORE INTERIOR -->
     <main class="mall-interior">
-      <!-- STORE 101: TIMBER'S VIDEO PALACE -->
+      <!-- STORE 101: TIMBER'S VIDEO PALACE & 10-CABINET ARCADE -->
       <section class="store-panel active" id="panel-video">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">SUITE 101 &bull; ANCHOR STORE</span>
-            <h2>Timber's Video Palace</h2>
-            <p>Closing time is in 60 seconds. Rewind returned tapes and shelve them in the right aisle before the manager locks the gate.</p>
+            <span class="panel-kicker">SUITE 101 &bull; 10-CABINET 16-BIT ARCADE FLOOR</span>
+            <h2>Timber's Video Palace Arcade</h2>
+            <p>Pick any of the 10 retro cabinets below. First 3 plays are on Timber, and all cabinets share your Quarter Wallet &amp; Change Machine.</p>
           </div>
           <a class="btn-outline" href="https://www.youtube.com/@Timberatthevideostore" target="_blank" rel="noopener">Watch Timber on YouTube &rarr;</a>
         </div>
 
+        <!-- 10-Cabinet Arcade Floor Selector -->
+        <div class="cabinet-selector" id="cabinet-selector" role="tablist" aria-label="10 Arcade Cabinets"></div>
+
         <div class="arcade-box">
+          <div class="cab-marquee-bar">
+            <strong id="active-cab-title">#01 Timber's Video Tapper</strong>
+            <span class="cab-live-badge">16-BIT EDITION</span>
+          </div>
+
           <div class="arcade-hud hud-5">
             <div class="hud-stat"><span>SCORE</span><strong id="tap-score">0</strong></div>
             <div class="hud-stat"><span>WAVE</span><strong id="tap-wave">1</strong></div>
@@ -171,15 +361,25 @@
             <canvas id="tapper-canvas" width="760" height="460"></canvas>
           </div>
 
-          <div class="tapper-controls">
-            <button class="btn-primary" id="btn-tap-start">Start Shift (1 Quarter)</button>
-            <button class="aisle-btn" id="btn-tap-up">&uarr; AISLE UP</button>
-            <button class="aisle-btn" id="btn-tap-down">&darr; AISLE DOWN</button>
-            <button class="btn-gold" id="btn-tap-slide">SLIDE VHS</button>
-            <button class="btn-outline" id="btn-open-change">Change Machine</button>
-            <button class="btn-outline" id="btn-tap-mute">Music: ON</button>
+          <!-- Responsive Desktop + Mobile/Tablet Control Deck -->
+          <div class="arcade-deck">
+            <div class="dpad-cluster" aria-label="Directional Pad">
+              <button class="dpad-btn" id="btn-dpad-left" aria-label="Left">&larr;</button>
+              <div class="dpad-vert">
+                <button class="dpad-btn" id="btn-dpad-up" aria-label="Up">&uarr;</button>
+                <button class="dpad-btn" id="btn-dpad-down" aria-label="Down">&darr;</button>
+              </div>
+              <button class="dpad-btn" id="btn-dpad-right" aria-label="Right">&rarr;</button>
+            </div>
+
+            <div class="action-cluster">
+              <button class="btn-gold btn-big-action" id="btn-tap-slide">ACTION / FIRE</button>
+              <button class="btn-primary" id="btn-tap-start">Start Game (1 Quarter)</button>
+              <button class="btn-outline" id="btn-open-change">Change Machine</button>
+              <button class="btn-outline" id="btn-tap-mute">Music: ON</button>
+            </div>
           </div>
-          <p class="tapper-hint">Desktop: Arrow Keys + Space &bull; Mobile/Tablet: Tap counter to jump &amp; slide VHS, or tap Timber's right dock to jump &amp; catch returns!</p>
+          <p class="tapper-hint" id="tapper-hint-text">Desktop: Arrow Keys / WASD + Space | Mobile/Tablet: D-Pad + ACTION or Tap Screen</p>
 
           <!-- 1994 Arcade Change Machine Modal -->
           <div class="change-machine hidden" id="change-machine-modal">
@@ -218,35 +418,57 @@
           <div>
             <span class="panel-kicker">SUITE 102 &bull; FINANCIAL REALITY CHECK</span>
             <h2>First National Inflation Bank</h2>
-            <p>Could you afford your 1995 life today? Plug in 1995 numbers and see the 2026 inflation-adjusted reality in 3 seconds.</p>
+            <p>Could you afford your 1990s life today? Pick any year from 1990 to 1999, plug in your prices, and print a 2026 CPI reality receipt.</p>
           </div>
         </div>
 
         <div class="two-col">
           <form class="card-form" id="inflation-form">
             <label>
-              1995 Annual Salary ($)
+              Select Historical Year (1990 to 1999)
+              <select id="inf-year">
+                <option value="1990">1990 (2.47x CPI to 2026)</option>
+                <option value="1991">1991 (2.37x CPI to 2026)</option>
+                <option value="1992">1992 (2.30x CPI to 2026)</option>
+                <option value="1993">1993 (2.24x CPI to 2026)</option>
+                <option value="1994">1994 (2.18x CPI to 2026)</option>
+                <option value="1995" selected>1995 (2.12x CPI to 2026)</option>
+                <option value="1996">1996 (2.06x CPI to 2026)</option>
+                <option value="1997">1997 (2.01x CPI to 2026)</option>
+                <option value="1998">1998 (1.98x CPI to 2026)</option>
+                <option value="1999">1999 (1.94x CPI to 2026)</option>
+              </select>
+            </label>
+            <label>
+              <span id="lbl-inf-salary">1995 Annual Salary ($)</span>
               <input type="number" id="inf-salary" value="32000" min="1000" step="500" />
             </label>
             <label>
-              1995 Monthly Rent ($)
+              <span id="lbl-inf-rent">1995 Monthly Rent ($)</span>
               <input type="number" id="inf-rent" value="550" min="50" step="25" />
             </label>
             <label>
-              1995 Gallon of Gas ($)
+              <span id="lbl-inf-gas">1995 Gallon of Gas ($)</span>
               <input type="number" id="inf-gas" value="1.15" min="0.50" step="0.05" />
             </label>
             <label>
-              1995 Large Pizza ($)
+              <span id="lbl-inf-pizza">1995 Large Pizza ($)</span>
               <input type="number" id="inf-pizza" value="8.99" min="1" step="0.50" />
             </label>
-            <button type="submit" class="btn-primary">Print 2026 Reality Receipt</button>
+            <label>
+              <span id="lbl-inf-movie">1995 Movie Ticket ($)</span>
+              <input type="number" id="inf-movie" value="4.35" min="0.50" step="0.25" />
+            </label>
+            <div class="form-btn-row">
+              <button type="submit" class="btn-primary">Update 2026 Receipt</button>
+              <button type="button" class="btn-gold" id="btn-download-receipt">Download 1995 vs. 2026 Receipt (PNG)</button>
+            </div>
           </form>
 
           <div class="receipt-box">
             <div class="receipt-header">
               <strong>FIRST NATIONAL INFLATION BANK</strong>
-              <span>1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
+              <span id="receipt-subtitle">1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
             </div>
             <div class="receipt-lines" id="receipt-lines"></div>
             <div class="cross-sell-stack">
@@ -269,20 +491,29 @@
           <div>
             <span class="panel-kicker">SUITE 103 &bull; INSTANT THROWBACK PLANNER</span>
             <h2>199X House Party Desk</h2>
-            <p>Pick any year from 1990 to 1999 to generate your instant playlist, 3 VHS movies, retro snack list, and trivia.</p>
+            <p>Pick any year from 1990 to 1999 to generate your instant playlist, 3 VHS movies, retro snack list, and 5 click-to-reveal trivia Q&amp;As.</p>
           </div>
+          <button type="button" class="btn-primary no-print" id="btn-print-party">Print Party Sheet</button>
         </div>
-        <div class="year-picker" id="party-years"></div>
+        <div class="year-picker no-print" id="party-years"></div>
         <div id="party-output"></div>
+        <div class="spp-trivia-card">
+          <div>
+            <span class="spp-badge">LIVE PARTY UPGRADE</span>
+            <h3>Want Live Group Trivia at Your Party?</h3>
+            <p>Ask about <strong>Spokane Party People's $10 Live Trivia Add-On</strong>: hosted multi-round trivia packets built for real living rooms, graduations, and 90s theme nights.</p>
+          </div>
+          <a class="btn-gold" href="https://spokanepartypeople.com" target="_blank" rel="noopener">Ask About the $10 Live Trivia Add-On &rarr;</a>
+        </div>
       </section>
 
       <!-- STORE 104: THE TIME-CAPSULE KIOSK -->
       <section class="store-panel" id="panel-kiosk">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">SUITE 104 &bull; PRINTABLE GIFT STUDIO</span>
+            <span class="panel-kicker">SUITE 104 &bull; PRINTABLE BROADSHEET STUDIO</span>
             <h2>The Time-Capsule Kiosk</h2>
-            <p>Generate a custom 199X Birthday or Graduation Front-Page Poster in seconds. Preview free below.</p>
+            <p>Generate a custom 199X vintage broadsheet front-page poster for birthdays, graduations, or anniversaries. Preview free below.</p>
           </div>
         </div>
 
@@ -302,7 +533,12 @@
                 <option value="BORN IN">Born In</option>
                 <option value="CLASS OF">Class Of</option>
                 <option value="SURVIVED">Survived</option>
+                <option value="MARRIED IN">Married In</option>
               </select>
+            </label>
+            <label>
+              Custom Dedication Line
+              <input type="text" id="kiosk-dedication" value="Here's to the decade of flannel, mixtapes, and zero smartphones." maxlength="78" />
             </label>
             <button type="button" class="btn-primary" id="btn-kiosk-render">Refresh Poster Preview</button>
             <button type="button" class="btn-gold" id="btn-kiosk-download">Download High-Res Poster ($15 Preview)</button>
@@ -319,9 +555,9 @@
       <section class="store-panel" id="panel-retail">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">SUITE 105 &bull; RETRO FINDS DIRECTORY</span>
+            <span class="panel-kicker">SUITE 105 &bull; 6 PARODY STOREFRONTS &bull; 24 RETRO FINDS</span>
             <h2>The Parody Retail Wing</h2>
-            <p>Affectionate 90s parody storefronts curated with real retro gear, handhelds, board games, and snacks on Amazon.</p>
+            <p>Six affectionate 90s parody shops stocked with 24 curated retro gadgets, movies, CDs, apparel, board games, and snacks on Amazon.</p>
           </div>
         </div>
         <div class="retail-grid" id="retail-grid"></div>
@@ -333,7 +569,39 @@
     </footer>
   </div>
 
+  <!-- 1994 Wall Payphone Retro Modal -->
+  <div class="payphone-overlay hidden" id="payphone-modal" role="dialog" aria-modal="true" aria-labelledby="payphone-modal-title">
+    <div class="payphone-card">
+      <div class="payphone-chrome">
+        <span class="payphone-brand">BELL PACIFIC &bull; SUNRISE PLAZA</span>
+        <span class="payphone-coin">25&cent; ACCEPTED</span>
+      </div>
+      <div class="payphone-body">
+        <span class="payphone-loc" id="payphone-loc">WEST CONCOURSE WALL PAYPHONE</span>
+        <h3 id="payphone-modal-title">INCOMING 1994 LINE</h3>
+        <div class="payphone-lcd" id="payphone-msg"></div>
+        <div class="payphone-keypad-bar" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>*</span><span>0</span><span>#</span>
+        </div>
+        <div class="payphone-actions">
+          <button type="button" class="btn-gold" id="btn-payphone-next">Drop Another 25&cent; (Next Call)</button>
+          <button type="button" class="btn-outline" id="btn-payphone-close">Hang Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="./app.js"></script>
-  <script src="./tapper.js"></script>
+  <script src="./games/tapper.js"></script>
+  <script src="./games/stockroom.js"></script>
+  <script src="./games/dialup.js"></script>
+  <script src="./games/parking.js"></script>
+  <script src="./games/breaker.js"></script>
+  <script src="./games/latefee.js"></script>
+  <script src="./games/rampage.js"></script>
+  <script src="./games/aislerunner.js"></script>
+  <script src="./games/lander.js"></script>
+  <script src="./games/y2k.js"></script>
+  <script src="./arcade-shell.js"></script>
 </body>
 </html>
