@@ -1,19 +1,23 @@
-// CABINET #10: Y2K BUG DEFENSE (16-Bit Missile Command Tribute)
-// 1994 Mall Back Office skyline with 6 glowing beige CRT desktops and a central Patch Server Turret!
+// CABINET #10: Y2K BUG DEFENSE (32-Bit Neo Geo / Capcom Missile Command Tribute)
+// Dec 31 1999 starry midnight skyline rooftop with 6 beige 1994 CRT desktops (crtPc)
+// and animated Timber operating the central Patch Server Turret with swivel spotlight!
 // Desktop: Click sky or aim crosshair with Arrows/WASD + Space | Mobile/Tablet: Tap anywhere in the sky!
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
 window.LAZY_GAMES.y2k = (function () {
   const TURRET_X = 380;
-  const TURRET_Y = 388;
+  const TURRET_Y = 392;
   const DESK_Y = 416;
-  const CRT_XS = [72, 160, 248, 512, 600, 688];
+  const CRT_BOTTOM_Y = 438;
+  const CRT_DRAW_H = 56;
+  const CRT_XS = [68, 156, 244, 516, 604, 692];
 
   let crts = [];
   let bugs = [];
   let interceptors = [];
   let blasts = [];
+  let embers = [];
   let ufo = null;
   let stars = [];
   let crosshair = { x: 380, y: 190 };
@@ -27,15 +31,16 @@ window.LAZY_GAMES.y2k = (function () {
   let waveBannerTimer = 0;
   let waveClearTimer = 0;
   let turretRecoil = 0;
+  let muzzleFlash = 0;
 
   function buildStars() {
     stars = [];
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 42; i++) {
       stars.push({
-        x: (i * 129.7) % 760,
-        y: 54 + ((i * 77.3) % 270),
-        size: i % 4 === 0 ? 3 : 2,
-        phase: i * 0.9,
+        x: (i * 151.7 + 23) % 760,
+        y: 52 + ((i * 83.1) % 210),
+        size: i % 5 === 0 ? 3 : 2,
+        phase: i * 1.13,
       });
     }
   }
@@ -44,6 +49,7 @@ window.LAZY_GAMES.y2k = (function () {
     bugs = [];
     interceptors = [];
     blasts = [];
+    embers = [];
     ufo = null;
     maxAmmo = 22 + Math.min(14, (wave - 1) * 3);
     ammo = maxAmmo;
@@ -62,17 +68,38 @@ window.LAZY_GAMES.y2k = (function () {
       y: DESK_Y,
       alive: true,
       hitFlash: 0,
-      smokePhase: idx * 1.1,
+      smokePhase: idx * 1.37,
     }));
     crosshair = { x: 380, y: 195 };
     turretAngle = -Math.PI / 2;
     fireCooldown = 0;
     turretRecoil = 0;
+    muzzleFlash = 0;
     startWave(api ? api.getWave() : 1);
   }
 
   function aliveCrtList() {
     return crts.filter((c) => c.alive);
+  }
+
+  function spawnPlasmaEmbers(x, y, count, palette) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 48 + Math.random() * 145;
+      embers.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 2 + Math.random() * 2.5,
+        color: palette[i % palette.length],
+        life: 0.32 + Math.random() * 0.34,
+        maxLife: 0.66,
+      });
+    }
+    if (embers.length > 180) {
+      embers.splice(0, embers.length - 180);
+    }
   }
 
   function firePatch(tx, ty, api) {
@@ -84,33 +111,39 @@ window.LAZY_GAMES.y2k = (function () {
     }
 
     const clampedX = Math.max(18, Math.min(api.W - 18, tx));
-    const clampedY = Math.max(58, Math.min(372, ty));
+    const clampedY = Math.max(58, Math.min(368, ty));
     crosshair.x = clampedX;
     crosshair.y = clampedY;
 
     const dx = clampedX - TURRET_X;
-    const dy = clampedY - TURRET_Y;
+    const dy = clampedY - (TURRET_Y - 6);
     const dist = Math.max(1, Math.hypot(dx, dy));
     turretAngle = Math.atan2(dy, dx);
-    turretRecoil = 0.14;
+    turretRecoil = 0.18;
+    muzzleFlash = 0.11;
     fireCooldown = 0.12;
     ammo -= 1;
 
-    const spd = 610;
+    const barrelTipX = TURRET_X + Math.cos(turretAngle) * 28;
+    const barrelTipY = TURRET_Y - 6 + Math.sin(turretAngle) * 28;
+
+    const spd = 620;
     interceptors.push({
-      sx: TURRET_X,
-      sy: TURRET_Y - 8,
-      x: TURRET_X,
-      y: TURRET_Y - 8,
+      sx: barrelTipX,
+      sy: barrelTipY,
+      x: barrelTipX,
+      y: barrelTipY,
       tx: clampedX,
       ty: clampedY,
       vx: (dx / dist) * spd,
       vy: (dy / dist) * spd,
-      distLeft: dist,
+      distLeft: Math.max(1, dist - 28),
+      age: 0,
     });
 
     api.sfx.shoot();
-    api.spawnParticles(TURRET_X, TURRET_Y - 12, "#18e0c8", 5);
+    api.spawnParticles(barrelTipX, barrelTipY, "#18e0c8", 6);
+    spawnPlasmaEmbers(barrelTipX, barrelTipY, 5, ["#ffffff", "#18e0c8", "#4ef2b8"]);
   }
 
   function spawnBug(wave, fromParent) {
@@ -120,8 +153,8 @@ window.LAZY_GAMES.y2k = (function () {
     const targetCrt = alive[Math.floor(Math.random() * alive.length)];
     const sx = fromParent ? fromParent.x : 28 + Math.random() * 704;
     const sy = fromParent ? fromParent.y : 52;
-    const tx = targetCrt.x + (Math.random() - 0.5) * 16;
-    const ty = targetCrt.y - 16;
+    const tx = targetCrt.x + (Math.random() - 0.5) * 18;
+    const ty = targetCrt.y - 14;
     const dx = tx - sx;
     const dy = ty - sy;
     const dist = Math.max(1, Math.hypot(dx, dy));
@@ -152,23 +185,32 @@ window.LAZY_GAMES.y2k = (function () {
     blasts.push({
       x,
       y,
-      r: 6,
+      r: 7,
       maxR: maxR || 54,
       phase: "grow", // "grow" | "hold" | "shrink"
       holdTimer: isSecondary ? 0.14 : 0.24,
       kills: 0,
       isSecondary: !!isSecondary,
+      age: 0,
     });
+    spawnPlasmaEmbers(
+      x,
+      y,
+      isSecondary ? 10 : 16,
+      isSecondary
+        ? ["#ffffff", "#ffd24c", "#ff4da6", "#ff7b00"]
+        : ["#ffffff", "#18e0c8", "#ff4da6", "#ffd24c"]
+    );
   }
 
   function handleCrtHit(crt, api) {
     if (!crt || !crt.alive) return;
     crt.alive = false;
-    crt.hitFlash = 0.5;
+    crt.hitFlash = 0.55;
     api.triggerFlash(0.28);
-    api.spawnParticles(crt.x, crt.y - 18, "#ff4d6d", 24);
-    api.spawnParticles(crt.x, crt.y - 22, "#ffd24c", 14);
-    spawnBlast(crt.x, crt.y - 18, 36, true);
+    api.spawnParticles(crt.x, crt.y - 16, "#ff4d6d", 24);
+    api.spawnParticles(crt.x, crt.y - 20, "#ffd24c", 16);
+    spawnBlast(crt.x, crt.y - 16, 38, true);
 
     const remaining = aliveCrtList().length;
     if (remaining === 4 || remaining === 2 || remaining === 0) {
@@ -178,7 +220,7 @@ window.LAZY_GAMES.y2k = (function () {
       api.loseLife(msg);
     } else {
       api.sfx.miss();
-      api.addPopup(crt.x, crt.y - 44, `CRT #${crt.id} Y2K CRASH!`, "#ff4d6d");
+      api.addPopup(crt.x, crt.y - 46, `CRT #${crt.id} Y2K CRASH!`, "#ff4d6d");
     }
   }
 
@@ -187,7 +229,19 @@ window.LAZY_GAMES.y2k = (function () {
 
     if (fireCooldown > 0) fireCooldown -= dt;
     if (turretRecoil > 0) turretRecoil = Math.max(0, turretRecoil - dt);
+    if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt);
     if (waveBannerTimer > 0) waveBannerTimer -= dt;
+
+    // Update plasma embers
+    for (let i = embers.length - 1; i >= 0; i--) {
+      const e = embers[i];
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      e.vx *= Math.pow(0.18, dt);
+      e.vy = e.vy * Math.pow(0.22, dt) + 28 * dt;
+      e.life -= dt;
+      if (e.life <= 0) embers.splice(i, 1);
+    }
 
     // Slow backup patch recharge so players never get permanently soft-locked at 0 ammo
     if (ammo < maxAmmo) {
@@ -206,8 +260,8 @@ window.LAZY_GAMES.y2k = (function () {
     if (api.input.up) crosshair.y -= aimSpd * dt;
     if (api.input.down) crosshair.y += aimSpd * dt;
     crosshair.x = Math.max(18, Math.min(api.W - 18, crosshair.x));
-    crosshair.y = Math.max(58, Math.min(372, crosshair.y));
-    turretAngle = Math.atan2(crosshair.y - TURRET_Y, crosshair.x - TURRET_X);
+    crosshair.y = Math.max(58, Math.min(368, crosshair.y));
+    turretAngle = Math.atan2(crosshair.y - (TURRET_Y - 6), crosshair.x - TURRET_X);
 
     if (api.input.action && fireCooldown <= 0) {
       firePatch(crosshair.x, crosshair.y, api);
@@ -224,7 +278,7 @@ window.LAZY_GAMES.y2k = (function () {
           const deadCrt = crts.find((c) => !c.alive);
           if (deadCrt) {
             deadCrt.alive = true;
-            api.addPopup(deadCrt.x, deadCrt.y - 44, `CRT #${deadCrt.id} REBUILT!`, "#4ef2b8");
+            api.addPopup(deadCrt.x, deadCrt.y - 46, `CRT #${deadCrt.id} REBUILT!`, "#4ef2b8");
             api.setLives(Math.min(3, Math.ceil(aliveCrtList().length / 2)));
           }
         }
@@ -269,6 +323,7 @@ window.LAZY_GAMES.y2k = (function () {
       m.x += m.vx * dt;
       m.y += m.vy * dt;
       m.distLeft -= step;
+      m.age += dt;
       if (m.distLeft <= 0) {
         spawnBlast(m.tx, m.ty, 54, false);
         api.sfx.hit();
@@ -280,6 +335,7 @@ window.LAZY_GAMES.y2k = (function () {
     // Update Blasts & Intercept Bugs
     for (let i = blasts.length - 1; i >= 0; i--) {
       const bl = blasts[i];
+      bl.age += dt;
       if (bl.phase === "grow") {
         bl.r += (bl.isSecondary ? 160 : 195) * dt;
         if (bl.r >= bl.maxR) {
@@ -345,14 +401,14 @@ window.LAZY_GAMES.y2k = (function () {
         bug.splitter = false;
         spawnBug(wave, bug);
         api.spawnParticles(bug.x, bug.y, "#ff4da6", 8);
+        spawnPlasmaEmbers(bug.x, bug.y, 6, ["#ff4da6", "#ffffff", "#ffd24c"]);
       }
 
-      // Reached CRT desk level
+      // Reached CRT rooftop deck level
       if (bug.y >= DESK_Y - 14) {
         bugs.splice(i, 1);
-        // Find closest alive CRT within impact radius
         let hitCrt = null;
-        let bestD = 36;
+        let bestD = 38;
         crts.forEach((c) => {
           if (c.alive) {
             const d = Math.abs(c.x - bug.x);
@@ -363,8 +419,9 @@ window.LAZY_GAMES.y2k = (function () {
           handleCrtHit(hitCrt, api);
           if (aliveCrtList().length === 0) return;
         } else {
-          // Missed CRTs, sparked harmlessly on desk
-          api.spawnParticles(bug.x, DESK_Y - 10, "#ff9f1c", 8);
+          // Missed CRTs, sparked harmlessly on metallic rooftop deck
+          api.spawnParticles(bug.x, DESK_Y - 6, "#ff9f1c", 8);
+          spawnPlasmaEmbers(bug.x, DESK_Y - 6, 6, ["#ffd24c", "#ff9f1c", "#ffffff"]);
           api.sfx.step();
         }
       }
@@ -389,346 +446,858 @@ window.LAZY_GAMES.y2k = (function () {
     }
   }
 
-  function drawCrtComputer(ctx, crt, t) {
+  function drawSpriteScaled(ctx, img, cx, bottomY, drawH, flipX, scaleX, scaleY, tilt, alpha) {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const scale = drawH / img.naturalHeight;
+    const drawW = img.naturalWidth * scale;
+    ctx.save();
+    if (alpha !== undefined && alpha < 1) ctx.globalAlpha = alpha;
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(cx, bottomY);
+    if (tilt) ctx.rotate(tilt);
+    ctx.scale((flipX ? -1 : 1) * (scaleX || 1), scaleY || 1);
+    ctx.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawBackdrop(ctx, api, t) {
+    const bg = api.imgs.y2kBg;
+    if (bg && bg.complete && bg.naturalWidth) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bg, 0, 0, api.W, api.H);
+      ctx.restore();
+    } else {
+      // Graceful fallback gradient while y2kBg finishes loading
+      const sky = ctx.createLinearGradient(0, 0, 0, api.H);
+      sky.addColorStop(0, "#05091a");
+      sky.addColorStop(0.7, "#0f1738");
+      sky.addColorStop(0.84, "#1e293b");
+      sky.addColorStop(1, "#0f172a");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, api.W, api.H);
+    }
+
+    // Gentle living shimmer over the midnight matrix aurora band
+    const auroraPulse = 0.55 + Math.sin(t * 1.9) * 0.45;
+    const auroraGrad = ctx.createRadialGradient(380, 290, 20, 380, 290, 290);
+    auroraGrad.addColorStop(0, `rgba(78, 242, 184, ${0.1 * auroraPulse})`);
+    auroraGrad.addColorStop(0.55, `rgba(24, 224, 200, ${0.05 * auroraPulse})`);
+    auroraGrad.addColorStop(1, "rgba(24, 224, 200, 0)");
+    ctx.fillStyle = auroraGrad;
+    ctx.fillRect(60, 200, 640, 165);
+
+    // Subtle twinkling starlight sparkle overlay in upper sky
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const twinkle = Math.sin(t * 3.1 + s.phase);
+      if (twinkle > 0.35) {
+        const a = (twinkle - 0.35) * 0.9;
+        ctx.fillStyle = `rgba(220, 245, 255, ${a})`;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+        if (s.size === 3 && twinkle > 0.78) {
+          ctx.fillStyle = `rgba(180, 255, 240, ${a * 0.6})`;
+          ctx.fillRect(s.x - 2, s.y + 1, 7, 1);
+          ctx.fillRect(s.x + 1, s.y - 2, 1, 7);
+        }
+      }
+    }
+  }
+
+  function drawSpotlightBeam(ctx, t) {
+    // Swivel tactical searchlight projecting from Patch Server Turret toward crosshair
+    const originX = TURRET_X;
+    const originY = TURRET_Y - 8;
+    const dist = Math.min(370, Math.max(90, Math.hypot(crosshair.x - originX, crosshair.y - originY) + 45));
+    const spread = 0.145;
+    const leftX = originX + Math.cos(turretAngle - spread) * dist;
+    const leftY = originY + Math.sin(turretAngle - spread) * dist;
+    const rightX = originX + Math.cos(turretAngle + spread) * dist;
+    const rightY = originY + Math.sin(turretAngle + spread) * dist;
+    const tipX = originX + Math.cos(turretAngle) * dist;
+    const tipY = originY + Math.sin(turretAngle) * dist;
+
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(originX, originY, tipX, tipY);
+    const boost = muzzleFlash > 0 ? 0.14 : 0;
+    const shimmer = 0.08 + Math.sin(t * 6) * 0.015 + boost;
+    beamGrad.addColorStop(0, `rgba(78, 242, 184, ${0.24 + boost})`);
+    beamGrad.addColorStop(0.55, `rgba(24, 224, 200, ${shimmer})`);
+    beamGrad.addColorStop(1, "rgba(24, 224, 200, 0)");
+
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(leftX, leftY);
+    ctx.lineTo(rightX, rightY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle thin laser targeting sightline along center of spotlight
+    ctx.strokeStyle = `rgba(78, 242, 184, ${0.18 + boost})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 6]);
+    ctx.beginPath();
+    ctx.moveTo(originX, originY);
+    ctx.lineTo(crosshair.x, crosshair.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawCrtComputer(ctx, api, crt, t) {
     const x = crt.x;
-    const y = crt.y;
+    const bottomY = CRT_BOTTOM_Y;
+    const img = api.imgs.crtPc;
+    const hasSprite = !!(img && img.complete && img.naturalWidth);
+
+    // Grounded dark contact shadow on metallic rooftop deck
+    ctx.fillStyle = "rgba(4, 7, 18, 0.62)";
+    ctx.beginPath();
+    ctx.ellipse(x + 1, bottomY - 2, 29, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Screen overlay geometry calibrated to crt_pc.png (128x122 scaled to 56px tall)
+    const scrX = x - 8.5;
+    const scrY = bottomY - 49;
+    const scrW = 22.5;
+    const scrH = 20.5;
 
     if (crt.alive) {
-      // Beige 1994 CRT Desktop Housing
-      ctx.fillStyle = "#c8bfa8";
-      ctx.fillRect(x - 24, y - 34, 48, 32);
-      // 16-bit top highlight & right shadow bevel
-      ctx.fillStyle = "#e8e1ce";
-      ctx.fillRect(x - 24, y - 34, 48, 4);
-      ctx.fillStyle = "#918873";
-      ctx.fillRect(x + 20, y - 34, 4, 32);
-      ctx.strokeStyle = "#3a352c";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 24, y - 34, 48, 32);
-
-      // Glowing Green/Cyan Phosphor CRT Screen
-      ctx.fillStyle = "#06291e";
-      ctx.fillRect(x - 19, y - 29, 36, 21);
-      ctx.fillStyle = "rgba(78, 242, 184, 0.22)";
-      ctx.fillRect(x - 18, y - 28, 34, 19);
-
-      // Animated retro code bars on CRT screen
-      const scroll = Math.floor(t * 6 + crt.id) % 3;
-      ctx.fillStyle = "#4ef2b8";
-      ctx.fillRect(x - 16, y - 25 + scroll * 2, 20, 2);
-      ctx.fillStyle = "#18e0c8";
-      ctx.fillRect(x - 16, y - 20, 26, 2);
-      ctx.fillStyle = "#ffd24c";
-      ctx.fillRect(x - 16, y - 15, 14, 2);
-
-      // Monitor stand & beige keyboard
-      ctx.fillStyle = "#918873";
-      ctx.fillRect(x - 10, y - 2, 20, 4);
-      ctx.fillStyle = "#dcd4c0";
-      ctx.fillRect(x - 22, y + 3, 44, 7);
-      ctx.fillStyle = "#6b6456";
-      ctx.fillRect(x - 19, y + 5, 38, 3);
-
-      // Blinking green power LED
-      ctx.fillStyle = Math.floor(t * 4 + crt.id) % 2 === 0 ? "#4ef2b8" : "#15803d";
-      ctx.fillRect(x + 13, y - 6, 3, 3);
-    } else {
-      // Crashed / Y2K Fried CRT
-      ctx.fillStyle = "#4b4740";
-      ctx.fillRect(x - 24, y - 26, 48, 24);
-      ctx.fillStyle = "#1e1b4b";
-      ctx.fillRect(x - 19, y - 22, 36, 16);
-      // Cracked glass lines & glitch blue screen
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1;
+      // Soft green phosphor ambient light cast onto the metallic rooftop deck
+      const glowPulse = 0.78 + Math.sin(t * 4.5 + crt.id * 1.4) * 0.22;
+      const deckGlow = ctx.createRadialGradient(x + 2, bottomY - 12, 4, x + 2, bottomY - 12, 36);
+      deckGlow.addColorStop(0, `rgba(78, 242, 184, ${0.26 * glowPulse})`);
+      deckGlow.addColorStop(1, "rgba(78, 242, 184, 0)");
+      ctx.fillStyle = deckGlow;
       ctx.beginPath();
-      ctx.moveTo(x - 12, y - 20);
-      ctx.lineTo(x + 2, y - 12);
-      ctx.lineTo(x - 4, y - 6);
+      ctx.ellipse(x + 2, bottomY - 8, 36, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (hasSprite) {
+        drawSpriteScaled(ctx, img, x, bottomY, CRT_DRAW_H, false, 1, 1, 0, 1);
+      } else {
+        // Fallback beige CRT silhouette
+        ctx.fillStyle = "#c8bfa8";
+        ctx.fillRect(x - 24, bottomY - 50, 48, 46);
+        ctx.fillStyle = "#06291e";
+        ctx.fillRect(scrX, scrY, scrW, scrH);
+      }
+
+      // Subtle animated green terminal scanline sweep & phosphor glow on screen
+      ctx.save();
+      ctx.fillStyle = `rgba(78, 242, 184, ${0.14 * glowPulse})`;
+      ctx.fillRect(scrX, scrY, scrW, scrH);
+
+      // Sweeping CRT scanline bar
+      const scanOffset = ((t * 16 + crt.id * 5) % scrH);
+      ctx.fillStyle = "rgba(180, 255, 225, 0.36)";
+      ctx.fillRect(scrX, scrY + scanOffset, scrW, 2.2);
+
+      // Blinking green terminal cursor
+      if (Math.floor(t * 5 + crt.id) % 2 === 0) {
+        ctx.fillStyle = "#a7f3d0";
+        ctx.fillRect(scrX + 3, scrY + scrH - 5, 4, 2);
+      }
+      ctx.restore();
+
+      // Rooftop deck stenciled unit ID badge
+      ctx.fillStyle = "rgba(78, 242, 184, 0.78)";
+      ctx.font = "bold 9px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`CRT-${crt.id}`, x, bottomY + 12);
+    } else {
+      // Destroyed / Y2K Fried CRT: darkened charred sprite + cracked dark screen + smoldering pixel fire/smoke
+      if (hasSprite) {
+        drawSpriteScaled(ctx, img, x, bottomY, CRT_DRAW_H, false, 1, 0.96, 0.04, 0.42);
+      } else {
+        ctx.fillStyle = "#3a3632";
+        ctx.fillRect(x - 24, bottomY - 46, 48, 42);
+      }
+
+      // Dark scorch tint over broken housing
+      ctx.fillStyle = "rgba(10, 10, 18, 0.56)";
+      ctx.fillRect(x - 24, bottomY - 50, 48, 46);
+
+      // Dark cracked CRT screen glass
+      ctx.fillStyle = "#070b18";
+      ctx.fillRect(scrX - 1, scrY - 1, scrW + 2, scrH + 2);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(scrX - 1, scrY - 1, scrW + 2, scrH + 2);
+
+      // Jagged glass fracture cracks
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(scrX + 3, scrY + 2);
+      ctx.lineTo(scrX + 12, scrY + 10);
+      ctx.lineTo(scrX + 7, scrY + 18);
+      ctx.moveTo(scrX + 12, scrY + 10);
+      ctx.lineTo(scrX + 20, scrY + 7);
+      ctx.moveTo(scrX + 12, scrY + 10);
+      ctx.lineTo(scrX + 18, scrY + 17);
       ctx.stroke();
 
-      ctx.fillStyle = "#ff4d6d";
-      ctx.font = "bold 8px Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("1900", x - 1, y - 11);
+      // Flickering red "1900" Y2K crash error
+      if (Math.floor(t * 7 + crt.id) % 3 !== 0) {
+        ctx.fillStyle = "#ff4d6d";
+        ctx.font = "bold 7px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("1900", scrX + scrW / 2, scrY + 13);
+      }
 
-      // Rising pixel smoke puff
-      const sy = ((t * 24 + crt.smokePhase * 15) % 24);
-      ctx.fillStyle = `rgba(148, 163, 184, ${0.45 - sy / 60})`;
-      ctx.fillRect(x - 4 + Math.sin(t * 4 + crt.id) * 4, y - 30 - sy, 6, 6);
+      // Rising dark pixel smoke puffs
+      for (let s = 0; s < 3; s++) {
+        const prog = ((t * 0.72 + crt.smokePhase + s * 0.33) % 1);
+        const sx = x + Math.sin(t * 3.8 + crt.id + s * 2) * (5 + prog * 7);
+        const sy = bottomY - 42 - prog * 34;
+        const sz = 5 + prog * 7;
+        ctx.fillStyle = `rgba(100, 116, 139, ${(1 - prog) * 0.52})`;
+        ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz);
+      }
+
+      // Smoldering pixel fire tongues flickering out of the top/screen
+      const flicker = Math.sin(t * 22 + crt.id * 3);
+      const fireH = 10 + Math.abs(flicker) * 7;
+      // Warm firelight glow
+      const fireGlow = ctx.createRadialGradient(x + 2, bottomY - 44, 2, x + 2, bottomY - 44, 20);
+      fireGlow.addColorStop(0, "rgba(255, 140, 30, 0.45)");
+      fireGlow.addColorStop(1, "rgba(255, 77, 109, 0)");
+      ctx.fillStyle = fireGlow;
+      ctx.beginPath();
+      ctx.arc(x + 2, bottomY - 44, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layered pixel flame blocks (red -> orange -> bright yellow core)
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(x - 6, bottomY - 46 - fireH * 0.5, 5, fireH * 0.6);
+      ctx.fillRect(x + 3, bottomY - 48 - fireH * 0.7, 6, fireH * 0.8);
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(x - 4, bottomY - 44 - fireH * 0.4, 11, fireH * 0.55);
+      ctx.fillStyle = "#ffd24c";
+      ctx.fillRect(x - 1, bottomY - 43 - fireH * 0.25, 5, fireH * 0.35);
+
+      // Tiny spark popping up occasionally
+      const sparkProg = ((t * 1.4 + crt.smokePhase) % 1);
+      ctx.fillStyle = "#fff3a1";
+      ctx.fillRect(x + Math.cos(t * 9 + crt.id) * 10, bottomY - 46 - sparkProg * 26, 2, 2);
+
+      // Red crashed unit stencil
+      ctx.fillStyle = "rgba(255, 77, 109, 0.75)";
+      ctx.font = "bold 9px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`ERR-${crt.id}`, x, bottomY + 12);
     }
   }
 
   function drawTurret(ctx, api, t) {
-    // Central Patch Server Rack Base
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(TURRET_X - 36, DESK_Y - 34, 72, 38);
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(TURRET_X - 34, DESK_Y - 32, 68, 6);
+    const recoilNorm = turretRecoil / 0.18; // 1 -> 0
+    const kickPx = recoilNorm * 7;
+
+    // Grounded shadow under central Patch Server Turret + Timber
+    ctx.fillStyle = "rgba(4, 7, 18, 0.65)";
+    ctx.beginPath();
+    ctx.ellipse(TURRET_X - 8, CRT_BOTTOM_Y - 1, 66, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing cyan console underglow on metal rooftop deck
+    const deckPulse = 0.7 + Math.sin(t * 5) * 0.2 + (muzzleFlash > 0 ? 0.3 : 0);
+    const padGlow = ctx.createRadialGradient(TURRET_X, CRT_BOTTOM_Y - 12, 6, TURRET_X, CRT_BOTTOM_Y - 12, 54);
+    padGlow.addColorStop(0, `rgba(24, 224, 200, ${0.26 * deckPulse})`);
+    padGlow.addColorStop(1, "rgba(24, 224, 200, 0)");
+    ctx.fillStyle = padGlow;
+    ctx.beginPath();
+    ctx.ellipse(TURRET_X, CRT_BOTTOM_Y - 8, 54, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating Dual-Rail Patch Cannon Barrel (drawn behind dome cap)
+    ctx.save();
+    ctx.translate(TURRET_X, TURRET_Y - 8);
+    ctx.rotate(turretAngle);
+
+    // Barrel dark pixel outline & metallic beveled body
+    ctx.fillStyle = "#090f1e";
+    ctx.fillRect(-2 - kickPx, -7, 32, 14);
+    const bGrad = ctx.createLinearGradient(0, -6, 0, 6);
+    bGrad.addColorStop(0, "#cbd5e1");
+    bGrad.addColorStop(0.4, "#64748b");
+    bGrad.addColorStop(1, "#1e293b");
+    ctx.fillStyle = bGrad;
+    ctx.fillRect(-kickPx, -5.5, 28, 11);
+
+    // Glowing plasma accelerator rails
+    ctx.fillStyle = "#18e0c8";
+    ctx.fillRect(8 - kickPx, -3.5, 18, 2);
+    ctx.fillRect(8 - kickPx, 1.5, 18, 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(22 - kickPx, -2, 6, 4);
+
+    // Muzzle flash star burst on firing!
+    if (muzzleFlash > 0) {
+      const fScale = muzzleFlash / 0.11;
+      const mGrad = ctx.createRadialGradient(30, 0, 2, 30, 0, 20 * fScale);
+      mGrad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      mGrad.addColorStop(0.45, "rgba(78, 242, 184, 0.85)");
+      mGrad.addColorStop(1, "rgba(24, 224, 200, 0)");
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.arc(30, 0, 20 * fScale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Gleaming Armored Turret Dome Cap
+    const domeGrad = ctx.createRadialGradient(TURRET_X - 4, TURRET_Y - 14, 2, TURRET_X, TURRET_Y - 6, 17);
+    domeGrad.addColorStop(0, "#e2e8f0");
+    domeGrad.addColorStop(0.45, "#475569");
+    domeGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = domeGrad;
+    ctx.beginPath();
+    ctx.arc(TURRET_X, TURRET_Y - 5, 16, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#18e0c8";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Spotlight Emitter Lens on Dome
+    const lensX = TURRET_X + Math.cos(turretAngle) * 7;
+    const lensY = TURRET_Y - 9 + Math.sin(turretAngle) * 4;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(lensX, lensY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Central Patch Server Armored Rack Pedestal
+    const rackX = TURRET_X - 38;
+    const rackY = TURRET_Y - 5;
+    const rackW = 76;
+    const rackH = 44;
+
+    const rackGrad = ctx.createLinearGradient(rackX, rackY, rackX, rackY + rackH);
+    rackGrad.addColorStop(0, "#334155");
+    rackGrad.addColorStop(0.18, "#1e293b");
+    rackGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = rackGrad;
+    ctx.fillRect(rackX, rackY, rackW, rackH);
+
+    // Top bevel highlight & dark armored border
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(rackX + 2, rackY + 1, rackW - 4, 3);
     ctx.strokeStyle = "#18e0c8";
     ctx.lineWidth = 2;
-    ctx.strokeRect(TURRET_X - 36, DESK_Y - 34, 72, 38);
+    ctx.strokeRect(rackX, rackY, rackW, rackH);
 
-    // Blinking Server Status LEDs
+    // Corner rivets
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(rackX + 3, rackY + 4, 2, 2);
+    ctx.fillRect(rackX + rackW - 5, rackY + 4, 2, 2);
+    ctx.fillRect(rackX + 3, rackY + rackH - 5, 2, 2);
+    ctx.fillRect(rackX + rackW - 5, rackY + rackH - 5, 2, 2);
+
+    // Blinking Server Telemetry LEDs
     for (let i = 0; i < 6; i++) {
-      const lit = Math.floor(t * 8 + i) % 3 !== 0;
-      ctx.fillStyle = lit ? (i % 2 === 0 ? "#4ef2b8" : "#ffd24c") : "#0f172a";
-      ctx.fillRect(TURRET_X - 28 + i * 10, DESK_Y - 20, 6, 4);
+      const lit = Math.floor(t * 9 + i * 1.7) % 3 !== 0;
+      const c = i % 3 === 0 ? "#4ef2b8" : (i % 3 === 1 ? "#ffd24c" : "#18e0c8");
+      ctx.fillStyle = lit ? c : "#090f1d";
+      ctx.fillRect(TURRET_X - 28 + i * 10, rackY + 11, 6, 4);
+      if (lit) {
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.fillRect(TURRET_X - 28 + i * 10, rackY + 11, 2, 1.5);
+      }
     }
 
-    // Label
+    // Mini glowing server status waveform bar
+    ctx.fillStyle = "#061923";
+    ctx.fillRect(TURRET_X - 28, rackY + 19, 56, 7);
+    ctx.fillStyle = ammo <= 4 ? "#ff4d6d" : "#4ef2b8";
+    const fillW = Math.round(52 * (ammo / Math.max(1, maxAmmo)));
+    ctx.fillRect(TURRET_X - 26, rackY + 21, fillW, 3);
+
+    // Label Plate
     ctx.fillStyle = "#ffd24c";
     ctx.font = "bold 9px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText("PATCH SRV", TURRET_X, DESK_Y - 4);
+    ctx.fillText("PATCH SRV", TURRET_X, rackY + 38);
 
-    // Rotating Patch Cannon Barrel
-    ctx.save();
-    ctx.translate(TURRET_X, TURRET_Y - 6);
-    ctx.rotate(turretAngle);
-    const kick = turretRecoil > 0 ? -5 : 0;
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(kick, -5, 26, 10);
-    ctx.fillStyle = "#18e0c8";
-    ctx.fillRect(kick + 18, -3, 10, 6);
-    ctx.restore();
+    // Animated Timber operating the central Patch Server Turret (recoil bounce + aim tracking!)
+    const idleBob = Math.sin(t * 4.5) * 1.4;
+    const bounceY = recoilNorm > 0 ? -Math.sin(recoilNorm * Math.PI) * 5.5 : 0;
+    const scaleX = 1 + recoilNorm * 0.1;
+    const scaleY = 1 - recoilNorm * 0.08;
+    const timberX = TURRET_X - 48 - recoilNorm * 2.5;
+    const timberBottomY = CRT_BOTTOM_Y + 3 + idleBob + bounceY;
+    // timber.png naturally faces LEFT; flip right when aiming right/center toward the turret
+    const faceRight = crosshair.x >= TURRET_X - 40;
+    const leanTilt = recoilNorm > 0 ? (faceRight ? -0.14 * recoilNorm : 0.14 * recoilNorm) : Math.sin(t * 2.2) * 0.03;
 
-    // Turret Dome Cap
-    ctx.fillStyle = "#475569";
-    ctx.beginPath();
-    ctx.arc(TURRET_X, TURRET_Y - 6, 12, Math.PI, 0);
-    ctx.fill();
-    ctx.strokeStyle = "#18e0c8";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Timber manning the Patch Server
-    api.drawSprite(api.imgs.timber, TURRET_X - 46, DESK_Y + 6, 44, false, 0);
+    drawSpriteScaled(
+      ctx,
+      api.imgs.timber,
+      timberX,
+      timberBottomY,
+      52,
+      faceRight,
+      scaleX,
+      scaleY,
+      leanTilt,
+      1
+    );
   }
 
-  function draw(ctx, api) {
-    const t = api.getTime();
+  function drawTopHud(ctx, api, t) {
+    // Sleek 32-bit glowing DEC 31 1999 + Ammo + CRT status HUD bar (0..48)
+    const barGrad = ctx.createLinearGradient(0, 0, 0, 48);
+    barGrad.addColorStop(0, "rgba(18, 13, 44, 0.94)");
+    barGrad.addColorStop(1, "rgba(8, 10, 26, 0.88)");
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(0, 0, api.W, 48);
 
-    // 1994 Midnight Back-Office Cyber Sky
-    const sky = ctx.createLinearGradient(0, 48, 0, DESK_Y);
-    sky.addColorStop(0, "#080b1c");
-    sky.addColorStop(0.65, "#151636");
-    sky.addColorStop(1, "#2a1842");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 48, api.W, DESK_Y - 48);
+    // Top chrome hairline + glowing bottom red/cyan tactical strip
+    ctx.fillStyle = "rgba(78, 242, 184, 0.35)";
+    ctx.fillRect(0, 0, api.W, 1.5);
+    ctx.fillStyle = "rgba(255, 77, 109, 0.28)";
+    ctx.fillRect(0, 45, api.W, 4);
+    ctx.fillStyle = "#ff4d6d";
+    ctx.fillRect(0, 46.5, api.W, 1.5);
 
-    // Subtle 16-bit synthwave horizon grid
-    ctx.strokeStyle = "rgba(24, 224, 200, 0.08)";
-    ctx.lineWidth = 1;
-    for (let y = 310; y < DESK_Y; y += 18) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(api.W, y);
-      ctx.stroke();
+    // Left panel: Glowing DEC 31 1999 23:59:59 Countdown + 6 Mini CRT Status Pips
+    ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
+    ctx.fillRect(10, 5, 246, 37);
+    ctx.strokeStyle = "rgba(255, 77, 109, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(10, 5, 246, 37);
+
+    const clockBlink = Math.floor(t * 2) % 2 === 0 ? ":" : " ";
+    ctx.textAlign = "left";
+    ctx.font = "bold 14px Consolas, monospace";
+    // Subtle neon glow pass for clock
+    ctx.fillStyle = "rgba(255, 77, 109, 0.35)";
+    ctx.fillText(`DEC 31 1999 23${clockBlink}59${clockBlink}59`, 19, 21);
+    ctx.fillStyle = "#ff5c77";
+    ctx.fillText(`DEC 31 1999 23${clockBlink}59${clockBlink}59`, 18, 20);
+
+    // 6 Mini CRT Status Indicator Pips + count
+    const onlineCount = aliveCrtList().length;
+    ctx.fillStyle = onlineCount <= 2 ? "#ff4d6d" : "#4ef2b8";
+    ctx.font = "bold 10px Consolas, monospace";
+    ctx.fillText(`CRTs ${onlineCount}/6`, 18, 36);
+
+    for (let i = 0; i < crts.length; i++) {
+      const px = 88 + i * 24;
+      const py = 27;
+      const ok = crts[i].alive;
+      ctx.fillStyle = ok ? "rgba(78, 242, 184, 0.22)" : "rgba(255, 77, 109, 0.16)";
+      ctx.fillRect(px, py, 18, 11);
+      ctx.strokeStyle = ok ? "#4ef2b8" : "#ff4d6d";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px, py, 18, 11);
+      if (ok) {
+        ctx.fillStyle = "#4ef2b8";
+        ctx.fillRect(px + 3, py + 3, 12, 5);
+      } else {
+        ctx.strokeStyle = "#ff4d6d";
+        ctx.beginPath();
+        ctx.moveTo(px + 4, py + 3);
+        ctx.lineTo(px + 14, py + 8);
+        ctx.moveTo(px + 14, py + 3);
+        ctx.lineTo(px + 4, py + 8);
+        ctx.stroke();
+      }
     }
 
-    // Twinkling stars
-    stars.forEach((s) => {
-      const a = 0.35 + Math.sin(t * 2.8 + s.phase) * 0.35;
-      ctx.fillStyle = `rgba(220, 240, 255, ${a})`;
-      ctx.fillRect(s.x, s.y, s.size, s.size);
-    });
+    // Center panel: Y2K Defense Wave & Incoming Threats
+    ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
+    ctx.fillRect(268, 5, 224, 37);
+    ctx.strokeStyle = "rgba(255, 210, 76, 0.6)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(268, 5, 224, 37);
 
-    // Distant 1994 Sunrise Plaza Mall Office Skyline
-    ctx.fillStyle = "#11132b";
-    const buildings = [
-      [12, 315, 76], [96, 286, 62], [174, 322, 82], [272, 294, 70],
-      [428, 298, 68], [510, 278, 76], [602, 314, 66], [678, 290, 74],
-    ];
-    buildings.forEach(([bx, by, bw]) => {
-      ctx.fillRect(bx, by, bw, DESK_Y - by);
-      // Warm lit office pixel windows
-      ctx.fillStyle = "rgba(255, 210, 76, 0.25)";
-      for (let wy = by + 10; wy < DESK_Y - 36; wy += 14) {
-        for (let wx = bx + 8; wx < bx + bw - 10; wx += 14) {
-          if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 6, 6);
-        }
-      }
-      ctx.fillStyle = "#11132b";
-    });
-
-    // Top Y2K Countdown & Patch Telemetry Bar (0..50)
-    const barGrad = ctx.createLinearGradient(0, 0, 0, 50);
-    barGrad.addColorStop(0, "#1c1338");
-    barGrad.addColorStop(1, "#0e0c21");
-    ctx.fillStyle = barGrad;
-    ctx.fillRect(0, 0, api.W, 50);
-    ctx.fillStyle = "#ff4d6d";
-    ctx.fillRect(0, 48, api.W, 2);
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#ff4d6d";
-    ctx.font = "bold 14px Consolas, monospace";
-    const clockBlink = Math.floor(t * 2) % 2 === 0 ? ":" : " ";
-    ctx.fillText(`DEC 31 1999  23${clockBlink}59${clockBlink}59`, 16, 22);
-    ctx.fillStyle = "#4ef2b8";
-    ctx.font = "bold 11px Consolas, monospace";
-    ctx.fillText(`MALL CRTs ONLINE: ${aliveCrtList().length} / 6`, 16, 39);
-
-    // Center Wave Status
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffd24c";
-    ctx.font = "bold 14px Consolas, monospace";
-    ctx.fillText(`Y2K PATCH DEFENSE - WAVE ${api.getWave()}`, 380, 22);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px Consolas, monospace";
-    ctx.fillText(`INCOMING BUGS: ${bugsRemainingToSpawn + bugs.length}`, 380, 39);
+    ctx.font = "bold 13px Consolas, monospace";
+    ctx.fillText(`Y2K DEFENSE - WAVE ${api.getWave()}`, 380, 20);
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "bold 10px Consolas, monospace";
+    ctx.fillText(`INCOMING BUGS: ${bugsRemainingToSpawn + bugs.length}`, 380, 36);
 
-    // Right Patch Ammo Meter
+    // Right panel: Segmented Glowing Patch Ammo Meter
+    ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
+    ctx.fillRect(504, 5, 246, 37);
+    const lowAmmo = ammo <= 4;
+    const lowBlink = lowAmmo && Math.floor(t * 8) % 2 === 0;
+    ctx.strokeStyle = lowAmmo ? "#ff4d6d" : "rgba(24, 224, 200, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(504, 5, 246, 37);
+
     ctx.textAlign = "right";
-    ctx.fillStyle = ammo <= 4 ? "#ff4d6d" : "#18e0c8";
-    ctx.font = "bold 12px Consolas, monospace";
-    ctx.fillText(`PATCH BURSTS: ${ammo}/${maxAmmo}`, api.W - 16, 21);
-    const barW = 148;
-    const bx = api.W - 16 - barW;
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(bx, 28, barW, 12);
-    ctx.fillStyle = ammo <= 4 ? "#ff4d6d" : "#18e0c8";
-    ctx.fillRect(bx + 2, 30, (barW - 4) * (ammo / Math.max(1, maxAmmo)), 8);
-    ctx.strokeStyle = "#475569";
-    ctx.strokeRect(bx, 28, barW, 12);
+    ctx.fillStyle = lowAmmo ? (lowBlink ? "#ffffff" : "#ff4d6d") : "#18e0c8";
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillText(`PATCH AMMO: ${ammo}/${maxAmmo}`, api.W - 18, 19);
 
-    // Bonus Glitch Floppy UFO
-    if (ufo) {
-      const uy = ufo.y + Math.sin(ufo.phase) * 5;
-      ctx.fillStyle = "#a855f7";
-      ctx.fillRect(ufo.x - 14, uy - 12, 28, 24);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(ufo.x - 8, uy - 12, 16, 9);
-      ctx.fillStyle = "#ffd24c";
-      ctx.fillRect(ufo.x - 10, uy + 1, 20, 8);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 8px Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("Y2K", ufo.x, uy + 8);
+    const segCount = 14;
+    const segAreaW = 224;
+    const segStartX = api.W - 18 - segAreaW;
+    const filledSegs = Math.round((ammo / Math.max(1, maxAmmo)) * segCount);
+    const segW = Math.floor((segAreaW - (segCount - 1) * 3) / segCount);
+
+    for (let s = 0; s < segCount; s++) {
+      const sx = segStartX + s * (segW + 3);
+      const lit = s < filledSegs;
+      ctx.fillStyle = lit
+        ? (lowAmmo ? "#ff4d6d" : (s >= segCount - 3 ? "#ffd24c" : "#18e0c8"))
+        : "#0f172a";
+      ctx.fillRect(sx, 25, segW, 11);
+      if (lit) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.fillRect(sx + 1, 26, segW - 2, 2);
+      }
+      ctx.strokeStyle = lit ? "rgba(255,255,255,0.28)" : "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx, 25, segW, 11);
     }
+  }
 
-    // Incoming Y2K Bugs & Glitch Meteors
+  function drawEnemyBugs(ctx, t) {
     bugs.forEach((b) => {
-      // Glowing digital streak trail
-      const trailGrad = ctx.createLinearGradient(b.sx, b.sy, b.x, b.y);
-      trailGrad.addColorStop(0, "rgba(255, 77, 109, 0.05)");
-      trailGrad.addColorStop(1, b.color);
-      ctx.strokeStyle = trailGrad;
-      ctx.lineWidth = b.splitter ? 3 : 2;
+      // Multi-pass bright neon glowing enemy missile trail
+      const outerGrad = ctx.createLinearGradient(b.sx, b.sy, b.x, b.y);
+      outerGrad.addColorStop(0, "rgba(255, 77, 109, 0)");
+      outerGrad.addColorStop(0.55, b.splitter ? "rgba(255, 77, 166, 0.3)" : "rgba(255, 77, 109, 0.25)");
+      outerGrad.addColorStop(1, b.color);
+
+      // Pass 1: Wide soft neon glow trail
+      ctx.save();
+      ctx.globalAlpha = 0.32;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = b.splitter ? 8 : 6;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(b.sx, b.sy);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
 
-      // Pixel Y2K Bug Head
+      // Pass 2: Vivid mid-beam trail
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = outerGrad;
+      ctx.lineWidth = b.splitter ? 3.2 : 2.2;
+      ctx.beginPath();
+      ctx.moveTo(b.sx, b.sy);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Pass 3: Hot white inner core near warhead
+      const tailLen = 36;
+      const d = Math.max(1, Math.hypot(b.x - b.sx, b.y - b.sy));
+      const ratio = Math.min(1, tailLen / d);
+      const hx = b.x - (b.x - b.sx) * ratio;
+      const hy = b.y - (b.y - b.sy) * ratio;
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Pulsing glowing warhead tip halo
+      const pulse = 1 + Math.sin(t * 16 + b.wobble) * 0.25;
+      const haloR = (b.splitter ? 15 : 11) * pulse;
+      const wHalo = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, haloR);
+      wHalo.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      wHalo.addColorStop(0.42, b.color);
+      wHalo.addColorStop(1, "rgba(255, 77, 109, 0)");
+      ctx.fillStyle = wHalo;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Solid glowing warhead core
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(b.x, b.y, b.splitter ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, b.splitter ? 5.2 : 3.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = b.color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // Tiny animated bug legs & "00"/"99" glitch tag
+      // Animated pixel bug legs + glowing digital glitch label
       const leg = Math.sin(b.wobble) * 3;
       ctx.fillStyle = b.color;
-      ctx.fillRect(b.x - 8, b.y - 2 + leg, 3, 2);
-      ctx.fillRect(b.x + 5, b.y - 2 - leg, 3, 2);
+      ctx.fillRect(b.x - 9, b.y - 2 + leg, 3.5, 2);
+      ctx.fillRect(b.x + 5.5, b.y - 2 - leg, 3.5, 2);
       ctx.font = "bold 9px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(b.splitter ? "SPLIT" : b.code, b.x, b.y - 9);
+      ctx.fillStyle = "#080c1c";
+      ctx.fillText(b.splitter ? "SPLIT" : b.code, b.x + 1, b.y - 10);
+      ctx.fillStyle = b.splitter ? "#ff85c0" : "#ffffff";
+      ctx.fillText(b.splitter ? "SPLIT" : b.code, b.x, b.y - 11);
     });
+  }
 
-    // Outgoing Patch Interceptors
+  function drawInterceptors(ctx, t) {
     interceptors.forEach((m) => {
-      // Target X marker
-      ctx.strokeStyle = "#ffd24c";
-      ctx.lineWidth = 1.5;
+      // Glowing target lock-on X marker
+      const pulse = 1 + Math.sin(t * 20) * 0.16;
+      ctx.save();
+      ctx.translate(m.tx, m.ty);
+      ctx.strokeStyle = "rgba(78, 242, 184, 0.45)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(m.tx - 6, m.ty - 6);
-      ctx.lineTo(m.tx + 6, m.ty + 6);
-      ctx.moveTo(m.tx + 6, m.ty - 6);
-      ctx.lineTo(m.tx - 6, m.ty + 6);
+      ctx.arc(0, 0, 9 * pulse, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Cyan laser trail
-      ctx.strokeStyle = "rgba(24, 224, 200, 0.65)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffd24c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-6, -6);
+      ctx.lineTo(6, 6);
+      ctx.moveTo(6, -6);
+      ctx.lineTo(-6, 6);
+      ctx.stroke();
+      ctx.restore();
+
+      // Layered neon cyan interceptor contrail
+      ctx.save();
+      ctx.strokeStyle = "rgba(24, 224, 200, 0.25)";
+      ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(m.sx, m.sy);
       ctx.lineTo(m.x, m.y);
       ctx.stroke();
 
-      // Bright glowing patch warhead
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Expanding Neon Patch Blast Spheres
-    blasts.forEach((bl) => {
-      const grad = ctx.createRadialGradient(bl.x, bl.y, 2, bl.x, bl.y, Math.max(4, bl.r));
-      grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-      grad.addColorStop(0.45, bl.isSecondary ? "rgba(255, 210, 76, 0.72)" : "rgba(24, 224, 200, 0.72)");
-      grad.addColorStop(0.82, bl.isSecondary ? "rgba(255, 123, 0, 0.45)" : "rgba(78, 242, 184, 0.38)");
-      grad.addColorStop(1, "rgba(24, 224, 200, 0)");
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = bl.isSecondary ? "#ffd24c" : "#18e0c8";
+      ctx.strokeStyle = "rgba(78, 242, 184, 0.9)";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2);
+      ctx.moveTo(m.sx, m.sy);
+      ctx.lineTo(m.x, m.y);
       ctx.stroke();
+      ctx.restore();
+
+      // Bright star-flare patch warhead tip
+      const flare = ctx.createRadialGradient(m.x, m.y, 1, m.x, m.y, 11);
+      flare.addColorStop(0, "rgba(255, 255, 255, 1)");
+      flare.addColorStop(0.5, "rgba(24, 224, 200, 0.7)");
+      flare.addColorStop(1, "rgba(24, 224, 200, 0)");
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawPlasmaBlasts(ctx, t) {
+    // Gorgeous multi-layered 32-bit expanding plasma blast spheres:
+    // white-hot core -> cyan/magenta/gold shockwave ring -> glowing embers!
+    blasts.forEach((bl) => {
+      const r = Math.max(4, bl.r);
+      const shrinkFade = bl.phase === "shrink" ? Math.max(0.15, bl.r / bl.maxR) : 1;
+      const pulse = 0.94 + Math.sin(t * 28 + bl.age * 12) * 0.06;
+
+      ctx.save();
+      ctx.globalAlpha = shrinkFade;
+
+      // Layer 1: Wide outer chromatic shockwave glow
+      const outerHalo = ctx.createRadialGradient(bl.x, bl.y, r * 0.4, bl.x, bl.y, r * 1.32);
+      outerHalo.addColorStop(0, bl.isSecondary ? "rgba(255, 77, 166, 0.35)" : "rgba(24, 224, 200, 0.35)");
+      outerHalo.addColorStop(0.65, bl.isSecondary ? "rgba(255, 210, 76, 0.22)" : "rgba(255, 77, 166, 0.2)");
+      outerHalo.addColorStop(1, "rgba(24, 224, 200, 0)");
+      ctx.fillStyle = outerHalo;
+      ctx.beginPath();
+      ctx.arc(bl.x, bl.y, r * 1.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layer 2: Multi-stop plasma body sphere (white-hot -> gold/cyan -> magenta shock rim)
+      const bodyGrad = ctx.createRadialGradient(bl.x, bl.y, 2, bl.x, bl.y, r);
+      bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      bodyGrad.addColorStop(0.28, bl.isSecondary ? "rgba(255, 240, 150, 0.92)" : "rgba(180, 255, 245, 0.92)");
+      bodyGrad.addColorStop(0.58, bl.isSecondary ? "rgba(255, 165, 38, 0.72)" : "rgba(24, 224, 200, 0.72)");
+      bodyGrad.addColorStop(0.84, "rgba(255, 77, 166, 0.56)");
+      bodyGrad.addColorStop(1, "rgba(255, 210, 76, 0.08)");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(bl.x, bl.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layer 3: Crisp outer shockwave ring (cyan / magenta / gold shimmer)
+      ctx.strokeStyle = bl.isSecondary ? "#ffd24c" : "#18e0c8";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(bl.x, bl.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Layer 4: Inner secondary harmonic magenta/gold shock ring
+      if (r > 14) {
+        ctx.strokeStyle = bl.isSecondary ? "#ff4da6" : "#ffd24c";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(bl.x, bl.y, r * 0.74 * pulse, bl.age * 4, bl.age * 4 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Layer 5: White-hot blinding plasma core
+      const coreR = Math.max(3, r * 0.34 * pulse);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.beginPath();
+      ctx.arc(bl.x, bl.y, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layer 6: Orbiting plasma spark specks along blast rim
+      for (let k = 0; k < 4; k++) {
+        const ang = bl.age * 6.5 + k * (Math.PI / 2);
+        const ex = bl.x + Math.cos(ang) * (r * 0.92);
+        const ey = bl.y + Math.sin(ang) * (r * 0.92);
+        ctx.fillStyle = k % 2 === 0 ? "#ffffff" : "#ffd24c";
+        ctx.fillRect(ex - 1.5, ey - 1.5, 3, 3);
+      }
+
+      ctx.restore();
     });
 
-    // Office Server Desk Counter along Bottom (416..460)
-    const deskGrad = ctx.createLinearGradient(0, DESK_Y, 0, api.H);
-    deskGrad.addColorStop(0, "#645342");
-    deskGrad.addColorStop(0.2, "#46392c");
-    deskGrad.addColorStop(1, "#221c16");
-    ctx.fillStyle = deskGrad;
-    ctx.fillRect(0, DESK_Y, api.W, api.H - DESK_Y);
-    ctx.fillStyle = "#9c8468";
-    ctx.fillRect(0, DESK_Y, api.W, 4);
+    // Flying glowing plasma embers
+    for (let i = 0; i < embers.length; i++) {
+      const e = embers[i];
+      const a = Math.max(0, e.life / e.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = e.color;
+      ctx.fillRect(e.x - e.size / 2, e.y - e.size / 2, e.size, e.size);
+      ctx.restore();
+    }
+  }
 
-    // Draw 6 Beige CRT Desktop Computers + Central Patch Turret
-    crts.forEach((c) => drawCrtComputer(ctx, c, t));
-    drawTurret(ctx, api, t);
-
-    // Glowing 16-bit Targeting Crosshair
+  function drawRadarCrosshair(ctx, t) {
+    // Glowing green tactical radar crosshair
     ctx.save();
     ctx.translate(crosshair.x, crosshair.y);
-    ctx.strokeStyle = "#ffd24c";
-    ctx.lineWidth = 2;
+
+    // Subtle radar glow halo
+    const rGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+    rGlow.addColorStop(0, "rgba(78, 242, 184, 0.26)");
+    rGlow.addColorStop(1, "rgba(78, 242, 184, 0)");
+    ctx.fillStyle = rGlow;
     ctx.beginPath();
-    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating dashed outer radar rangefinder ring
+    ctx.save();
+    ctx.rotate(t * 1.4);
+    ctx.strokeStyle = "rgba(78, 242, 184, 0.78)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
     ctx.beginPath();
-    ctx.moveTo(-16, 0);
-    ctx.lineTo(-6, 0);
-    ctx.moveTo(6, 0);
-    ctx.lineTo(16, 0);
-    ctx.moveTo(0, -16);
-    ctx.lineTo(0, -6);
-    ctx.moveTo(0, 6);
-    ctx.lineTo(0, 16);
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#18e0c8";
-    ctx.fillRect(-1.5, -1.5, 3, 3);
+    ctx.setLineDash([]);
     ctx.restore();
 
-    // Brief Wave Start Banner
+    // Crisp inner tactical ring
+    ctx.strokeStyle = "#4ef2b8";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Tactical crosshair ticks & corner brackets
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-20, 0);
+    ctx.lineTo(-10, 0);
+    ctx.moveTo(10, 0);
+    ctx.lineTo(20, 0);
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, -10);
+    ctx.moveTo(0, 10);
+    ctx.lineTo(0, 20);
+    ctx.stroke();
+
+    // Pulsing hot green/white center lock pip
+    const pipPulse = Math.floor(t * 10) % 2 === 0;
+    ctx.fillStyle = pipPulse ? "#ffffff" : "#4ef2b8";
+    ctx.fillRect(-1.5, -1.5, 3, 3);
+
+    // Compact tactical grid coordinate tag
+    ctx.fillStyle = "rgba(78, 242, 184, 0.72)";
+    ctx.font = "bold 8px Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`${Math.round(crosshair.x)}:${Math.round(crosshair.y)}`, 14, -12);
+
+    ctx.restore();
+  }
+
+  function draw(ctx, api) {
+    const t = api.getTime();
+
+    // 1. Full 760x460 Dec 31 1999 starry midnight skyline + matrix aurora + metallic rooftop deck
+    drawBackdrop(ctx, api, t);
+
+    // 2. Swivel tactical spotlight projecting from Patch Server Turret toward crosshair
+    drawSpotlightBeam(ctx, t);
+
+    // 3. Bonus Glitch Floppy UFO
+    if (ufo) {
+      const uy = ufo.y + Math.sin(ufo.phase) * 5;
+      ctx.save();
+      const uGlow = ctx.createRadialGradient(ufo.x, uy, 3, ufo.x, uy, 24);
+      uGlow.addColorStop(0, "rgba(168, 85, 247, 0.65)");
+      uGlow.addColorStop(1, "rgba(168, 85, 247, 0)");
+      ctx.fillStyle = uGlow;
+      ctx.beginPath();
+      ctx.arc(ufo.x, uy, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(ufo.x - 16, uy - 14, 32, 28);
+      ctx.fillStyle = "#a855f7";
+      ctx.fillRect(ufo.x - 14, uy - 12, 28, 24);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(ufo.x - 8, uy - 12, 16, 9);
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(ufo.x + 2, uy - 10, 4, 6);
+      ctx.fillStyle = "#ffd24c";
+      ctx.fillRect(ufo.x - 10, uy + 1, 20, 9);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 8px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Y2K", ufo.x, uy + 8);
+      ctx.restore();
+    }
+
+    // 4. Incoming Neon Y2K Missiles & Outgoing Patch Interceptors
+    drawEnemyBugs(ctx, t);
+    drawInterceptors(ctx, t);
+
+    // 5. All 6 Beige 1994 CRT Desktops (crtPc) & Central Patch Server Turret + Animated Timber on Rooftop Deck
+    crts.forEach((c) => drawCrtComputer(ctx, api, c, t));
+    drawTurret(ctx, api, t);
+
+    // 6. Multi-layered 32-bit Expanding Plasma Blast Spheres & Embers (above skyline/deck impacts)
+    drawPlasmaBlasts(ctx, t);
+
+    // 7. Glowing Green Tactical Radar Crosshair
+    drawRadarCrosshair(ctx, t);
+
+    // 8. Top Glowing Midnight Clock + CRT + Patch Ammo Telemetry HUD Bar
+    drawTopHud(ctx, api, t);
+
+    // 9. Brief Wave Start Banner
     if (waveBannerTimer > 0) {
-      ctx.fillStyle = "rgba(10, 12, 24, 0.74)";
-      ctx.fillRect(api.W / 2 - 140, 150, 280, 38);
-      ctx.strokeStyle = "#18e0c8";
-      ctx.strokeRect(api.W / 2 - 140, 150, 280, 38);
+      ctx.fillStyle = "rgba(8, 12, 28, 0.86)";
+      ctx.fillRect(api.W / 2 - 150, 148, 300, 42);
+      ctx.strokeStyle = "#4ef2b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(api.W / 2 - 150, 148, 300, 42);
       ctx.fillStyle = "#ffd24c";
       ctx.font = "bold 16px Consolas, monospace";
       ctx.textAlign = "center";

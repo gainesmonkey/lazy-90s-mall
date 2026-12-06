@@ -1,7 +1,7 @@
-// CABINET #06: LATE FEE COLLECTOR (16-Bit Paperboy Tribute)
-// Timber rides a 1994 BMX down Sunrise Estates, dodging sprinklers, skateboards,
-// parked minivans, and barking dogs while chucking bright Red Overdue VHS Notices
-// into customer Mailboxes (+150), Front Porches (+75), and Front Windows (+50 gag)!
+// CABINET #06: LATE FEE COLLECTOR - SKATEBOARD EDITION (32-Bit Paperboy Tribute)
+// Barefoot flannel-chimp Timber carves a 1994 neon skateboard down Sunrise Estates,
+// dodging sprinklers, rogue skaters, parked minivans, and barking dogs while chucking
+// Red Overdue VHS Notices into Mailboxes (+150), Front Porches (+75), and Bay Windows (+50 gag)!
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -14,16 +14,18 @@ window.LAZY_GAMES.latefee = (function () {
 
   const PLAYER_MIN_X = 282;
   const PLAYER_MAX_X = 626;
-  const PLAYER_BASE_Y = 360;
+  const PLAYER_BASE_Y = 362;
 
   let playerX = 420;
   let playerY = PLAYER_BASE_Y;
   let playerVx = 0;
+  let carveTilt = 0;
   let targetX = null;
   let invulnTimer = 0;
   let throwCooldown = 0;
   let throwAnim = 0;
   let wheelPhase = 0;
+  let carveDustCooldown = 0;
 
   let scrollY = 0;
   let roadSpeed = 145;
@@ -41,19 +43,84 @@ window.LAZY_GAMES.latefee = (function () {
   let obstacles = [];
   let pickups = [];
   let roadsideTrees = [];
+  let skatePuffs = [];
+  let roadDrains = [];
 
   const HOUSE_STYLES = [
-    { wall: "#e8d6b3", trim: "#ffffff", roof: "#8c3b2b", door: "#2e5a88" },
-    { wall: "#bdd6e6", trim: "#f5f7fa", roof: "#3a465c", door: "#9e2a2b" },
-    { wall: "#d4e6be", trim: "#fffdf2", roof: "#5c4a38", door: "#b36b19" },
-    { wall: "#f0c9b8", trim: "#ffffff", roof: "#6e324b", door: "#236b64" },
+    {
+      wall: "#ecd9b5",
+      wallShade: "#c7ae82",
+      trim: "#fffdf7",
+      roof: "#943b2c",
+      roofDark: "#632218",
+      roofLight: "#b85542",
+      door: "#265585",
+      shrub: "#2c7a38",
+      flower: "#ff5c8a",
+    },
+    {
+      wall: "#c2dbe8",
+      wallShade: "#94b5c9",
+      trim: "#f8fafc",
+      roof: "#3b4963",
+      roofDark: "#242e42",
+      roofLight: "#55688a",
+      door: "#a82832",
+      shrub: "#246e36",
+      flower: "#ffd24c",
+    },
+    {
+      wall: "#d6e8bf",
+      wallShade: "#a8c28c",
+      trim: "#fffef5",
+      roof: "#664f3b",
+      roofDark: "#453324",
+      roofLight: "#876a52",
+      door: "#bd6d19",
+      shrub: "#2f853c",
+      flower: "#ff7b54",
+    },
+    {
+      wall: "#f2ccb8",
+      wallShade: "#cfa088",
+      trim: "#ffffff",
+      roof: "#75334e",
+      roofDark: "#4d1d31",
+      roofLight: "#994b6b",
+      door: "#1f6e67",
+      shrub: "#2a7838",
+      flower: "#7ce8ff",
+    },
   ];
+
+  function spawnSkatePuff(x, y, kind, count) {
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 42;
+      skatePuffs.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 4,
+        vx: spread + (kind === "spark" ? (Math.random() - 0.5) * 70 : 0),
+        vy: kind === "spark" ? 30 + Math.random() * 65 : 55 + Math.random() * 55,
+        r: kind === "spark" ? 2 + Math.random() * 2.2 : 4 + Math.random() * 4.5,
+        life: kind === "spark" ? 0.24 + Math.random() * 0.16 : 0.28 + Math.random() * 0.2,
+        maxLife: 0.4,
+        kind,
+        color:
+          kind === "spark"
+            ? Math.random() < 0.5
+              ? "#ffd24c"
+              : "#18e0c8"
+            : "rgba(232, 236, 245, 0.72)",
+      });
+    }
+  }
 
   function setupBlock(wave) {
     houses = [];
     notices = [];
     obstacles = [];
     pickups = [];
+    skatePuffs = [];
     housesSpawned = 0;
     housesPassed = 0;
     housesGoal = 7 + wave * 2;
@@ -64,13 +131,18 @@ window.LAZY_GAMES.latefee = (function () {
     roadSpeed = Math.min(250, 142 + (wave - 1) * 18);
 
     roadsideTrees = [];
-    for (let y = -40; y < 520; y += 92) {
+    for (let y = -40; y < 540; y += 88) {
       roadsideTrees.push({
         y,
-        x: ROAD_RIGHT + 44 + (Math.random() - 0.5) * 28,
-        size: 24 + Math.random() * 10,
-        lamp: Math.random() < 0.35,
+        x: ROAD_RIGHT + 48 + (Math.random() - 0.5) * 26,
+        size: 25 + Math.random() * 10,
+        lamp: Math.random() < 0.4,
       });
+    }
+
+    roadDrains = [];
+    for (let y = 30; y < 540; y += 170) {
+      roadDrains.push({ y, leftSide: y % 340 === 30 });
     }
   }
 
@@ -78,11 +150,13 @@ window.LAZY_GAMES.latefee = (function () {
     playerX = 415;
     playerY = PLAYER_BASE_Y;
     playerVx = 0;
+    carveTilt = 0;
     targetX = null;
     invulnTimer = 0;
     throwCooldown = 0;
     throwAnim = 0;
     wheelPhase = 0;
+    carveDustCooldown = 0;
     scrollY = 0;
     mailboxesHit = 0;
     setupBlock(api ? api.getWave() : 1);
@@ -91,20 +165,25 @@ window.LAZY_GAMES.latefee = (function () {
   function chuckNotice(api) {
     if (throwCooldown > 0) return;
     throwCooldown = 0.24;
-    throwAnim = 0.2;
+    throwAnim = 0.24;
     notices.push({
-      x: playerX - 14,
-      y: playerY - 26,
+      x: playerX - 20,
+      y: playerY - 38,
       vx: -420,
       vy: -24,
-      z: 22,
-      vz: 145,
+      z: 26,
+      vz: 148,
       rot: 0,
       active: true,
       landedTimer: 0,
+      trail: [],
     });
     api.sfx.slide();
-    api.spawnParticles(playerX - 18, playerY - 24, "#ff4d6d", 5);
+    api.spawnParticles(playerX - 22, playerY - 40, "#ff4d6d", 6);
+    api.spawnParticles(playerX - 18, playerY - 36, "#ffd24c", 4);
+    // Ollie pop dust & tail-scrape sparks beneath skateboard
+    spawnSkatePuff(playerX + 4, playerY + 4, "dust", 5);
+    spawnSkatePuff(playerX + 6, playerY + 6, "spark", 5);
   }
 
   function spawnHouse() {
@@ -112,7 +191,7 @@ window.LAZY_GAMES.latefee = (function () {
     housesSpawned += 1;
     houses.push({
       id: housesSpawned,
-      y: -175,
+      y: -178,
       h: 138,
       style,
       mailboxYOffset: 88,
@@ -122,6 +201,7 @@ window.LAZY_GAMES.latefee = (function () {
       windowGagTimer: 0,
       counted: false,
       hasDriveway: housesSpawned % 2 === 0,
+      houseNum: 1990 + housesSpawned * 2,
     });
   }
 
@@ -144,7 +224,6 @@ window.LAZY_GAMES.latefee = (function () {
       // Parked 1994 Minivan along left or right road curb
       const leftCurb = Math.random() < 0.52;
       const vxPos = leftCurb ? ROAD_LEFT + 44 : ROAD_RIGHT - 44;
-      // Avoid overlapping another minivan nearby
       if (obstacles.some((o) => o.kind === "minivan" && o.y < 140)) return;
       obstacles.push({
         kind: "minivan",
@@ -152,7 +231,9 @@ window.LAZY_GAMES.latefee = (function () {
         y: -95,
         w: 58,
         h: 106,
-        color: leftCurb ? "#2a8c82" : "#7a4932",
+        color: leftCurb ? "#248f85" : "#7d452e",
+        colorDark: leftCurb ? "#155c56" : "#4d2718",
+        colorLight: leftCurb ? "#47bdb1" : "#a86649",
         woodPanel: !leftCurb,
         vx: 0,
         vyMul: 1.0,
@@ -197,10 +278,10 @@ window.LAZY_GAMES.latefee = (function () {
     if (invulnTimer > 0) return;
     invulnTimer = 1.8;
     targetX = null;
-    api.spawnParticles(playerX, playerY - 12, "#ff9f1c", 16);
+    api.spawnParticles(playerX, playerY - 16, "#ff9f1c", 18);
+    spawnSkatePuff(playerX, playerY + 4, "dust", 8);
     const dead = api.loseLife(reason);
     if (!dead) {
-      // Clear immediate hazards around player so respawn is fair
       obstacles = obstacles.filter((o) => Math.hypot(o.x - playerX, o.y - playerY) > 120);
       playerX = Math.max(ROAD_LEFT + 90, Math.min(ROAD_RIGHT - 90, playerX));
     }
@@ -211,8 +292,9 @@ window.LAZY_GAMES.latefee = (function () {
     if (throwCooldown > 0) throwCooldown -= dt;
     if (throwAnim > 0) throwAnim -= dt;
     if (waveBannerTimer > 0) waveBannerTimer -= dt;
+    if (carveDustCooldown > 0) carveDustCooldown -= dt;
 
-    // Forward speed modulation with Up/Down
+    // Forward speed modulation with Up/Down tuck & brake
     let curSpeed = roadSpeed;
     if (api.input.up) curSpeed = roadSpeed * 1.32;
     else if (api.input.down) curSpeed = roadSpeed * 0.72;
@@ -220,8 +302,8 @@ window.LAZY_GAMES.latefee = (function () {
     scrollY += curSpeed * dt;
     wheelPhase += curSpeed * dt * 0.14;
 
-    // Horizontal BMX steering
-    const steerSpeed = 275;
+    // Horizontal Skateboard carving
+    const steerSpeed = 280;
     playerVx = 0;
     if (api.input.left) {
       targetX = null;
@@ -239,9 +321,34 @@ window.LAZY_GAMES.latefee = (function () {
     }
     playerX = Math.max(PLAYER_MIN_X, Math.min(PLAYER_MAX_X, playerX + playerVx * dt));
 
-    // Slight vertical shift with Up/Down pedal feel
+    // Smooth carving tilt interpolation
+    const desiredTilt = Math.max(-0.22, Math.min(0.22, playerVx / 1150));
+    carveTilt += (desiredTilt - carveTilt) * Math.min(1, dt * 14);
+
+    // Emit crisp skate carve dust/spark puffs when carving hard or tucking fast
+    if ((Math.abs(playerVx) > 160 || api.input.up) && carveDustCooldown <= 0) {
+      spawnSkatePuff(
+        playerX - Math.sign(playerVx || 1) * 6,
+        playerY + 6,
+        Math.abs(playerVx) > 220 ? "spark" : "dust",
+        2
+      );
+      carveDustCooldown = 0.08;
+    }
+
+    // Slight vertical shift with Up/Down speed crouch
     const desiredY = api.input.up ? PLAYER_BASE_Y - 26 : api.input.down ? PLAYER_BASE_Y + 24 : PLAYER_BASE_Y;
     playerY += (desiredY - playerY) * Math.min(1, dt * 6);
+
+    // Update local skate puffs
+    for (let i = skatePuffs.length - 1; i >= 0; i--) {
+      const pf = skatePuffs[i];
+      pf.x += pf.vx * dt;
+      pf.y += (pf.vy + curSpeed * 0.45) * dt;
+      pf.life -= dt;
+      if (pf.kind === "dust") pf.r += dt * 10;
+      if (pf.life <= 0) skatePuffs.splice(i, 1);
+    }
 
     // Spawn houses along left suburban block
     nextHouseDist -= curSpeed * dt;
@@ -264,10 +371,14 @@ window.LAZY_GAMES.latefee = (function () {
       pickupTimer = 5.2 + Math.random() * 3.0;
     }
 
-    // Scroll right-side scenery
+    // Scroll right-side scenery & storm drains
     roadsideTrees.forEach((tr) => {
       tr.y += curSpeed * dt;
       if (tr.y > api.H + 55) tr.y = -55;
+    });
+    roadDrains.forEach((dr) => {
+      dr.y += curSpeed * dt;
+      if (dr.y > api.H + 40) dr.y = -40;
     });
 
     // Update Houses
@@ -291,6 +402,9 @@ window.LAZY_GAMES.latefee = (function () {
         if (n.landedTimer <= 0 || n.y > api.H + 40) notices.splice(i, 1);
         continue;
       }
+
+      n.trail.push({ x: n.x, y: n.y - n.z });
+      if (n.trail.length > 6) n.trail.shift();
 
       n.x += n.vx * dt;
       n.y += (n.vy + curSpeed * 0.35) * dt;
@@ -319,8 +433,10 @@ window.LAZY_GAMES.latefee = (function () {
         }
 
         // 2. Front Porch Drop (+75)
-        const porchX1 = 166, porchX2 = 228;
-        const porchY1 = h.y + 44, porchY2 = h.y + 106;
+        const porchX1 = 166;
+        const porchX2 = 228;
+        const porchY1 = h.y + 44;
+        const porchY2 = h.y + 106;
         if (!h.porchHit && n.z < 28 && n.x >= porchX1 && n.x <= porchX2 && n.y >= porchY1 && n.y <= porchY2) {
           h.porchHit = true;
           n.active = false;
@@ -335,8 +451,10 @@ window.LAZY_GAMES.latefee = (function () {
         }
 
         // 3. Broken Window Gag (+50)
-        const winX1 = 68, winX2 = 164;
-        const winY1 = h.y + 26, winY2 = h.y + 112;
+        const winX1 = 68;
+        const winX2 = 164;
+        const winY1 = h.y + 26;
+        const winY2 = h.y + 112;
         if (!h.windowBroken && n.x >= winX1 && n.x <= winX2 && n.y >= winY1 && n.y <= winY2) {
           h.windowBroken = true;
           h.windowGagTimer = 2.6;
@@ -367,7 +485,7 @@ window.LAZY_GAMES.latefee = (function () {
       const p = pickups[i];
       p.y += curSpeed * dt;
       p.bob += dt * 7;
-      if (Math.hypot(p.x - playerX, p.y - (playerY - 12)) < 32) {
+      if (Math.hypot(p.x - playerX, p.y - (playerY - 12)) < 34) {
         api.addScore(100);
         api.sfx.bonus();
         api.spawnParticles(p.x, p.y, "#4ef2b8", 12);
@@ -389,7 +507,7 @@ window.LAZY_GAMES.latefee = (function () {
         if (o.x < SIDEWALK_LEFT + 12 || o.x > ROAD_RIGHT - 18) o.vx = -o.vx;
       }
 
-      // Collision check against Timber's BMX hitbox
+      // Collision check against Timber's skateboard hitbox
       if (invulnTimer <= 0 && !o.hit) {
         const px = playerX;
         const py = playerY - 10;
@@ -407,7 +525,7 @@ window.LAZY_GAMES.latefee = (function () {
         } else if (o.kind === "skateboard") {
           if (Math.hypot(px - o.x, py - o.y) < 24) {
             o.hit = true;
-            crashPlayer("CLIPPED A SKATEBOARD!", api);
+            crashPlayer("CLIPPED A SKATER!", api);
           }
         } else if (o.kind === "dog") {
           if (Math.hypot(px - o.x, py - o.y) < 24) {
@@ -432,328 +550,676 @@ window.LAZY_GAMES.latefee = (function () {
     }
   }
 
-  function drawStreet(ctx, api) {
-    // 1. Mowed green 16-bit suburban lawn (left)
+  function drawStreet(ctx, api, t) {
+    // 1. Sunlit 32-bit mowed suburban lawn (left)
     const stripeH = 34;
     const offset = scrollY % (stripeH * 2);
     for (let y = -stripeH * 2; y < api.H + stripeH * 2; y += stripeH) {
       const idx = Math.floor((y + scrollY) / stripeH);
-      ctx.fillStyle = idx % 2 === 0 ? "#4ba843" : "#3f9438";
-      ctx.fillRect(0, y + (offset % stripeH) - stripeH, LAWN_RIGHT, stripeH);
+      const sy = y + (offset % stripeH) - stripeH;
+      const g = ctx.createLinearGradient(0, sy, LAWN_RIGHT, sy);
+      if (idx % 2 === 0) {
+        g.addColorStop(0, "#3b9135");
+        g.addColorStop(0.55, "#52b849");
+        g.addColorStop(1, "#449e3c");
+      } else {
+        g.addColorStop(0, "#327d2d");
+        g.addColorStop(0.55, "#45a13d");
+        g.addColorStop(1, "#398a32");
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, sy, LAWN_RIGHT, stripeH);
+    }
+    // Subtle sunlit grass highlight flecks
+    ctx.fillStyle = "rgba(235, 255, 168, 0.14)";
+    const grassOff = scrollY % 52;
+    for (let y = -52; y < api.H + 52; y += 52) {
+      ctx.fillRect(46, y + grassOff, 4, 2);
+      ctx.fillRect(198, y + grassOff + 22, 5, 2);
+      ctx.fillRect(226, y + grassOff + 38, 4, 2);
     }
 
-    // Picket Fence along lawn border
+    // Beveled Picket Fence with cast shadow along lawn border
     const fenceX = LAWN_RIGHT - 28;
-    ctx.fillStyle = "#d9e3d5";
-    ctx.fillRect(fenceX, 0, 5, api.H);
+    ctx.fillStyle = "rgba(12, 42, 16, 0.34)";
+    ctx.fillRect(fenceX + 5, 0, 7, api.H);
+    ctx.fillStyle = "#c8d4c5";
+    ctx.fillRect(fenceX, 0, 6, api.H);
+    ctx.fillStyle = "#eef5ec";
+    ctx.fillRect(fenceX, 0, 2, api.H);
     const postStep = 24;
     const postOff = scrollY % postStep;
     for (let y = -postStep; y < api.H + postStep; y += postStep) {
+      const py = y + postOff;
+      ctx.fillStyle = "rgba(12, 42, 16, 0.28)";
+      ctx.fillRect(fenceX + 5, py + 3, 6, 12);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(fenceX - 2, y + postOff, 8, 12);
-      ctx.fillStyle = "#95a890";
-      ctx.fillRect(fenceX - 2, y + postOff + 10, 8, 2);
+      ctx.fillRect(fenceX - 2, py, 9, 12);
+      ctx.fillStyle = "#cfd9cc";
+      ctx.fillRect(fenceX + 4, py, 3, 12);
+      ctx.fillStyle = "#8da188";
+      ctx.fillRect(fenceX - 2, py + 10, 9, 2);
     }
 
-    // 2. Concrete Sidewalk
-    ctx.fillStyle = "#cfd6d9";
+    // 2. Beveled 32-bit Concrete Sidewalk
+    const swGrad = ctx.createLinearGradient(SIDEWALK_LEFT, 0, SIDEWALK_RIGHT, 0);
+    swGrad.addColorStop(0, "#dde4e8");
+    swGrad.addColorStop(0.78, "#cbd3d9");
+    swGrad.addColorStop(0.92, "#eef3f6");
+    swGrad.addColorStop(1, "#9aa6b0");
+    ctx.fillStyle = swGrad;
     ctx.fillRect(SIDEWALK_LEFT, 0, SIDEWALK_RIGHT - SIDEWALK_LEFT, api.H);
-    ctx.fillStyle = "#a3aeb5";
-    ctx.fillRect(SIDEWALK_RIGHT - 5, 0, 5, api.H);
+
+    // Sidewalk slab joints with bevel highlight
     const slabStep = 44;
     const slabOff = scrollY % slabStep;
-    ctx.fillStyle = "#9ea9b0";
     for (let y = -slabStep; y < api.H + slabStep; y += slabStep) {
-      ctx.fillRect(SIDEWALK_LEFT, y + slabOff, SIDEWALK_RIGHT - SIDEWALK_LEFT, 2);
+      const sy = y + slabOff;
+      ctx.fillStyle = "#8b98a3";
+      ctx.fillRect(SIDEWALK_LEFT, sy, SIDEWALK_RIGHT - SIDEWALK_LEFT, 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.fillRect(SIDEWALK_LEFT, sy + 2, SIDEWALK_RIGHT - SIDEWALK_LEFT - 4, 1);
     }
 
-    // 3. Asphalt Road
-    ctx.fillStyle = "#313647";
+    // 3. Rich 32-bit Asphalt Road
+    const roadGrad = ctx.createLinearGradient(ROAD_LEFT, 0, ROAD_RIGHT, 0);
+    roadGrad.addColorStop(0, "#232738");
+    roadGrad.addColorStop(0.08, "#32384d");
+    roadGrad.addColorStop(0.5, "#3a4159");
+    roadGrad.addColorStop(0.92, "#30364a");
+    roadGrad.addColorStop(1, "#202433");
+    ctx.fillStyle = roadGrad;
     ctx.fillRect(ROAD_LEFT, 0, ROAD_RIGHT - ROAD_LEFT, api.H);
-    // Curb shadows
-    ctx.fillStyle = "#222633";
-    ctx.fillRect(ROAD_LEFT, 0, 10, api.H);
+
+    // Deep curb gutter cast shadows
+    ctx.fillStyle = "rgba(9, 11, 20, 0.52)";
+    ctx.fillRect(ROAD_LEFT, 0, 12, api.H);
     ctx.fillRect(ROAD_RIGHT - 10, 0, 10, api.H);
 
-    // Subtle 16-bit road speckle / grain
-    ctx.fillStyle = "rgba(255,255,255,0.04)";
-    const grainOff = scrollY % 60;
-    for (let y = -60; y < api.H + 60; y += 60) {
-      ctx.fillRect(ROAD_LEFT + 60, y + grainOff, 6, 4);
-      ctx.fillRect(ROAD_LEFT + 190, y + grainOff + 25, 8, 4);
-      ctx.fillRect(ROAD_LEFT + 260, y + grainOff + 42, 5, 3);
+    // Subtle white shoulder lines
+    ctx.fillStyle = "rgba(235, 242, 255, 0.36)";
+    ctx.fillRect(ROAD_LEFT + 14, 0, 3, api.H);
+    ctx.fillRect(ROAD_RIGHT - 17, 0, 3, api.H);
+
+    // Storm drain grates along curb
+    roadDrains.forEach((dr) => {
+      const gx = dr.leftSide ? ROAD_LEFT + 3 : ROAD_RIGHT - 15;
+      ctx.fillStyle = "#171a26";
+      ctx.fillRect(gx, dr.y, 12, 26);
+      ctx.fillStyle = "#4c5570";
+      for (let gy = dr.y + 3; gy < dr.y + 24; gy += 5) {
+        ctx.fillRect(gx + 2, gy, 8, 2);
+      }
+    });
+
+    // Subtle asphalt aggregate speckles & tar seams
+    const grainOff = scrollY % 64;
+    for (let y = -64; y < api.H + 64; y += 64) {
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      ctx.fillRect(ROAD_LEFT + 54, y + grainOff, 5, 3);
+      ctx.fillRect(ROAD_LEFT + 188, y + grainOff + 24, 7, 3);
+      ctx.fillRect(ROAD_LEFT + 258, y + grainOff + 44, 5, 3);
+      ctx.fillStyle = "rgba(12,14,22,0.22)";
+      ctx.fillRect(ROAD_LEFT + 92, y + grainOff + 14, 18, 2);
+      ctx.fillRect(ROAD_LEFT + 210, y + grainOff + 50, 14, 2);
     }
 
-    // Dashed Yellow Center Line
+    // Glowing Sunlit Dashed Yellow Center Line
     const dashStep = 56;
     const dashOff = scrollY % dashStep;
     const centerX = (ROAD_LEFT + ROAD_RIGHT) / 2;
-    ctx.fillStyle = "#ffd24c";
     for (let y = -dashStep; y < api.H + dashStep; y += dashStep) {
-      ctx.fillRect(centerX - 3, y + dashOff, 6, 28);
+      const dy = y + dashOff;
+      ctx.fillStyle = "rgba(255, 198, 42, 0.16)";
+      ctx.fillRect(centerX - 6, dy - 2, 12, 32);
+      ctx.fillStyle = "#e6a817";
+      ctx.fillRect(centerX - 3, dy, 6, 28);
+      ctx.fillStyle = "#ffe573";
+      ctx.fillRect(centerX - 2, dy + 1, 3, 25);
     }
 
-    // 4. Right Parkway Lawn + Curb
-    ctx.fillStyle = "#b5bec4";
-    ctx.fillRect(ROAD_RIGHT, 0, 10, api.H);
-    ctx.fillStyle = "#3b8c36";
-    ctx.fillRect(ROAD_RIGHT + 10, 0, api.W - (ROAD_RIGHT + 10), api.H);
+    // 4. Right Parkway Curb + Sunlit Grass
+    const rightCurbGrad = ctx.createLinearGradient(ROAD_RIGHT, 0, ROAD_RIGHT + 11, 0);
+    rightCurbGrad.addColorStop(0, "#dfe6eb");
+    rightCurbGrad.addColorStop(0.6, "#b2bcc4");
+    rightCurbGrad.addColorStop(1, "#7d8891");
+    ctx.fillStyle = rightCurbGrad;
+    ctx.fillRect(ROAD_RIGHT, 0, 11, api.H);
 
-    // Right side trees & streetlamps
+    const parkGrad = ctx.createLinearGradient(ROAD_RIGHT + 11, 0, api.W, 0);
+    parkGrad.addColorStop(0, "#3b9135");
+    parkGrad.addColorStop(0.5, "#32802e");
+    parkGrad.addColorStop(1, "#245e22");
+    ctx.fillStyle = parkGrad;
+    ctx.fillRect(ROAD_RIGHT + 11, 0, api.W - (ROAD_RIGHT + 11), api.H);
+
+    // Right side 32-bit layered trees & warm glowing streetlamps
     roadsideTrees.forEach((tr) => {
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      // Cast shadow onto grass & road edge
+      ctx.fillStyle = "rgba(8, 20, 10, 0.36)";
       ctx.beginPath();
-      ctx.ellipse(tr.x + 6, tr.y + 8, tr.size, tr.size * 0.72, 0, 0, Math.PI * 2);
+      ctx.ellipse(tr.x + 8, tr.y + 10, tr.size * 1.05, tr.size * 0.76, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#225c24";
+
+      // Deep outer foliage
+      ctx.fillStyle = "#1a4d1e";
       ctx.beginPath();
       ctx.arc(tr.x, tr.y, tr.size, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#3ca842";
+
+      // Mid canopy clusters
+      ctx.fillStyle = "#2d7d32";
       ctx.beginPath();
-      ctx.arc(tr.x - 5, tr.y - 5, tr.size * 0.68, 0, Math.PI * 2);
+      ctx.arc(tr.x - 4, tr.y - 4, tr.size * 0.76, 0, Math.PI * 2);
       ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tr.x + 6, tr.y - 2, tr.size * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sunlit crown highlight
+      ctx.fillStyle = "#52c456";
+      ctx.beginPath();
+      ctx.arc(tr.x - 7, tr.y - 8, tr.size * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+
       if (tr.lamp) {
-        ctx.fillStyle = "#8d99ae";
-        ctx.fillRect(ROAD_RIGHT + 14, tr.y - 3, 22, 5);
-        ctx.fillStyle = "#fff1a8";
-        ctx.fillRect(ROAD_RIGHT + 8, tr.y - 5, 8, 9);
+        // Warm golden streetlamp light pool spilling onto right lane
+        const pulse = 0.22 + Math.sin(t * 4 + tr.y * 0.05) * 0.04;
+        const lg = ctx.createRadialGradient(ROAD_RIGHT + 2, tr.y, 4, ROAD_RIGHT - 18, tr.y, 58);
+        lg.addColorStop(0, `rgba(255, 232, 138, ${pulse})`);
+        lg.addColorStop(1, "rgba(255, 232, 138, 0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(ROAD_RIGHT - 12, tr.y, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Metallic lamp arm & glowing housing
+        ctx.fillStyle = "#5a6578";
+        ctx.fillRect(ROAD_RIGHT + 14, tr.y - 3, 24, 6);
+        ctx.fillStyle = "#b8c4d9";
+        ctx.fillRect(ROAD_RIGHT + 14, tr.y - 3, 24, 2);
+        ctx.fillStyle = "#fff5b8";
+        ctx.fillRect(ROAD_RIGHT + 7, tr.y - 5, 9, 10);
+        ctx.strokeStyle = "#2b3242";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ROAD_RIGHT + 7, tr.y - 5, 9, 10);
       }
     });
   }
 
-  function drawHouses(ctx, api) {
+  function drawHouses(ctx, api, t) {
     houses.forEach((h) => {
       const y = h.y;
-      // Driveway if present
+
+      // Beveled Concrete Driveway if present
       if (h.hasDriveway) {
-        ctx.fillStyle = "#aeb5ba";
+        const dGrad = ctx.createLinearGradient(160, y + 118, 160, y + 152);
+        dGrad.addColorStop(0, "#9ba3aa");
+        dGrad.addColorStop(0.12, "#bcc3c9");
+        dGrad.addColorStop(0.9, "#a7afb5");
+        dGrad.addColorStop(1, "#7c848c");
+        ctx.fillStyle = dGrad;
         ctx.fillRect(160, y + 118, LAWN_RIGHT - 160, 34);
-        ctx.fillStyle = "#8b9399";
-        ctx.fillRect(160, y + 118, LAWN_RIGHT - 160, 3);
+        ctx.fillStyle = "rgba(255,255,255,0.3)";
+        ctx.fillRect(160, y + 120, LAWN_RIGHT - 160, 2);
+        // Subtle 90s driveway tire tracks
+        ctx.fillStyle = "rgba(40,46,56,0.12)";
+        ctx.fillRect(172, y + 126, LAWN_RIGHT - 180, 4);
+        ctx.fillRect(172, y + 140, LAWN_RIGHT - 180, 4);
       }
 
-      // Stone walkway from porch to sidewalk
-      ctx.fillStyle = "#c4beb0";
+      // Beveled Stone Walkway from porch to sidewalk
+      ctx.fillStyle = "rgba(18, 46, 18, 0.25)";
+      ctx.fillRect(195, y + 88, LAWN_RIGHT - 195, 4);
+      const walkGrad = ctx.createLinearGradient(195, y + 66, 195, y + 88);
+      walkGrad.addColorStop(0, "#ded8c8");
+      walkGrad.addColorStop(1, "#b5ae9e");
+      ctx.fillStyle = walkGrad;
       ctx.fillRect(195, y + 66, LAWN_RIGHT - 195, 22);
-      ctx.fillStyle = "#9e9687";
       for (let sx = 204; sx < LAWN_RIGHT - 6; sx += 18) {
+        ctx.fillStyle = "#8a8272";
         ctx.fillRect(sx, y + 66, 2, 22);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(sx + 2, y + 67, 1, 20);
       }
 
-      // House shadow
-      ctx.fillStyle = "rgba(0,0,0,0.34)";
-      ctx.fillRect(18, y + 14, 174, 114);
+      // Lush 32-bit Ornamental Shrubs & Flowers along foundation
+      [y + 18, y + 108].forEach((sy) => {
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.beginPath();
+        ctx.ellipse(186, sy + 5, 13, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#194d22";
+        ctx.beginPath();
+        ctx.arc(184, sy + 2, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = h.style.shrub;
+        ctx.beginPath();
+        ctx.arc(182, sy, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = h.style.flower;
+        ctx.fillRect(179, sy - 3, 3, 3);
+        ctx.fillRect(185, sy + 1, 3, 3);
+      });
 
-      // House body
-      ctx.fillStyle = h.style.wall;
+      // Angled House Cast Shadow onto lawn
+      ctx.fillStyle = "rgba(10, 26, 14, 0.38)";
+      ctx.fillRect(20, y + 16, 176, 116);
+
+      // Beveled House Body with clapboard siding lines
+      const wallGrad = ctx.createLinearGradient(12, y + 10, 180, y + 10);
+      wallGrad.addColorStop(0, h.style.wallShade);
+      wallGrad.addColorStop(0.75, h.style.wall);
+      wallGrad.addColorStop(1, h.style.wallShade);
+      ctx.fillStyle = wallGrad;
       ctx.fillRect(12, y + 10, 168, 110);
+      ctx.fillStyle = "rgba(0,0,0,0.08)";
+      for (let sl = y + 18; sl < y + 118; sl += 9) {
+        ctx.fillRect(14, sl, 164, 1);
+      }
       ctx.strokeStyle = "#26221e";
       ctx.lineWidth = 2;
       ctx.strokeRect(12, y + 10, 168, 110);
 
-      // Front Porch (+75 Target!)
-      ctx.fillStyle = h.porchHit ? "#70d6c2" : "#b89b72";
+      // Front Porch (+75 Target!) with wood plank deck, steps & warm bevel
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.fillRect(175, y + 50, 54, 58);
+      const porchGrad = ctx.createLinearGradient(172, y + 46, 224, y + 46);
+      if (h.porchHit) {
+        porchGrad.addColorStop(0, "#4ec4ad");
+        porchGrad.addColorStop(1, "#82edd8");
+      } else {
+        porchGrad.addColorStop(0, "#9e7d54");
+        porchGrad.addColorStop(0.85, "#c9a87a");
+        porchGrad.addColorStop(1, "#e3c598");
+      }
+      ctx.fillStyle = porchGrad;
       ctx.fillRect(172, y + 46, 52, 58);
-      ctx.strokeStyle = "#4d3a22";
+      // Deck plank lines
+      ctx.fillStyle = "rgba(62, 42, 18, 0.22)";
+      for (let py = y + 53; py < y + 102; py += 8) {
+        ctx.fillRect(174, py, 48, 1);
+      }
+      ctx.strokeStyle = "#4a351d";
       ctx.lineWidth = 2;
       ctx.strokeRect(172, y + 46, 52, 58);
+      // Porch corner pillars
+      ctx.fillStyle = h.style.trim;
+      ctx.fillRect(218, y + 46, 6, 6);
+      ctx.fillRect(218, y + 98, 6, 6);
+
       // Welcome mat
-      ctx.fillStyle = h.porchHit ? "#18e0c8" : "#8c4a27";
-      ctx.fillRect(184, y + 63, 28, 24);
-      ctx.fillStyle = "#fff5d6";
+      ctx.fillStyle = h.porchHit ? "#18e0c8" : "#8c4320";
+      ctx.fillRect(182, y + 63, 30, 24);
+      ctx.strokeStyle = "#f2d6a2";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(184, y + 65, 26, 20);
+      ctx.fillStyle = "#fff8e1";
       ctx.font = "bold 8px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(h.porchHit ? "PAID" : "PORCH", 198, y + 78);
+      ctx.fillText(h.porchHit ? "PAID" : "PORCH", 197, y + 78);
 
-      // Front Door
+      // Front Door with brass knob
       ctx.fillStyle = h.style.door;
       ctx.fillRect(166, y + 62, 10, 26);
+      ctx.fillStyle = "#ffd24c";
+      ctx.fillRect(172, y + 74, 2, 3);
 
-      // Shingled Roof (16-bit layered overhang)
-      ctx.fillStyle = h.style.roof;
+      // Architectural 32-bit Shingled Roof with ridge beam & chimney
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.fillRect(12, y + 8, 152, 120);
+      const roofGrad = ctx.createLinearGradient(8, y + 4, 160, y + 4);
+      roofGrad.addColorStop(0, h.style.roofDark);
+      roofGrad.addColorStop(0.45, h.style.roof);
+      roofGrad.addColorStop(0.5, h.style.roofLight);
+      roofGrad.addColorStop(0.56, h.style.roof);
+      roofGrad.addColorStop(1, h.style.roofDark);
+      ctx.fillStyle = roofGrad;
       ctx.fillRect(8, y + 4, 152, 120);
-      // Roof ridge highlight
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
-      ctx.fillRect(72, y + 6, 8, 116);
-      // Roof shingles lines
-      ctx.fillStyle = "rgba(0,0,0,0.2)";
-      for (let ry = y + 16; ry < y + 120; ry += 14) {
-        ctx.fillRect(10, ry, 148, 2);
-      }
 
-      // Breakable Front Bay Window (+50 gag)
-      const wx = 118, wy = y + 32, ww = 42, wh = 26;
+      // Shingle rows with offset notches
+      for (let ry = y + 14; ry < y + 120; ry += 12) {
+        ctx.fillStyle = "rgba(0,0,0,0.24)";
+        ctx.fillRect(10, ry, 148, 2);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(10, ry + 2, 148, 1);
+      }
+      // Ridge cap beam
+      ctx.fillStyle = h.style.roofLight;
+      ctx.fillRect(79, y + 4, 8, 120);
+      ctx.fillStyle = "rgba(255,255,255,0.24)";
+      ctx.fillRect(80, y + 4, 3, 120);
+      ctx.strokeStyle = "#1f1512";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, y + 4, 152, 120);
+
+      // Brick Chimney on roof
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.fillRect(36, y + 22, 22, 20);
+      ctx.fillStyle = "#8c332b";
+      ctx.fillRect(32, y + 18, 22, 20);
+      ctx.fillStyle = "#3b1714";
+      ctx.fillRect(36, y + 22, 14, 12);
+      ctx.strokeStyle = "#d9c7b8";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(32, y + 18, 22, 20);
+
+      // Breakable Sunlit / Warm Glowing Front Bay Window (+50 gag)
+      const wx = 114;
+      const wy = y + 30;
+      const ww = 44;
+      const wh = 28;
+      // Window frame shadow
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.fillRect(wx + 2, wy + 2, ww + 2, wh + 2);
+
       if (h.windowBroken) {
-        ctx.fillStyle = "#161a24";
+        ctx.fillStyle = "#141824";
         ctx.fillRect(wx, wy, ww, wh);
         // Jagged glass shards
-        ctx.fillStyle = "#bfefff";
+        ctx.fillStyle = "#c9f5ff";
         ctx.beginPath();
         ctx.moveTo(wx, wy);
-        ctx.lineTo(wx + 12, wy + 8);
+        ctx.lineTo(wx + 13, wy + 8);
         ctx.lineTo(wx + 6, wy + wh);
         ctx.closePath();
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(wx + ww, wy);
-        ctx.lineTo(wx + ww - 10, wy + 12);
+        ctx.lineTo(wx + ww - 11, wy + 13);
         ctx.lineTo(wx + ww, wy + wh);
         ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = h.style.trim;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx, wy, ww, wh);
         if (h.windowGagTimer > 0 && api.imgs.dad && api.imgs.dad.complete) {
           api.drawSprite(api.imgs.dad, wx + ww / 2, wy + wh + 6, 36);
         }
       } else {
-        ctx.fillStyle = "#66c7f4";
+        // Warm glowing sunlit interior glass gradient
+        const winGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+        winGrad.addColorStop(0, "#fff5b8");
+        winGrad.addColorStop(0.45, "#ffd06b");
+        winGrad.addColorStop(1, "#5ec5f2");
+        ctx.fillStyle = winGrad;
         ctx.fillRect(wx, wy, ww, wh);
-        ctx.fillStyle = "#c9f1ff";
-        ctx.fillRect(wx + 4, wy + 4, 10, 6);
+
+        // Warm glow halo spilling off bay window
+        ctx.fillStyle = "rgba(255, 228, 130, 0.16)";
+        ctx.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
+
+        // Diagonal specular reflection
+        ctx.fillStyle = "rgba(255,255,255,0.58)";
+        ctx.beginPath();
+        ctx.moveTo(wx + 4, wy + 3);
+        ctx.lineTo(wx + 16, wy + 3);
+        ctx.lineTo(wx + 8, wy + 16);
+        ctx.lineTo(wx + 4, wy + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp beveled window mullions & sill
         ctx.strokeStyle = h.style.trim;
         ctx.lineWidth = 2;
         ctx.strokeRect(wx, wy, ww, wh);
+        ctx.fillStyle = h.style.trim;
+        ctx.fillRect(wx + ww / 2 - 1, wy, 2, wh);
+        ctx.fillRect(wx, wy + wh / 2 - 1, ww, 2);
       }
 
-      // Curbside Mailbox (+150 Bullseye!)
+      // Curbside 32-bit Mailbox (+150 Bullseye!)
       const mbX = LAWN_RIGHT - 12;
       const mbY = y + h.mailboxYOffset;
-      // Post
-      ctx.fillStyle = "#5c3a1d";
+
+      // Cast shadow onto sidewalk edge
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath();
+      ctx.ellipse(mbX + 5, mbY + 16, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beveled wooden post
+      ctx.fillStyle = "#4d2f16";
       ctx.fillRect(mbX - 3, mbY + 2, 6, 16);
-      // Mailbox body
-      ctx.fillStyle = h.mailboxHit ? "#ffd24c" : "#2e54a8";
+      ctx.fillStyle = "#7a4e26";
+      ctx.fillRect(mbX - 3, mbY + 2, 2, 16);
+
+      // Metallic rounded-top mailbox body
+      const mbGrad = ctx.createLinearGradient(mbX - 11, mbY - 11, mbX - 11, mbY + 4);
+      if (h.mailboxHit) {
+        mbGrad.addColorStop(0, "#fff2a6");
+        mbGrad.addColorStop(0.5, "#ffd24c");
+        mbGrad.addColorStop(1, "#c78d14");
+      } else {
+        mbGrad.addColorStop(0, "#5c8df5");
+        mbGrad.addColorStop(0.45, "#2b54b0");
+        mbGrad.addColorStop(1, "#18316e");
+      }
+      ctx.fillStyle = mbGrad;
       ctx.fillRect(mbX - 11, mbY - 10, 22, 14);
-      ctx.strokeStyle = "#101930";
+      ctx.fillStyle = "rgba(255,255,255,0.38)";
+      ctx.fillRect(mbX - 10, mbY - 9, 20, 3);
+      ctx.strokeStyle = "#0e1529";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(mbX - 11, mbY - 10, 22, 14);
-      // Red Flag (flips up when hit!)
-      ctx.fillStyle = "#ff3b5c";
+
+      // Red Flag (flips up proudly when hit!)
+      ctx.fillStyle = "#ff2e51";
       if (h.mailboxHit) {
         ctx.fillRect(mbX + 6, mbY - 22, 4, 14);
-        ctx.fillRect(mbX + 6, mbY - 22, 9, 5);
+        ctx.fillRect(mbX + 6, mbY - 22, 10, 5);
+        ctx.fillStyle = "#ff9eb0";
+        ctx.fillRect(mbX + 7, mbY - 21, 7, 2);
       } else {
         ctx.fillRect(mbX + 2, mbY - 6, 11, 4);
       }
-      // Target highlight ring on un-hit mailbox
+
+      // Pulsing golden target brackets on un-hit mailbox
       if (!h.mailboxHit) {
-        ctx.strokeStyle = "rgba(255, 210, 76, 0.85)";
-        ctx.lineWidth = 1.5;
+        const pulse = 0.55 + Math.sin(t * 7 + h.id) * 0.3;
+        ctx.strokeStyle = `rgba(255, 218, 92, ${pulse})`;
+        ctx.lineWidth = 2;
         ctx.strokeRect(mbX - 14, mbY - 13, 28, 20);
       }
     });
   }
 
   function drawObstacles(ctx, api, t) {
-    // Bonus VHS pickups
+    // Bonus VHS pickups with glowing 32-bit aura
     pickups.forEach((p) => {
-      const bob = Math.sin(p.bob) * 3;
-      ctx.fillStyle = "rgba(24,224,200,0.3)";
+      const bob = Math.sin(p.bob) * 3.5;
+      const glow = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 24);
+      glow.addColorStop(0, "rgba(78, 242, 184, 0.55)");
+      glow.addColorStop(0.6, "rgba(24, 224, 200, 0.18)");
+      glow.addColorStop(1, "rgba(24, 224, 200, 0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 17, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
       ctx.fill();
-      api.drawSprite(api.imgs.vhsRewind, p.x, p.y + 10 + bob, 26);
+
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 13, 12, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      api.drawSprite(api.imgs.vhsRewind, p.x, p.y + 10 + bob, 28);
     });
 
     obstacles.forEach((o) => {
       if (o.kind === "minivan") {
         const x = o.x - o.w / 2;
         const y = o.y - o.h / 2;
-        // Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.42)";
-        ctx.fillRect(x + 5, y + 6, o.w, o.h);
-        // Body
-        ctx.fillStyle = o.color;
+
+        // Warm headlight glow beams ahead of van
+        const hl = ctx.createLinearGradient(x, y, x, y - 34);
+        hl.addColorStop(0, "rgba(255, 244, 178, 0.28)");
+        hl.addColorStop(1, "rgba(255, 244, 178, 0)");
+        ctx.fillStyle = hl;
+        ctx.fillRect(x + 2, y - 34, o.w - 4, 34);
+
+        // Deep cast ground shadow
+        ctx.fillStyle = "rgba(6, 8, 16, 0.52)";
+        ctx.fillRect(x + 6, y + 7, o.w, o.h);
+
+        // Side mirrors
+        ctx.fillStyle = o.colorDark;
+        ctx.fillRect(x - 4, y + 20, 5, 8);
+        ctx.fillRect(x + o.w - 1, y + 20, 5, 8);
+
+        // Metallic 32-bit body gradient
+        const bodyGrad = ctx.createLinearGradient(x, y, x + o.w, y);
+        bodyGrad.addColorStop(0, o.colorDark);
+        bodyGrad.addColorStop(0.22, o.colorLight);
+        bodyGrad.addColorStop(0.55, o.color);
+        bodyGrad.addColorStop(1, o.colorDark);
+        ctx.fillStyle = bodyGrad;
         ctx.fillRect(x, y, o.w, o.h);
-        // 90s wood paneling stripes
+
+        // 1994 woodgrain side paneling with chrome trim
         if (o.woodPanel) {
-          ctx.fillStyle = "#b8793e";
+          ctx.fillStyle = "#c48441";
           ctx.fillRect(x + 2, y + 16, 6, o.h - 32);
           ctx.fillRect(x + o.w - 8, y + 16, 6, o.h - 32);
+          ctx.fillStyle = "#e8c48e";
+          ctx.fillRect(x + 2, y + 16, 1.5, o.h - 32);
+          ctx.fillRect(x + o.w - 3.5, y + 16, 1.5, o.h - 32);
         }
-        // Roof & windshields
-        ctx.fillStyle = "#223042";
-        ctx.fillRect(x + 7, y + 16, o.w - 14, 18);
+
+        // Front & rear tinted windshields with sky glare
+        const glassGrad = ctx.createLinearGradient(x + 7, y + 16, x + o.w - 7, y + 34);
+        glassGrad.addColorStop(0, "#1c2b3d");
+        glassGrad.addColorStop(0.5, "#3a5a78");
+        glassGrad.addColorStop(1, "#182433");
+        ctx.fillStyle = glassGrad;
+        ctx.fillRect(x + 7, y + 15, o.w - 14, 19);
         ctx.fillRect(x + 8, y + o.h - 24, o.w - 16, 14);
+        // Specular windshield reflection
+        ctx.fillStyle = "rgba(204, 240, 255, 0.38)";
+        ctx.fillRect(x + 11, y + 18, 12, 4);
+        ctx.fillRect(x + 12, y + o.h - 21, 10, 3);
+
+        // Beveled roof highlight panel
         ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.fillRect(x + 8, y + 36, o.w - 16, o.h - 62);
-        // Roof rack bars
-        ctx.fillStyle = "#1a1f2b";
-        ctx.fillRect(x + 12, y + 42, o.w - 24, 3);
-        ctx.fillRect(x + 12, y + 64, o.w - 24, 3);
-        // Tail lights & headlights
-        ctx.fillStyle = "#ff4d6d";
-        ctx.fillRect(x + 5, y + o.h - 4, 12, 4);
-        ctx.fillRect(x + o.w - 17, y + o.h - 4, 12, 4);
-        ctx.fillStyle = "#fff1a8";
-        ctx.fillRect(x + 5, y, 12, 4);
-        ctx.fillRect(x + o.w - 17, y, 12, 4);
-        ctx.strokeStyle = "#12151f";
+        ctx.fillRect(x + 9, y + 37, o.w - 18, o.h - 64);
+        // Roof luggage rack rails & crossbars
+        ctx.fillStyle = "#161b26";
+        ctx.fillRect(x + 11, y + 40, 3, o.h - 70);
+        ctx.fillRect(x + o.w - 14, y + 40, 3, o.h - 70);
+        ctx.fillRect(x + 11, y + 46, o.w - 22, 3);
+        ctx.fillRect(x + 11, y + 66, o.w - 22, 3);
+
+        // Chrome bumpers
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(x + 3, y - 1, o.w - 6, 3);
+        ctx.fillRect(x + 3, y + o.h - 2, o.w - 6, 3);
+
+        // Bright red taillights & warm headlights
+        ctx.fillStyle = "#ff3b5c";
+        ctx.fillRect(x + 5, y + o.h - 5, 12, 4);
+        ctx.fillRect(x + o.w - 17, y + o.h - 5, 12, 4);
+        ctx.fillStyle = "#fff5b3";
+        ctx.fillRect(x + 5, y + 1, 12, 4);
+        ctx.fillRect(x + o.w - 17, y + 1, 12, 4);
+
+        ctx.strokeStyle = "#10141f";
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y, o.w, o.h);
       } else if (o.kind === "sprinkler") {
-        // Metal sprinkler base
+        const sprayReach = 32 + Math.sin(o.phase) * 26;
+        // Wet pavement splash zone
+        ctx.fillStyle = "rgba(28, 72, 108, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(o.x + sprayReach * 0.72, o.y + 2, sprayReach * 0.45, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brass/chrome sprinkler base
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.fillRect(o.x - 7, o.y - 2, 16, 8);
         ctx.fillStyle = "#ffd24c";
         ctx.fillRect(o.x - 8, o.y - 4, 16, 8);
+        ctx.fillStyle = "#fff3b0";
+        ctx.fillRect(o.x - 7, o.y - 3, 14, 2);
         ctx.fillStyle = "#364156";
         ctx.fillRect(o.x - 3, o.y - 6, 6, 12);
-        // Oscillating water arc
-        const sprayReach = 32 + Math.sin(o.phase) * 26;
-        ctx.strokeStyle = "rgba(92, 225, 255, 0.85)";
-        ctx.lineWidth = 3;
+
+        // Layered sparkling water arcs
         for (let s = -1; s <= 1; s++) {
+          ctx.strokeStyle = "rgba(66, 214, 255, 0.85)";
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.moveTo(o.x, o.y);
-          ctx.quadraticCurveTo(o.x + sprayReach * 0.5, o.y + s * 10 - 12, o.x + sprayReach, o.y + s * 9);
+          ctx.quadraticCurveTo(o.x + sprayReach * 0.5, o.y + s * 10 - 13, o.x + sprayReach, o.y + s * 9);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(235, 252, 255, 0.75)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         }
-        ctx.fillStyle = "#d9faff";
+        ctx.fillStyle = "#e6fcff";
         ctx.beginPath();
-        ctx.arc(o.x + sprayReach, o.y + Math.sin(t * 25) * 4, 5, 0, Math.PI * 2);
+        ctx.arc(o.x + sprayReach, o.y + Math.sin(t * 25) * 4, 5.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (o.kind === "skateboard") {
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        // Cast shadow
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.beginPath();
-        ctx.ellipse(o.x, o.y + 8, 14, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(o.x + 2, o.y + 10, 15, 6, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Neon deck
+        // Beveled 90s neon deck
         ctx.fillStyle = "#ff4dc4";
         ctx.fillRect(o.x - 7, o.y - 12, 14, 24);
         ctx.fillStyle = "#18e0c8";
-        ctx.fillRect(o.x - 4, o.y - 8, 8, 16);
-        // Wheels
+        ctx.fillRect(o.x - 4, o.y - 9, 8, 18);
+        ctx.strokeStyle = "#1a1526";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(o.x - 7, o.y - 12, 14, 24);
+        // Urethane wheels
         ctx.fillStyle = "#ffd24c";
-        ctx.fillRect(o.x - 9, o.y - 9, 3, 5);
-        ctx.fillRect(o.x + 6, o.y - 9, 3, 5);
-        ctx.fillRect(o.x - 9, o.y + 4, 3, 5);
-        ctx.fillRect(o.x + 6, o.y + 4, 3, 5);
-        api.drawSprite(api.imgs[o.rider], o.x, o.y + 4, 48);
+        ctx.fillRect(o.x - 10, o.y - 9, 3, 5);
+        ctx.fillRect(o.x + 7, o.y - 9, 3, 5);
+        ctx.fillRect(o.x - 10, o.y + 4, 3, 5);
+        ctx.fillRect(o.x + 7, o.y + 4, 3, 5);
+        api.drawSprite(api.imgs[o.rider], o.x, o.y + 4, 48, o.vx < 0, o.vx * 0.002);
       } else if (o.kind === "dog") {
-        const trot = Math.sin(o.phase * 2) * 3;
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        const trot = Math.sin(o.phase * 2) * 3.5;
+        ctx.fillStyle = "rgba(0,0,0,0.34)";
         ctx.beginPath();
-        ctx.ellipse(o.x, o.y + 10, 14, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(o.x + 1, o.y + 11, 16, 5.5, 0, 0, Math.PI * 2);
         ctx.fill();
-        // 16-bit brown barking dog
-        ctx.fillStyle = "#a6632d";
+        // 32-bit shaded barking dog
+        ctx.fillStyle = "#8c4f20";
         ctx.fillRect(o.x - 13, o.y - 6 + trot * 0.4, 24, 13);
-        ctx.fillStyle = "#c47d3d";
-        ctx.fillRect(o.x + 8, o.y - 10 + trot * 0.4, 11, 11);
-        // Ears & tail
-        ctx.fillStyle = "#5c3314";
-        ctx.fillRect(o.x + 9, o.y - 11, 4, 6);
-        ctx.fillRect(o.x - 16, o.y - 8 + trot, 4, 5);
-        // Legs
-        ctx.fillStyle = "#7a441a";
+        ctx.fillStyle = "#bd7435";
+        ctx.fillRect(o.x - 12, o.y - 6 + trot * 0.4, 22, 6);
+        // Head & snout
+        ctx.fillStyle = "#c9803e";
+        ctx.fillRect(o.x + 7, o.y - 11 + trot * 0.4, 12, 11);
+        ctx.fillStyle = "#24160c";
+        ctx.fillRect(o.x + 17, o.y - 7 + trot * 0.4, 3, 3); // Nose
+        ctx.fillRect(o.x + 13, o.y - 9 + trot * 0.4, 2, 2); // Eye
+        // Red collar
+        ctx.fillStyle = "#ff2e51";
+        ctx.fillRect(o.x + 6, o.y - 4 + trot * 0.4, 3, 9);
+        // Ears & wagging tail
+        ctx.fillStyle = "#5c3012";
+        ctx.fillRect(o.x + 8, o.y - 12 + trot * 0.3, 4, 6);
+        ctx.fillRect(o.x - 16, o.y - 9 + trot, 4, 5);
+        // Animated legs
+        ctx.fillStyle = "#6e3b15";
         ctx.fillRect(o.x - 10, o.y + 5, 4, 6 + trot * 0.5);
+        ctx.fillRect(o.x - 3, o.y + 5, 4, 6 - trot * 0.5);
         ctx.fillRect(o.x + 6, o.y + 5, 4, 6 - trot * 0.5);
-        // Bark bubble
+        // Comic ARF! bubble
         if (Math.floor(t * 5) % 2 === 0) {
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(o.x + 4, o.y - 26, 28, 12);
-          ctx.fillStyle = "#d92638";
+          ctx.fillRect(o.x + 4, o.y - 29, 32, 14);
+          ctx.strokeStyle = "#181a24";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(o.x + 4, o.y - 29, 32, 14);
+          ctx.fillStyle = "#e0243d";
           ctx.font = "bold 9px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("ARF!", o.x + 18, o.y - 17);
+          ctx.fillText("ARF!", o.x + 20, o.y - 19);
         }
       }
     });
@@ -761,18 +1227,34 @@ window.LAZY_GAMES.latefee = (function () {
 
   function drawNotices(ctx) {
     notices.forEach((n) => {
-      // Ground shadow
-      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      // Motion ribbon trail while airborne
+      if (n.active && n.trail && n.trail.length > 1) {
+        ctx.strokeStyle = "rgba(255, 77, 109, 0.48)";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(n.trail[0].x, n.trail[0].y);
+        for (let k = 1; k < n.trail.length; k++) {
+          ctx.lineTo(n.trail[k].x, n.trail[k].y);
+        }
+        ctx.stroke();
+      }
+
+      // Ground shadow scaled slightly with altitude
+      const shadowScale = Math.max(0.55, 1 - n.z / 95);
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
       ctx.beginPath();
-      ctx.ellipse(n.x, n.y + 4, 10, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(n.x, n.y + 4, 11 * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Bright Red Overdue VHS Notice flyer
+      // Bright 32-bit Red Overdue VHS Notice flyer
       ctx.save();
       ctx.translate(n.x, n.y - n.z);
       ctx.rotate(n.rot);
-      ctx.fillStyle = "#ff2442";
+      ctx.fillStyle = "#e61938";
       ctx.fillRect(-11, -7, 22, 14);
+      ctx.fillStyle = "#ff4d6d";
+      ctx.fillRect(-11, -7, 22, 5);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-11, -7, 22, 14);
@@ -782,91 +1264,151 @@ window.LAZY_GAMES.latefee = (function () {
     });
   }
 
+  function drawSkatePuffs(ctx) {
+    skatePuffs.forEach((pf) => {
+      const alpha = Math.max(0, pf.life / pf.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pf.color;
+      if (pf.kind === "spark") {
+        ctx.fillRect(pf.x - pf.r * 0.6, pf.y - pf.r * 0.6, pf.r * 1.4, pf.r * 2.2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
   function drawPlayer(ctx, api, t) {
+    drawSkatePuffs(ctx);
+
     if (invulnTimer > 0 && Math.floor(t * 16) % 2 === 0) return;
 
-    const tilt = Math.max(-0.18, Math.min(0.18, playerVx / 1400));
-    ctx.save();
-    ctx.translate(playerX, playerY);
+    // Rhythmic sidewalk pump bobble + brief ollie hop when tossing an Overdue Notice
+    const pumpBob = Math.sin(wheelPhase * 0.85) * 2.2;
+    const throwRatio = Math.max(0, throwAnim / 0.24);
+    const ollieLift = throwRatio > 0 ? Math.sin(throwRatio * Math.PI) * 13 : 0;
+    const recoilTilt = throwRatio > 0 ? -Math.sin(throwRatio * Math.PI) * 0.16 : 0;
+    const totalTilt = carveTilt + recoilTilt + Math.sin(wheelPhase * 0.42) * 0.025;
 
-    // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    // Crisp soft oval shadow on the pavement (tightens subtly during ollie pop!)
+    const shadowScale = 1 - ollieLift * 0.015;
+    const shadowGrad = ctx.createRadialGradient(playerX + 2, playerY + 8, 4, playerX + 2, playerY + 8, 28 * shadowScale);
+    shadowGrad.addColorStop(0, "rgba(8, 10, 20, 0.56)");
+    shadowGrad.addColorStop(0.65, "rgba(8, 10, 20, 0.28)");
+    shadowGrad.addColorStop(1, "rgba(8, 10, 20, 0)");
+    ctx.fillStyle = shadowGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 12, 18, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(playerX + 2, playerY + 8, 28 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.rotate(tilt);
+    // Subtle neon urethane speed lines behind skateboard when carving or boosting
+    if (api.input.up || Math.abs(playerVx) > 130) {
+      ctx.save();
+      ctx.strokeStyle = api.input.up ? "rgba(24, 224, 200, 0.65)" : "rgba(255, 77, 196, 0.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playerX - 10, playerY + 4);
+      ctx.lineTo(playerX - 10 - carveTilt * 24, playerY + 22);
+      ctx.moveTo(playerX + 12, playerY + 8);
+      ctx.lineTo(playerX + 12 - carveTilt * 24, playerY + 26);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-    // 1994 BMX Bike (back wheel, neon teal frame, front wheel, chrome handlebars)
-    ctx.fillStyle = "#161924";
-    ctx.fillRect(-4, -22, 8, 16); // Front tire
-    ctx.fillRect(-4, 0, 8, 16);   // Rear tire
-    // Spinning rim glint
-    ctx.fillStyle = Math.floor(wheelPhase) % 2 === 0 ? "#cbd5e1" : "#64748b";
-    ctx.fillRect(-2, -18, 4, 8);
-    ctx.fillRect(-2, 4, 4, 8);
-    // Neon 90s BMX frame
-    ctx.fillStyle = "#18e0c8";
-    ctx.fillRect(-3, -10, 6, 18);
-    // Handlebars
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(-15, -16, 30, 4);
-    ctx.fillStyle = "#ff4d6d";
-    ctx.fillRect(-17, -17, 5, 6);
-    ctx.fillRect(12, -17, 5, 6);
+    // Render brand-new 32-bit skateboarding Timber (~84px tall, facing up-left ready to chuck!)
+    const skateSprite =
+      api.imgs.timberSkate && api.imgs.timberSkate.complete && api.imgs.timberSkate.naturalWidth
+        ? api.imgs.timberSkate
+        : api.imgs.timber;
+    const spriteBottomY = playerY + 12 + pumpBob - ollieLift;
+    api.drawSprite(skateSprite, playerX, spriteBottomY, 84, false, totalTilt);
 
-    ctx.restore();
-
-    // Timber riding the BMX
-    const bob = Math.sin(wheelPhase * 0.9) * 1.6;
-    const armTilt = throwAnim > 0 ? -0.18 : tilt * 0.8;
-    api.drawSprite(api.imgs.timber, playerX, playerY + 4 + bob, 64, true, armTilt);
-
-    // Little red notice held in hand when throwing
-    if (throwAnim > 0) {
-      ctx.fillStyle = "#ff2442";
-      ctx.fillRect(playerX - 24, playerY - 34, 14, 9);
+    // Quick crimson-gold toss arc flash when flicking an Overdue Notice
+    if (throwAnim > 0.08) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 210, 76, 0.8)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(playerX - 14, spriteBottomY - 54, 24, Math.PI * 0.85, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
   function drawHud(ctx, api, running) {
-    // Top 16-bit route banner bar
-    ctx.fillStyle = "rgba(14, 18, 36, 0.86)";
-    ctx.fillRect(0, 0, api.W, 38);
+    // Crisp 32-bit Neo Geo top HUD bar with bevel gradient & neon trim
+    const hudGrad = ctx.createLinearGradient(0, 0, 0, 40);
+    hudGrad.addColorStop(0, "rgba(18, 24, 48, 0.94)");
+    hudGrad.addColorStop(1, "rgba(10, 14, 30, 0.92)");
+    ctx.fillStyle = hudGrad;
+    ctx.fillRect(0, 0, api.W, 40);
+
+    // Neon dual underline trim
     ctx.fillStyle = "#ff4d6d";
+    ctx.fillRect(0, 38, api.W, 2);
+    ctx.fillStyle = "rgba(24, 224, 200, 0.55)";
     ctx.fillRect(0, 36, api.W, 2);
 
-    ctx.font = "bold 13px Consolas, monospace";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#ffd24c";
-    ctx.fillText(`SUNRISE ESTATES - BLOCK ${api.getWave()}`, 14, 23);
+    const drawShadowText = (txt, x, y, color, align, font) => {
+      ctx.font = font || "bold 13px Consolas, monospace";
+      ctx.textAlign = align || "left";
+      ctx.fillStyle = "#060812";
+      ctx.fillText(txt, x + 1.5, y + 1.5);
+      ctx.fillStyle = color;
+      ctx.fillText(txt, x, y);
+    };
 
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#18e0c8";
+    drawShadowText(`SUNRISE ESTATES - BLOCK ${api.getWave()}`, 14, 24, "#ffd24c", "left");
+
+    // Center block status pill
     const remaining = Math.max(0, housesGoal - housesPassed);
-    ctx.fillText(`HOUSES LEFT: ${remaining}  |  MAILBOXES: ${mailboxesHit}`, api.W / 2 + 20, 23);
+    ctx.fillStyle = "rgba(24, 224, 200, 0.12)";
+    ctx.fillRect(api.W / 2 - 118, 7, 266, 24);
+    ctx.strokeStyle = "rgba(24, 224, 200, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(api.W / 2 - 118, 7, 266, 24);
+    drawShadowText(
+      `HOUSES: ${remaining}  |  MAILBOXES: ${mailboxesHit}`,
+      api.W / 2 + 15,
+      23,
+      "#5ef7e4",
+      "center",
+      "bold 12px Consolas, monospace"
+    );
 
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#ff8fa3";
-    ctx.fillText("TOSS: ACTION / TAP LEFT", api.W - 14, 23);
+    drawShadowText("TOSS: ACTION / TAP LEFT", api.W - 14, 24, "#ff9eb0", "right", "bold 12px Consolas, monospace");
 
     if (running && waveBannerTimer > 0) {
-      ctx.fillStyle = "rgba(14, 18, 36, 0.78)";
-      ctx.fillRect(api.W / 2 - 175, 190, 350, 40);
+      const bx = api.W / 2 - 190;
+      const by = 186;
+      const bw = 380;
+      const bh = 46;
+      ctx.fillStyle = "rgba(10, 14, 30, 0.88)";
+      ctx.fillRect(bx, by, bw, bh);
       ctx.strokeStyle = "#ffd24c";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(api.W / 2 - 175, 190, 350, 40);
-      ctx.fillStyle = "#ffd24c";
-      ctx.font = "bold 15px Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(`BLOCK ${api.getWave()} - CHUCK OVERDUE NOTICES!`, api.W / 2, 215);
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.strokeStyle = "#18e0c8";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
+      drawShadowText(
+        `BLOCK ${api.getWave()} - SKATE & CHUCK OVERDUE NOTICES!`,
+        api.W / 2,
+        by + 28,
+        "#ffd24c",
+        "center",
+        "bold 14px Consolas, monospace"
+      );
     }
   }
 
   function draw(ctx, api, running) {
     const t = api.getTime();
-    drawStreet(ctx, api);
-    drawHouses(ctx, api);
+    drawStreet(ctx, api, t);
+    drawHouses(ctx, api, t);
     drawObstacles(ctx, api, t);
     drawNotices(ctx);
     drawPlayer(ctx, api, t);
@@ -888,7 +1430,7 @@ window.LAZY_GAMES.latefee = (function () {
   }
 
   return {
-    hint: "Desktop: Arrows + Space to chuck notices | Mobile/Tablet: Tap left houses to toss, tap street or D-Pad to steer BMX!",
+    hint: "Desktop: Arrows + Space to chuck notices | Mobile/Tablet: Tap left houses to toss, tap street or D-Pad to carve your skateboard!",
     init,
     update,
     draw,

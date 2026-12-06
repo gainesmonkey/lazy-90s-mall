@@ -11,8 +11,8 @@ window.LAZY_ARCADE = (function () {
     { id: "dialup", num: "03", name: "Dial-Up Invaders", spoof: "Space Invaders", tag: "Blast 1994 Trial CDs" },
     { id: "parking", num: "04", name: "Mall Parking Lot Dash", spoof: "Frogger", tag: "Beat the 9PM Gate" },
     { id: "breaker", num: "05", name: "Rewind Breaker", spoof: "Arkanoid", tag: "Smash Late-Fee Bricks" },
-    { id: "latefee", num: "06", name: "Late Fee Collector", spoof: "Paperboy", tag: "BMX Overdue Notice Toss" },
-    { id: "rampage", num: "07", name: "Food Court Rampage", spoof: "Rampage", tag: "Jolt Cola Mall Smash" },
+    { id: "latefee", num: "06", name: "Late Fee Collector", spoof: "Paperboy", tag: "Skateboard Overdue Toss" },
+    { id: "rampage", num: "07", name: "Food Court Rampage", spoof: "Rampage", tag: "Giant Timber Mall Smash" },
     { id: "aislerunner", num: "08", name: "Aisle Runner 1994", spoof: "Pac-Man", tag: "Grab Quarters in Aisles" },
     { id: "lander", num: "09", name: "VCR Drop-Box Lander", spoof: "Lunar Lander", tag: "Soft-Land the Rented VCR" },
     { id: "y2k", num: "10", name: "Y2K Bug Defense", spoof: "Missile Command", tag: "Save the 6 Mall CRTs" },
@@ -22,6 +22,11 @@ window.LAZY_ARCADE = (function () {
   const SHARED_IMG_SRC = {
     bg: "./assets/sprites/video_store_bg.jpg",
     timber: "./assets/sprites/timber.png",
+    timberSkate: "./assets/sprites/timber_skate.png",
+    timberRampage: "./assets/sprites/timber_rampage.png",
+    crtPc: "./assets/sprites/crt_pc.png",
+    foodcourtBg: "./assets/sprites/foodcourt_bg.jpg",
+    y2kBg: "./assets/sprites/y2k_bg.jpg",
     teen: "./assets/sprites/cust_teen.png",
     dad: "./assets/sprites/cust_dad.png",
     grunge: "./assets/sprites/cust_grunge.png",
@@ -205,7 +210,11 @@ window.LAZY_ARCADE = (function () {
     wave = 1;
     popups = [];
     particles = [];
-    document.querySelectorAll(".cab-pill").forEach((b) => b.classList.toggle("active", b.dataset.cab === id));
+    document.querySelectorAll(".cab-pill").forEach((b) => {
+      const isSelected = b.dataset.cab === id;
+      b.classList.toggle("active", isSelected);
+      b.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
     const btnStart = document.getElementById("btn-tap-start");
     if (btnStart) btnStart.textContent = quarters > 0 ? "Start Game (1 Quarter)" : "Open Change Machine";
     const g = window.LAZY_GAMES[activeId];
@@ -323,15 +332,48 @@ window.LAZY_ARCADE = (function () {
     // Render 10-Cabinet Floor Selector
     const shelf = document.getElementById("cabinet-selector");
     if (shelf) {
-      shelf.innerHTML = CABINET_LIST.map(
-        (c) => `
-          <button class="cab-pill ${c.id === activeId ? "active" : ""}" data-cab="${c.id}">
-            <span class="cab-num">${c.num}</span>
-            <strong>${c.name}</strong>
-            <small>${c.tag}</small>
+      shelf.innerHTML = CABINET_LIST.map((c) => {
+        const isActive = c.id === activeId;
+        return `
+          <button type="button" class="cab-pill arcade-cabinet ${isActive ? "active" : ""}" data-cab="${c.id}" role="tab" aria-selected="${isActive ? "true" : "false"}">
+            <span class="cab-now-playing" aria-hidden="true">NOW PLAYING</span>
+            <span class="cab-marquee">
+              <span class="cab-marquee-top">
+                <span class="cab-num">#${c.num}</span>
+                <span class="cab-led" aria-hidden="true"></span>
+              </span>
+              <strong class="cab-title">${c.name}</strong>
+            </span>
+            <span class="cab-bezel">
+              <span class="cab-speaker-grille" aria-hidden="true"></span>
+              <span class="cab-crt">
+                <span class="cab-spoof-badge">${c.spoof.toUpperCase()}</span>
+                <small class="cab-crt-tag">${c.tag}</small>
+              </span>
+            </span>
+            <span class="cab-deck-shelf" aria-hidden="true">
+              <span class="cab-joystick">
+                <span class="cab-joy-base"></span>
+                <span class="cab-joy-stick"></span>
+                <span class="cab-joy-ball"></span>
+              </span>
+              <span class="cab-p1-dot"></span>
+              <span class="cab-buttons">
+                <span class="cab-btn cab-btn-1"></span>
+                <span class="cab-btn cab-btn-2"></span>
+              </span>
+            </span>
+            <span class="cab-lower" aria-hidden="true">
+              <span class="cab-side-stripe cab-side-left"></span>
+              <span class="cab-coin-door">
+                <span class="cab-coin-slot">25&cent;</span>
+                <span class="cab-coin-return"></span>
+              </span>
+              <span class="cab-side-stripe cab-side-right"></span>
+            </span>
           </button>
-        `
-      ).join("");
+        `;
+      }).join("");
       shelf.querySelectorAll(".cab-pill").forEach((btn) => {
         btn.addEventListener("click", () => selectCabinet(btn.dataset.cab));
       });

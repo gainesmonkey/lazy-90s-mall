@@ -5,10 +5,10 @@
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
 window.LAZY_GAMES.stockroom = (function () {
-  const GRAVITY = 960;
-  const MOVE_SPEED = 165;
-  const CLIMB_SPEED = 128;
-  const JUMP_VEL = -355;
+  const GRAVITY = 940;
+  const MOVE_SPEED = 175;
+  const CLIMB_SPEED = 135;
+  const JUMP_VEL = -405;
 
   // 6 Platforms: 0 (Ground) -> 1 -> 2 -> 3 -> 4 (Manager) -> 5 (Goal Shelf)
   // Slopes match reel roll directions cleanly!
@@ -133,16 +133,30 @@ window.LAZY_GAMES.stockroom = (function () {
     return -1;
   }
 
+  let jumpBuffer = 0;
+
   function tryJump(api) {
-    if (!player || player.climbing || !player.grounded) return;
+    if (!player || player.climbing) return;
+    if (!player.grounded) {
+      jumpBuffer = 0.16;
+      return;
+    }
     player.grounded = false;
     player.vy = JUMP_VEL;
+    jumpBuffer = 0;
     api.sfx.jump();
-    api.spawnParticles(player.x, player.y, "#ffd24c", 5);
+    api.spawnParticles(player.x, player.y, "#ffd24c", 7);
   }
 
   function update(dt, api) {
     if (!player) init(api);
+    if (jumpBuffer > 0) {
+      jumpBuffer -= dt;
+      if (player.grounded && !player.climbing) tryJump(api);
+    }
+    if (api.input.action && player.grounded && !player.climbing) {
+      tryJump(api);
+    }
     if (player.invuln > 0) player.invuln -= dt;
     if (managerThrowAnim > 0) managerThrowAnim -= dt;
     if (waveBannerTimer > 0) waveBannerTimer -= dt;
@@ -751,6 +765,10 @@ window.LAZY_GAMES.stockroom = (function () {
   function onKeyDown(key, api) {
     if (key === " " || key === "Enter") {
       tryJump(api);
+    } else if ((key === "ArrowUp" || key === "w" || key === "W") && player && !player.climbing) {
+      if (findNearbyLadder(player.x, player.y, -1) === -1) {
+        tryJump(api);
+      }
     }
   }
 

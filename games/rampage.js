@@ -1,7 +1,7 @@
-// CABINET #07: FOOD COURT RAMPAGE - JOLT COLA EDITION (16-Bit Rampage Tribute)
-// Climb & smash 3 multi-story 1994 Sunrise Plaza Food Court storefronts (PRETZEL KING,
-// ORANGE SPLASH, CORN DOG HUT), grab Jolt Cola cans & Giant Soft Pretzels,
-// and swat Mall Security toy helicopters firing foam darts!
+// CABINET #07: FOOD COURT RAMPAGE - JOLT COLA EDITION (32-Bit Midway Rampage Tribute)
+// Giant muscular flannel-chimp Timber climbs & demolishes 3 multi-story 1994 Sunrise Plaza
+// Food Court storefronts (PRETZEL KING, ORANGE SPLASH, CORN DOG HUT), grabs Jolt Cola cans
+// & Giant Soft Pretzels, and swats Mall Security toy helicopters firing foam darts!
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -15,41 +15,55 @@ window.LAZY_GAMES.rampage = (function () {
   const CELL_W = Math.floor((BLDG_W - 20) / COLS); // 56
   const CELL_H = Math.floor((BLDG_H - 36) / ROWS); // 59
 
+  const IMPACT_WORDS = ["SMASH!", "CRUNCH!", "BAM!", "POW!", "KRASH!"];
+
   const STORE_DEFS = [
     {
       name: "PRETZEL KING",
       x: 56,
-      wall1: "#d99b43",
-      wall2: "#9e6219",
+      style: "brick",
+      wall1: "#d9933b",
+      wall2: "#995816",
+      wallDark: "#5e3208",
+      mortar: "rgba(62, 30, 8, 0.36)",
       trim: "#ffd24c",
+      neonGlow: "#ffb703",
       awning1: "#d62839",
       awning2: "#fff2cc",
-      signBg: "#5c1118",
-      signFg: "#ffd24c",
+      signBg: "#4a0c14",
+      signFg: "#ffe36e",
       badge: "pretzel",
     },
     {
       name: "ORANGE SPLASH",
       x: 286,
-      wall1: "#f58529",
-      wall2: "#c25010",
-      trim: "#18e0c8",
-      awning1: "#18bfa8",
+      style: "tile",
+      wall1: "#f7872a",
+      wall2: "#c24d0e",
+      wallDark: "#7a2c04",
+      mortar: "rgba(255, 240, 200, 0.28)",
+      trim: "#18f0d8",
+      neonGlow: "#18e0c8",
+      awning1: "#14b8a6",
       awning2: "#ffffff",
-      signBg: "#0b4f4a",
-      signFg: "#ffe066",
+      signBg: "#073d3a",
+      signFg: "#fff07c",
       badge: "orange",
     },
     {
       name: "CORN DOG HUT",
       x: 516,
-      wall1: "#e6b830",
-      wall2: "#b07d12",
-      trim: "#ff3b5c",
-      awning1: "#c91c30",
+      style: "diner",
+      wall1: "#e8b931",
+      wall2: "#b07c10",
+      wallDark: "#694505",
+      mortar: "rgba(92, 46, 6, 0.3)",
+      trim: "#ff3b6b",
+      neonGlow: "#ff4dc4",
+      awning1: "#cc1932",
       awning2: "#ffd24c",
-      signBg: "#4a1219",
-      signFg: "#fff099",
+      signBg: "#450d1a",
+      signFg: "#fff4a3",
       badge: "corndog",
     },
   ];
@@ -59,12 +73,16 @@ window.LAZY_GAMES.rampage = (function () {
     y: FLOOR_Y,
     facing: 1,
     climbing: false,
+    moving: false,
     punchTimer: 0,
+    punchDur: 0.22,
     punchCooldown: 0,
+    punchWord: "SMASH!",
     joltTimer: 0,
     invulnTimer: 0,
     health: 100,
     climbPhase: 0,
+    climbDustTimer: 0,
     tapX: null,
     tapY: null,
     tapPunchOnArrive: false,
@@ -75,8 +93,47 @@ window.LAZY_GAMES.rampage = (function () {
   let darts = [];
   let patrons = [];
   let smashWaves = [];
+  let debris = [];
+  let dustClouds = [];
   let chopperSpawnTimer = 2.0;
   let waveBannerTimer = 0;
+
+  function spawnDebris(x, y, kind, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = kind === "glass" ? 80 + Math.random() * 180 : 60 + Math.random() * 160;
+      debris.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - (kind === "brick" ? 130 : 95),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 18,
+        w: kind === "brick" ? 7 + Math.random() * 6 : 5 + Math.random() * 5,
+        h: kind === "brick" ? 4 + Math.random() * 4 : 4 + Math.random() * 5,
+        kind,
+        color,
+        life: 0.65 + Math.random() * 0.45,
+        maxLife: 1.1,
+      });
+    }
+  }
+
+  function spawnDustCloud(x, y, count, big) {
+    for (let i = 0; i < count; i++) {
+      dustClouds.push({
+        x: x + (Math.random() - 0.5) * (big ? 58 : 22),
+        y: y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * (big ? 54 : 26),
+        vy: -(18 + Math.random() * (big ? 44 : 22)),
+        r: big ? 14 + Math.random() * 14 : 6 + Math.random() * 6,
+        grow: big ? 26 : 12,
+        life: big ? 0.6 + Math.random() * 0.45 : 0.32 + Math.random() * 0.2,
+        maxLife: big ? 1.05 : 0.52,
+        tint: big ? "232, 220, 200" : "240, 232, 215",
+      });
+    }
+  }
 
   function buildStorefronts(wave) {
     buildings = STORE_DEFS.map((def, idx) => {
@@ -113,6 +170,7 @@ window.LAZY_GAMES.rampage = (function () {
         state: "standing", // standing | collapsing | rubble
         collapseY: 0,
         collapseShake: 0,
+        smokeTimer: 0,
       };
     });
   }
@@ -136,12 +194,16 @@ window.LAZY_GAMES.rampage = (function () {
       y: FLOOR_Y,
       facing: 1,
       climbing: false,
+      moving: false,
       punchTimer: 0,
+      punchDur: 0.22,
       punchCooldown: 0,
+      punchWord: "SMASH!",
       joltTimer: 0,
       invulnTimer: 0,
       health: 100,
       climbPhase: 0,
+      climbDustTimer: 0,
       tapX: null,
       tapY: null,
       tapPunchOnArrive: false,
@@ -149,6 +211,8 @@ window.LAZY_GAMES.rampage = (function () {
     choppers = [];
     darts = [];
     smashWaves = [];
+    debris = [];
+    dustClouds = [];
     chopperSpawnTimer = 1.6;
     waveBannerTimer = 1.7;
     buildStorefronts(api ? api.getWave() : 1);
@@ -181,6 +245,7 @@ window.LAZY_GAMES.rampage = (function () {
       api.addScore(150);
       api.sfx.bonus();
       api.spawnParticles(rx, ry, "#ffe600", 16);
+      api.spawnParticles(rx, ry, "#18e0c8", 10);
       api.addPopup(rx, ry - 14, "JOLT RUSH! +150", "#ffe600");
     } else if (cell.item === "pretzel") {
       player.health = Math.min(100, player.health + 24);
@@ -201,48 +266,68 @@ window.LAZY_GAMES.rampage = (function () {
     const smashed = b.cells.filter((c) => c.smashed).length;
     if (smashed >= 9) {
       b.state = "collapsing";
-      b.collapseShake = 0.9;
+      b.collapseShake = 1.0;
       api.addScore(500);
       api.sfx.wave();
-      api.triggerFlash(0.32);
-      api.addPopup(b.x + b.w / 2, b.y + 80, `${b.def.name} DEMOLISHED! +500`, "#ffd24c");
+      api.triggerFlash(0.36);
+      api.addPopup(b.x + b.w / 2, b.y + 78, `${b.def.name} DEMOLISHED! +500`, "#ffd24c");
       api.spawnParticles(b.x + b.w / 2, b.y + 130, b.def.wall1, 24);
       api.spawnParticles(b.x + b.w / 2, b.y + 160, "#ffd24c", 16);
+      spawnDebris(b.x + b.w / 2, b.y + 90, "brick", b.def.wall1, 18);
+      spawnDebris(b.x + b.w / 2, b.y + 140, "glass", "#bfefff", 14);
+      spawnDustCloud(b.x + b.w / 2, FLOOR_Y - 14, 14, true);
     }
   }
 
   function doPunch(api) {
     if (player.punchCooldown > 0) return;
     const joltBoost = player.joltTimer > 0;
-    player.punchCooldown = joltBoost ? 0.16 : 0.25;
-    player.punchTimer = 0.18;
+    player.punchCooldown = joltBoost ? 0.16 : 0.24;
+    player.punchDur = joltBoost ? 0.2 : 0.23;
+    player.punchTimer = player.punchDur;
+    player.punchWord = IMPACT_WORDS[Math.floor(Math.random() * IMPACT_WORDS.length)];
 
-    const fistX = player.x + player.facing * 26;
-    const fistY = player.y - 44;
-    smashWaves.push({ x: fistX, y: fistY, r: 10, maxR: joltBoost ? 46 : 36, life: 0.2, color: joltBoost ? "#ffe600" : "#ffd24c" });
+    const fistX = player.x + player.facing * 32;
+    const fistY = player.y - 50;
+    smashWaves.push({
+      x: fistX,
+      y: fistY,
+      r: 12,
+      maxR: joltBoost ? 58 : 44,
+      life: 0.24,
+      maxLife: 0.24,
+      color: joltBoost ? "#ffe600" : "#ff4dc4",
+      innerColor: joltBoost ? "#18f0d8" : "#ffd24c",
+      word: player.punchWord,
+      rot: (Math.random() - 0.5) * 0.5,
+      hitBurst: false,
+    });
     api.sfx.hit();
 
     // 1. Check if swatting a Mall Security toy helicopter
     let swattedChopper = false;
     for (let i = choppers.length - 1; i >= 0; i--) {
       const ch = choppers[i];
-      if (Math.hypot(ch.x - player.x, ch.y - (player.y - 46)) < 74) {
+      if (Math.hypot(ch.x - player.x, ch.y - (player.y - 48)) < 76) {
         api.addScore(200);
         api.sfx.bonus();
         api.spawnParticles(ch.x, ch.y, "#ff4d6d", 16);
-        api.spawnParticles(ch.x, ch.y, "#ffd24c", 10);
+        api.spawnParticles(ch.x, ch.y, "#ffd24c", 12);
+        spawnDebris(ch.x, ch.y, "brick", "#1e3a8a", 8);
+        spawnDebris(ch.x, ch.y, "glass", "#67e8f9", 6);
         api.addPopup(ch.x, ch.y - 16, "+200 CHOPPER SWATTED!", "#18e0c8");
         choppers.splice(i, 1);
         swattedChopper = true;
+        smashWaves[smashWaves.length - 1].hitBurst = true;
       }
     }
 
     // 2. Find closest reachable building cell to punch or grab item from
     let bestB = null;
     let bestCell = null;
-    let bestDist = 76;
-    const reachX = player.x + player.facing * 12;
-    const reachY = player.y - 44;
+    let bestDist = 78;
+    const reachX = player.x + player.facing * 14;
+    const reachY = player.y - 46;
 
     for (let bi = 0; bi < buildings.length; bi++) {
       const b = buildings[bi];
@@ -266,25 +351,33 @@ window.LAZY_GAMES.rampage = (function () {
       const rect = getCellRect(bestB, bestCell);
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
+      const latestWave = smashWaves[smashWaves.length - 1];
+      latestWave.x = cx;
+      latestWave.y = cy;
+      latestWave.hitBurst = true;
 
       if (bestCell.smashed) {
         collectItem(bestCell, cx, cy, api);
       } else {
         bestCell.hp -= joltBoost ? 2 : 1;
-        bestCell.hitFlash = 0.14;
+        bestCell.hitFlash = 0.16;
         if (bestCell.hp <= 0) {
           bestCell.smashed = true;
           api.addScore(90);
           api.spawnParticles(cx, cy, "#bfefff", 10);
           api.spawnParticles(cx, cy, bestB.def.wall1, 8);
+          spawnDebris(cx, cy, "glass", "#c8f4ff", 10);
+          spawnDebris(cx, cy, "brick", bestB.def.wall1, 7);
+          spawnDustCloud(cx, cy, 4, false);
           if (bestCell.item && !bestCell.itemTaken) {
-            // Auto-collect if Jolt Rush is active, otherwise reveal inside window (or grab on next touch/punch)
             if (joltBoost) collectItem(bestCell, cx, cy, api);
           }
           checkBuildingCollapse(bestB, api);
         } else {
           api.addScore(40);
           api.spawnParticles(cx, cy, "#ffffff", 6);
+          spawnDebris(cx, cy, "glass", "#d6f8ff", 5);
+          spawnDustCloud(cx, cy, 2, false);
         }
       }
     } else if (!swattedChopper) {
@@ -313,8 +406,8 @@ window.LAZY_GAMES.rampage = (function () {
     player.health -= 22;
     api.triggerFlash(0.18);
     api.sfx.miss();
-    api.spawnParticles(player.x, player.y - 44, "#ff9f1c", 12);
-    api.addPopup(player.x, player.y - 78, "FOAM DART! -22 HP", "#ff4d6d");
+    api.spawnParticles(player.x, player.y - 46, "#ff9f1c", 12);
+    api.addPopup(player.x, player.y - 82, "FOAM DART! -22 HP", "#ff4d6d");
 
     if (player.health <= 0) {
       player.health = 100;
@@ -334,6 +427,7 @@ window.LAZY_GAMES.rampage = (function () {
     if (player.punchCooldown > 0) player.punchCooldown -= dt;
     if (player.joltTimer > 0) player.joltTimer -= dt;
     if (player.invulnTimer > 0) player.invulnTimer -= dt;
+    if (player.climbDustTimer > 0) player.climbDustTimer -= dt;
     if (waveBannerTimer > 0) waveBannerTimer -= dt;
 
     // Movement (Keyboard / D-Pad or Canvas Tap Target)
@@ -377,7 +471,6 @@ window.LAZY_GAMES.rampage = (function () {
       nextY = Math.max(BUILDING_TOP_BASE + 36, Math.min(FLOOR_Y, nextY));
       player.climbing = nextY < FLOOR_Y - 4;
     } else {
-      // Gravity drops Timber smoothly down to the food court floor if not on a standing building
       if (nextY < FLOOR_Y) {
         nextY = Math.min(FLOOR_Y, player.y + 340 * dt);
       } else {
@@ -386,8 +479,14 @@ window.LAZY_GAMES.rampage = (function () {
       player.climbing = false;
     }
 
-    if (Math.abs(nextX - player.x) > 0.3 || Math.abs(nextY - player.y) > 0.3) {
-      player.climbPhase += dt * (player.joltTimer > 0 ? 18 : 11);
+    const moved = Math.abs(nextX - player.x) > 0.25 || Math.abs(nextY - player.y) > 0.25;
+    player.moving = moved;
+    if (moved) {
+      player.climbPhase += dt * (player.joltTimer > 0 ? 19 : 12.5);
+      if (player.climbing && player.climbDustTimer <= 0) {
+        spawnDustCloud(player.x + Math.sin(player.climbPhase) * 16, player.y - 32, 1, false);
+        player.climbDustTimer = 0.16;
+      }
     }
     player.x = nextX;
     player.y = nextY;
@@ -403,23 +502,34 @@ window.LAZY_GAMES.rampage = (function () {
           const rect = getCellRect(b, cell);
           const cx = rect.x + rect.w / 2;
           const cy = rect.y + rect.h / 2;
-          if (Math.hypot(cx - player.x, cy - (player.y - 42)) < 42) {
+          if (Math.hypot(cx - player.x, cy - (player.y - 44)) < 44) {
             collectItem(cell, cx, cy, api);
           }
         }
       }
     }
 
-    // Update Collapsing Storefronts
+    // Update Collapsing Storefronts & Rubble Smoke
     buildings.forEach((b) => {
       if (b.state === "collapsing") {
-        b.collapseY += 155 * dt;
+        b.collapseY += 150 * dt;
+        if (Math.random() < 0.55) {
+          spawnDustCloud(b.x + Math.random() * b.w, FLOOR_Y - 12, 2, true);
+        }
         if (Math.random() < 0.45) {
+          spawnDebris(b.x + Math.random() * b.w, b.y + b.collapseY + 40, "brick", b.def.wall1, 2);
           api.spawnParticles(b.x + Math.random() * b.w, FLOOR_Y - 12, b.def.wall1, 3);
         }
         if (b.collapseY >= BLDG_H - 22) {
           b.collapseY = BLDG_H - 22;
           b.state = "rubble";
+          spawnDustCloud(b.x + b.w / 2, FLOOR_Y - 16, 10, true);
+        }
+      } else if (b.state === "rubble") {
+        b.smokeTimer -= dt;
+        if (b.smokeTimer <= 0) {
+          b.smokeTimer = 0.45 + Math.random() * 0.4;
+          spawnDustCloud(b.x + 28 + Math.random() * (b.w - 56), FLOOR_Y - 22, 1, false);
         }
       }
     });
@@ -430,6 +540,32 @@ window.LAZY_GAMES.rampage = (function () {
       sw.life -= dt;
       sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 16);
       if (sw.life <= 0) smashWaves.splice(i, 1);
+    }
+
+    // Update Flying Glass & Brick Debris
+    for (let i = debris.length - 1; i >= 0; i--) {
+      const db = debris[i];
+      db.x += db.vx * dt;
+      db.y += db.vy * dt;
+      db.vy += 460 * dt;
+      db.rot += db.vrot * dt;
+      db.life -= dt;
+      if (db.y > FLOOR_Y + 6) {
+        db.y = FLOOR_Y + 6;
+        db.vy *= -0.35;
+        db.vx *= 0.65;
+      }
+      if (db.life <= 0) debris.splice(i, 1);
+    }
+
+    // Update Volumetric Dust Clouds
+    for (let i = dustClouds.length - 1; i >= 0; i--) {
+      const dc = dustClouds[i];
+      dc.x += dc.vx * dt;
+      dc.y += dc.vy * dt;
+      dc.r += dc.grow * dt;
+      dc.life -= dt;
+      if (dc.life <= 0) dustClouds.splice(i, 1);
     }
 
     // Update Panicking Food Court Patrons
@@ -453,11 +589,9 @@ window.LAZY_GAMES.rampage = (function () {
       ch.x += ch.vx * dt;
       ch.y = ch.hoverY + Math.sin(ch.phase) * 14;
 
-      // Patrol bounce within screen
       if (ch.x < 36 && ch.vx < 0) ch.vx = Math.abs(ch.vx);
       if (ch.x > api.W - 36 && ch.vx > 0) ch.vx = -Math.abs(ch.vx);
 
-      // Telegraph & Fire Foam Dart
       ch.fireTimer -= dt;
       if (ch.fireTimer <= 0.45 && ch.aimTimer <= 0) {
         ch.aimTimer = 0.45;
@@ -465,7 +599,7 @@ window.LAZY_GAMES.rampage = (function () {
       if (ch.aimTimer > 0) ch.aimTimer -= dt;
       if (ch.fireTimer <= 0) {
         ch.fireTimer = Math.max(1.4, 2.9 - api.getWave() * 0.18 + Math.random() * 0.8);
-        const angle = Math.atan2((player.y - 44) - ch.y, player.x - ch.x);
+        const angle = Math.atan2((player.y - 46) - ch.y, player.x - ch.x);
         const dSpd = 215 + api.getWave() * 18;
         darts.push({
           x: ch.x,
@@ -483,7 +617,7 @@ window.LAZY_GAMES.rampage = (function () {
       const d = darts[i];
       d.x += d.vx * dt;
       d.y += d.vy * dt;
-      if (Math.hypot(d.x - player.x, d.y - (player.y - 44)) < 28) {
+      if (Math.hypot(d.x - player.x, d.y - (player.y - 46)) < 29) {
         darts.splice(i, 1);
         hurtPlayer(api);
         continue;
@@ -510,90 +644,108 @@ window.LAZY_GAMES.rampage = (function () {
   }
 
   function drawMallBackdrop(ctx, api, t) {
-    // 1994 Sunset Mall Atrium Glass Skylight
-    const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    sky.addColorStop(0, "#1d1445");
-    sky.addColorStop(0.45, "#42206b");
-    sky.addColorStop(0.85, "#783164");
-    sky.addColorStop(1, "#331c3d");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, api.W, FLOOR_Y);
+    // 1. Full 760x460 32-bit Food Court Skylight Atrium Backdrop
+    const bg = api.imgs.foodcourtBg;
+    if (bg && bg.complete && bg.naturalWidth) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(bg, 0, 0, api.W, api.H);
+      ctx.restore();
 
-    // Skylight steel arches & sunlit glass panes
-    ctx.strokeStyle = "rgba(255, 210, 76, 0.22)";
-    ctx.lineWidth = 3;
-    for (let x = 0; x <= api.W; x += 95) {
-      ctx.beginPath();
-      ctx.moveTo(x, 38);
-      ctx.lineTo(x, FLOOR_Y);
-      ctx.stroke();
-    }
-    for (let y = 62; y < 220; y += 44) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(api.W, y);
-      ctx.stroke();
-    }
+      // Subtle atmospheric depth wash so the 3 foreground storefronts & giant Timber pop crisply
+      const atm = ctx.createLinearGradient(0, 38, 0, FLOOR_Y);
+      atm.addColorStop(0, "rgba(18, 12, 42, 0.14)");
+      atm.addColorStop(0.5, "rgba(20, 12, 38, 0.30)");
+      atm.addColorStop(1, "rgba(16, 10, 30, 0.42)");
+      ctx.fillStyle = atm;
+      ctx.fillRect(0, 38, api.W, FLOOR_Y - 38);
 
-    // Hanging 90s Mall Geometric Banners
-    const bannerColors = ["#18e0c8", "#ff4dc4", "#ffd24c"];
-    for (let i = 0; i < 5; i++) {
-      const bx = 95 + i * 145;
-      ctx.fillStyle = bannerColors[i % bannerColors.length];
-      ctx.beginPath();
-      ctx.moveTo(bx - 16, 40);
-      ctx.lineTo(bx + 16, 40);
-      ctx.lineTo(bx, 76);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Potted Indoor Mall Palms in gaps
-    [22, 265, 495, 738].forEach((px) => {
-      ctx.fillStyle = "#8a4b2a";
-      ctx.fillRect(px - 10, FLOOR_Y - 22, 20, 22);
-      ctx.fillStyle = "#2b7a3d";
-      for (let a = -2; a <= 2; a++) {
+      // Soft warm golden skylight sunbeams drifting across upper atrium
+      ctx.save();
+      const beamShift = Math.sin(t * 0.7) * 18;
+      const beamGrad = ctx.createLinearGradient(0, 40, 0, 260);
+      beamGrad.addColorStop(0, "rgba(255, 214, 120, 0.14)");
+      beamGrad.addColorStop(1, "rgba(255, 214, 120, 0)");
+      ctx.fillStyle = beamGrad;
+      for (let i = 0; i < 3; i++) {
+        const bx = 135 + i * 240 + beamShift;
         ctx.beginPath();
-        ctx.ellipse(px + a * 7, FLOOR_Y - 30 - Math.abs(a) * 2, 12, 5, a * 0.4, 0, Math.PI * 2);
+        ctx.moveTo(bx - 22, 40);
+        ctx.lineTo(bx + 26, 40);
+        ctx.lineTo(bx + 74, 260);
+        ctx.lineTo(bx - 12, 260);
+        ctx.closePath();
         ctx.fill();
       }
-    });
-
-    // Checkered 1994 Terrazzo Food Court Floor
-    const tileW = 28;
-    const tileH = 14;
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < Math.ceil(api.W / tileW); c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? "#e6dec8" : "#2d6b66";
-        ctx.fillRect(c * tileW, FLOOR_Y + r * tileH, tileW, tileH);
-      }
+      ctx.restore();
+    } else {
+      // Fallback gradient sky if image is still loading
+      const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+      sky.addColorStop(0, "#1d1445");
+      sky.addColorStop(0.45, "#42206b");
+      sky.addColorStop(0.85, "#783164");
+      sky.addColorStop(1, "#331c3d");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, api.W, FLOOR_Y);
     }
-    // Brass Mall Floor Trim
-    ctx.fillStyle = "#ffd24c";
-    ctx.fillRect(0, FLOOR_Y - 3, api.W, 4);
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(0, FLOOR_Y + 1, api.W, 3);
 
-    // Subtle neon pulse on atrium rim
-    ctx.fillStyle = Math.floor(t * 4) % 2 === 0 ? "#18e0c8" : "#ff4dc4";
-    ctx.fillRect(0, 38, api.W, 2);
+    // 2. Foreground Polished 1994 Terrazzo Walkway Floor Band (blends over bottom 40px)
+    const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, api.H);
+    floorGrad.addColorStop(0, "rgba(38, 32, 54, 0.88)");
+    floorGrad.addColorStop(0.4, "rgba(28, 24, 44, 0.92)");
+    floorGrad.addColorStop(1, "rgba(18, 16, 30, 0.96)");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, FLOOR_Y, api.W, api.H - FLOOR_Y);
+
+    // Subtle glossy terrazzo tile perspective lines
+    ctx.strokeStyle = "rgba(255, 210, 76, 0.18)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= api.W; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, FLOOR_Y);
+      ctx.lineTo(x + (x - api.W / 2) * 0.14, api.H);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(24, 224, 200, 0.14)";
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y + 18);
+    ctx.lineTo(api.W, FLOOR_Y + 18);
+    ctx.stroke();
+
+    // Beveled Brass & Neon Concourse Floor Curb Trim
+    ctx.fillStyle = "#ffd24c";
+    ctx.fillRect(0, FLOOR_Y - 3, api.W, 3);
+    ctx.fillStyle = "#fff5b8";
+    ctx.fillRect(0, FLOOR_Y - 3, api.W, 1);
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.fillRect(0, FLOOR_Y, api.W, 3);
   }
 
   function drawItemIcon(ctx, api, item, cx, cy, t) {
     const bob = Math.sin(t * 9 + cx) * 2.5;
     if (item === "jolt") {
-      // Electric Yellow/Red Jolt Cola Can!
-      ctx.fillStyle = "rgba(255, 230, 0, 0.35)";
+      // Electric Yellow/Red Jolt Cola Can with crackling halo!
+      const halo = ctx.createRadialGradient(cx, cy + bob, 3, cx, cy + bob, 18);
+      halo.addColorStop(0, "rgba(255, 230, 0, 0.65)");
+      halo.addColorStop(0.6, "rgba(24, 224, 200, 0.25)");
+      halo.addColorStop(1, "rgba(255, 230, 0, 0)");
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy + bob, 15, 0, Math.PI * 2);
+      ctx.arc(cx, cy + bob, 18, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#e6192e";
+
+      const canGrad = ctx.createLinearGradient(cx - 8, cy, cx + 8, cy);
+      canGrad.addColorStop(0, "#990f1d");
+      canGrad.addColorStop(0.35, "#ff3347");
+      canGrad.addColorStop(0.7, "#d91629");
+      canGrad.addColorStop(1, "#7a0c17");
+      ctx.fillStyle = canGrad;
       ctx.fillRect(cx - 8, cy - 12 + bob, 16, 22);
-      ctx.fillStyle = "#d9e2ec";
+      // Aluminum rims
+      ctx.fillStyle = "#e2ebf5";
       ctx.fillRect(cx - 8, cy - 14 + bob, 16, 3);
       ctx.fillRect(cx - 8, cy + 9 + bob, 16, 3);
-      // Yellow lightning bolt
+      // Electric yellow lightning bolt
       ctx.fillStyle = "#ffe600";
       ctx.beginPath();
       ctx.moveTo(cx + 2, cy - 9 + bob);
@@ -605,115 +757,288 @@ window.LAZY_GAMES.rampage = (function () {
       ctx.closePath();
       ctx.fill();
     } else if (item === "pretzel") {
-      // Giant Golden Soft Pretzel
-      ctx.strokeStyle = "#d9822b";
-      ctx.lineWidth = 5;
+      // Giant Golden Glazed Soft Pretzel
+      ctx.strokeStyle = "#8a4a0c";
+      ctx.lineWidth = 7;
       ctx.beginPath();
       ctx.arc(cx - 5, cy - 2 + bob, 7, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(cx + 5, cy - 2 + bob, 7, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = "#f7b552";
+
+      ctx.strokeStyle = "#e68e2e";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(cx - 5, cy - 2 + bob, 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 5, cy - 2 + bob, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffd178";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy + 3 + bob, 9, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
       // Salt crystals
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(cx - 8, cy - 5 + bob, 2, 2);
-      ctx.fillRect(cx + 4, cy - 4 + bob, 2, 2);
-      ctx.fillRect(cx - 1, cy + 6 + bob, 2, 2);
+      ctx.fillRect(cx - 8, cy - 5 + bob, 2.5, 2.5);
+      ctx.fillRect(cx + 4, cy - 4 + bob, 2.5, 2.5);
+      ctx.fillRect(cx - 1, cy + 6 + bob, 2.5, 2.5);
     } else if (item === "vhs") {
-      api.drawSprite(api.imgs.vhsFresh, cx, cy + 11 + bob, 22);
+      api.drawSprite(api.imgs.vhsFresh, cx, cy + 11 + bob, 24);
+    }
+  }
+
+  function drawStoreTexture(ctx, b, topY, drawH) {
+    const x = b.x;
+    const w = b.w;
+    if (b.def.style === "brick") {
+      // 32-bit beveled brick masonry courses (PRETZEL KING)
+      const rowH = 12;
+      const brickW = 24;
+      for (let ry = topY + 30; ry < topY + drawH; ry += rowH) {
+        const rowIdx = Math.floor((ry - topY) / rowH);
+        const shift = (rowIdx % 2) * (brickW / 2);
+        ctx.fillStyle = b.def.mortar;
+        ctx.fillRect(x + 2, ry, w - 4, 1.5);
+        for (let bx = x - shift; bx < x + w; bx += brickW) {
+          if (bx > x + 2 && bx < x + w - 2) {
+            ctx.fillStyle = b.def.mortar;
+            ctx.fillRect(bx, ry, 1.5, rowH);
+            ctx.fillStyle = "rgba(255, 235, 190, 0.12)";
+            ctx.fillRect(bx + 2, ry + 2, brickW - 5, 2);
+          }
+        }
+      }
+      // Corner stone quoins
+      ctx.fillStyle = "rgba(255, 224, 150, 0.22)";
+      for (let qy = topY + 36; qy < topY + drawH - 12; qy += 24) {
+        ctx.fillRect(x + 2, qy, 7, 10);
+        ctx.fillRect(x + w - 9, qy, 7, 10);
+      }
+    } else if (b.def.style === "tile") {
+      // Glossy 90s retro citrus ceramic tile grid (ORANGE SPLASH)
+      const tile = 16;
+      for (let ry = topY + 30; ry < topY + drawH; ry += tile) {
+        ctx.fillStyle = b.def.mortar;
+        ctx.fillRect(x + 2, ry, w - 4, 1);
+        for (let tx = x + 4; tx < x + w - 4; tx += tile) {
+          ctx.fillStyle = b.def.mortar;
+          ctx.fillRect(tx, ry, 1, tile);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.11)";
+          ctx.fillRect(tx + 2, ry + 2, tile - 5, 3);
+        }
+      }
+      // Teal retro accent stripe bands between floors
+      ctx.fillStyle = "rgba(24, 240, 216, 0.35)";
+      for (let r = 1; r < ROWS; r++) {
+        ctx.fillRect(x + 2, topY + 33 + r * CELL_H - 3, w - 4, 3);
+      }
+    } else {
+      // Bold carnival wood/diner paneling + checkered trim band (CORN DOG HUT)
+      for (let px = x + 6; px < x + w - 4; px += 14) {
+        ctx.fillStyle = b.def.mortar;
+        ctx.fillRect(px, topY + 30, 2, drawH - 30);
+        ctx.fillStyle = "rgba(255, 248, 200, 0.14)";
+        ctx.fillRect(px + 2, topY + 30, 2, drawH - 30);
+      }
+      // Checkered diner band between floors
+      for (let r = 1; r < ROWS; r++) {
+        const by = topY + 32 + r * CELL_H - 4;
+        for (let cx = x + 2, ci = 0; cx < x + w - 4; cx += 10, ci++) {
+          ctx.fillStyle = ci % 2 === 0 ? "#c91c30" : "#fff5cc";
+          ctx.fillRect(cx, by, Math.min(10, x + w - 2 - cx), 5);
+        }
+      }
     }
   }
 
   function drawBuildings(ctx, api, t) {
     buildings.forEach((b) => {
       if (b.state === "rubble") {
-        // Smoking pile of demolished storefront rubble
-        ctx.fillStyle = "#3b3533";
+        // Dramatic smoking pile of demolished storefront rubble + broken marquee piece
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
         ctx.beginPath();
-        ctx.moveTo(b.x - 4, FLOOR_Y);
-        ctx.lineTo(b.x + 28, FLOOR_Y - 26);
-        ctx.lineTo(b.x + 76, FLOOR_Y - 18);
-        ctx.lineTo(b.x + 122, FLOOR_Y - 30);
-        ctx.lineTo(b.x + b.w + 4, FLOOR_Y);
+        ctx.ellipse(b.x + b.w / 2, FLOOR_Y + 3, b.w * 0.56, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rubGrad = ctx.createLinearGradient(b.x, FLOOR_Y - 34, b.x, FLOOR_Y);
+        rubGrad.addColorStop(0, "#5c504d");
+        rubGrad.addColorStop(1, "#262024");
+        ctx.fillStyle = rubGrad;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 6, FLOOR_Y);
+        ctx.lineTo(b.x + 24, FLOOR_Y - 26);
+        ctx.lineTo(b.x + 62, FLOOR_Y - 19);
+        ctx.lineTo(b.x + 98, FLOOR_Y - 34);
+        ctx.lineTo(b.x + 144, FLOOR_Y - 22);
+        ctx.lineTo(b.x + b.w + 6, FLOOR_Y);
         ctx.closePath();
         ctx.fill();
+
+        // Scattered broken brick chunks & tilted neon sign shard
+        ctx.fillStyle = b.def.wall1;
+        ctx.fillRect(b.x + 28, FLOOR_Y - 14, 22, 9);
         ctx.fillStyle = b.def.wall2;
-        ctx.fillRect(b.x + 30, FLOOR_Y - 14, 24, 10);
-        ctx.fillRect(b.x + 106, FLOOR_Y - 18, 28, 12);
-        ctx.fillStyle = b.def.trim;
+        ctx.fillRect(b.x + 108, FLOOR_Y - 18, 28, 11);
+
+        ctx.save();
+        ctx.translate(b.x + b.w / 2, FLOOR_Y - 22);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = b.def.signBg;
+        ctx.fillRect(-38, -7, 76, 14);
+        ctx.strokeStyle = b.def.trim;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-38, -7, 76, 14);
+        ctx.restore();
+
+        ctx.fillStyle = "#08060f";
         ctx.font = "bold 10px Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillText("DEMOLISHED!", b.x + b.w / 2, FLOOR_Y - 36);
+        ctx.fillText("DEMOLISHED!", b.x + b.w / 2 + 1, FLOOR_Y - 39);
+        ctx.fillStyle = b.def.trim;
+        ctx.fillText("DEMOLISHED!", b.x + b.w / 2, FLOOR_Y - 40);
         return;
       }
 
-      const shakeX = b.state === "collapsing" ? (Math.random() - 0.5) * 8 : 0;
+      const shakeX = b.state === "collapsing" ? (Math.random() - 0.5) * 11 : 0;
       const topY = b.y + b.collapseY;
       const drawH = FLOOR_Y - topY;
       if (drawH <= 4) return;
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(b.x - 16, 40, b.w + 32, FLOOR_Y - 40);
+      ctx.rect(b.x - 22, 40, b.w + 44, FLOOR_Y - 40);
       ctx.clip();
       ctx.translate(shakeX, 0);
 
-      // Building facade shadow & gradient wall
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
-      ctx.fillRect(b.x + 6, topY + 6, b.w, drawH);
+      // Deep cast drop-shadow behind storefront
+      ctx.fillStyle = "rgba(6, 4, 14, 0.52)";
+      ctx.fillRect(b.x + 8, topY + 8, b.w, drawH);
 
+      // Beveled 32-bit gradient wall body
       const wallGrad = ctx.createLinearGradient(b.x, topY, b.x + b.w, topY);
       wallGrad.addColorStop(0, b.def.wall1);
-      wallGrad.addColorStop(0.75, b.def.wall2);
-      wallGrad.addColorStop(1, "#4a2a14");
+      wallGrad.addColorStop(0.14, b.def.wall1);
+      wallGrad.addColorStop(0.76, b.def.wall2);
+      wallGrad.addColorStop(1, b.def.wallDark);
       ctx.fillStyle = wallGrad;
       ctx.fillRect(b.x, topY, b.w, drawH);
 
-      // Horizontal floor divider trim
-      ctx.fillStyle = "rgba(0,0,0,0.22)";
-      for (let r = 1; r < ROWS; r++) {
-        ctx.fillRect(b.x + 4, topY + 34 + r * CELL_H - 3, b.w - 8, 4);
-      }
+      // Rich brick / ceramic tile / diner panel texture
+      drawStoreTexture(ctx, b, topY, drawH);
 
-      // Striped Retro Awning under roof sign
+      // Left edge bevel highlight + right edge deep shade
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(b.x + 1, topY + 18, 3, drawH - 18);
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.fillRect(b.x + b.w - 4, topY + 18, 4, drawH - 18);
+
+      // Cast shadow beneath awning
+      ctx.fillStyle = "rgba(0,0,0,0.34)";
+      ctx.fillRect(b.x, topY + 30, b.w, 6);
+
+      // 3D Scalloped Striped Retro Awning under roof marquee
       const stripeW = 16;
       for (let sx = 0; sx < b.w; sx += stripeW) {
-        ctx.fillStyle = (sx / stripeW) % 2 === 0 ? b.def.awning1 : b.def.awning2;
-        ctx.fillRect(b.x + sx, topY + 18, Math.min(stripeW, b.w - sx), 12);
+        const sw = Math.min(stripeW, b.w - sx);
+        const isPrimary = (sx / stripeW) % 2 === 0;
+        ctx.fillStyle = isPrimary ? b.def.awning1 : b.def.awning2;
+        ctx.fillRect(b.x + sx, topY + 18, sw, 11);
+        // Scalloped bottom valence tab
+        ctx.beginPath();
+        ctx.arc(b.x + sx + sw / 2, topY + 29, sw / 2, 0, Math.PI);
+        ctx.fill();
       }
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(b.x, topY + 18, b.w, 3);
 
-      // Roof Storefront Marquee Sign
-      ctx.fillStyle = b.def.signBg;
-      ctx.fillRect(b.x - 4, topY - 12, b.w + 8, 30);
+      // Glowing 32-bit Neon Marquee Roof Sign!
+      const signX = b.x - 6;
+      const signY = topY - 14;
+      const signW = b.w + 12;
+      const signH = 32;
+
+      // Outer neon bloom
+      const neonPulse = 0.28 + Math.sin(t * 6 + b.idx * 2) * 0.1;
+      ctx.fillStyle = b.def.neonGlow;
+      ctx.globalAlpha = neonPulse;
+      ctx.fillRect(signX - 4, signY - 4, signW + 8, signH + 8);
+      ctx.globalAlpha = 1;
+
+      // Recessed sign box
+      const signGrad = ctx.createLinearGradient(signX, signY, signX, signY + signH);
+      signGrad.addColorStop(0, b.def.signBg);
+      signGrad.addColorStop(1, "#120917");
+      ctx.fillStyle = signGrad;
+      ctx.fillRect(signX, signY, signW, signH);
+
+      // Double neon border tube
       ctx.strokeStyle = b.def.trim;
       ctx.lineWidth = 2.5;
-      ctx.strokeRect(b.x - 4, topY - 12, b.w + 8, 30);
-      ctx.fillStyle = b.def.signFg;
+      ctx.strokeRect(signX, signY, signW, signH);
+      ctx.strokeStyle = "rgba(255,255,255,0.5)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(signX + 3, signY + 3, signW - 6, signH - 6);
+
+      // Animated chase marquee bulbs along top & bottom of sign
+      const bulbStep = 14;
+      const chaseIdx = Math.floor(t * 10);
+      for (let bx = signX + 8, bi = 0; bx <= signX + signW - 8; bx += bulbStep, bi++) {
+        const lit = (bi + chaseIdx) % 3 === 0;
+        ctx.fillStyle = lit ? "#ffffff" : b.def.trim;
+        ctx.fillRect(bx - 1.5, signY - 1.5, 3, 3);
+        ctx.fillRect(bx - 1.5, signY + signH - 1.5, 3, 3);
+      }
+
+      // Glowing marquee text with arcade drop shadow
       ctx.font = "bold 13px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(b.def.name, b.x + b.w / 2, topY + 8);
+      ctx.fillStyle = "#080410";
+      ctx.fillText(b.def.name, b.x + b.w / 2 + 1.5, topY + 8.5);
+      ctx.fillStyle = b.def.signFg;
+      ctx.fillText(b.def.name, b.x + b.w / 2, topY + 7);
 
       // Storefront structural outline
-      ctx.strokeStyle = "#1b1424";
+      ctx.strokeStyle = "#181024";
       ctx.lineWidth = 2;
       ctx.strokeRect(b.x, topY + 18, b.w, drawH - 18);
 
       // Draw all 12 Window Cells
       b.cells.forEach((cell) => {
         const rect = getCellRect(b, cell);
+        // Recessed window sill & shadow
+        ctx.fillStyle = "rgba(0,0,0,0.34)";
+        ctx.fillRect(rect.x - 2, rect.y + rect.h, rect.w + 4, 4);
+
         if (cell.smashed) {
-          // Dark smashed interior cavity
-          ctx.fillStyle = "#120f1c";
+          // Deep dark smashed interior cavity
+          const cavGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+          cavGrad.addColorStop(0, "#0b0814");
+          cavGrad.addColorStop(1, "#1c152e");
+          ctx.fillStyle = cavGrad;
           ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-          // Jagged shattered edges
-          ctx.fillStyle = b.def.wall2;
+
+          // Jagged shattered frame & hanging glass fangs
+          ctx.fillStyle = b.def.wallDark;
           ctx.fillRect(rect.x, rect.y, 7, 5);
           ctx.fillRect(rect.x + rect.w - 8, rect.y + rect.h - 6, 8, 6);
+          ctx.fillStyle = "rgba(191, 239, 255, 0.72)";
+          ctx.beginPath();
+          ctx.moveTo(rect.x + 2, rect.y + 2);
+          ctx.lineTo(rect.x + 10, rect.y + 2);
+          ctx.lineTo(rect.x + 5, rect.y + 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(rect.x + rect.w - 2, rect.y + 2);
+          ctx.lineTo(rect.x + rect.w - 11, rect.y + 2);
+          ctx.lineTo(rect.x + rect.w - 4, rect.y + 11);
+          ctx.closePath();
+          ctx.fill();
+
           ctx.strokeStyle = "#2b213b";
           ctx.lineWidth = 1.5;
           ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
@@ -722,57 +1047,80 @@ window.LAZY_GAMES.rampage = (function () {
             drawItemIcon(ctx, api, cell.item, rect.x + rect.w / 2, rect.y + rect.h / 2 + 2, t);
           }
         } else {
-          // Intact / Cracked Mall Window
-          const wGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
+          // Intact / Cracked 32-bit Mall Window
+          const wGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x + rect.w, rect.y + rect.h);
           if (cell.hitFlash > 0) {
             wGrad.addColorStop(0, "#ffffff");
             wGrad.addColorStop(1, "#fff1a8");
           } else if (cell.maxHp > 1 && cell.hp === 2) {
-            // Reinforced teal-steel window
-            wGrad.addColorStop(0, "#8ff7ff");
-            wGrad.addColorStop(1, "#21749c");
+            wGrad.addColorStop(0, "#a8fbff");
+            wGrad.addColorStop(0.5, "#3eb8d9");
+            wGrad.addColorStop(1, "#195a82");
           } else {
-            wGrad.addColorStop(0, "#a8e6ff");
-            wGrad.addColorStop(1, "#358bc4");
+            wGrad.addColorStop(0, "#ccf2ff");
+            wGrad.addColorStop(0.5, "#60bce8");
+            wGrad.addColorStop(1, "#266ea6");
           }
           ctx.fillStyle = wGrad;
           ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
-          // Subtle hint silhouette of Jolt/Pretzel behind window glass
+          // Subtle hint glow of Jolt Cola behind window glass
           if (cell.item === "jolt") {
-            ctx.fillStyle = "rgba(255, 230, 0, 0.28)";
+            ctx.fillStyle = "rgba(255, 230, 0, 0.34)";
             ctx.fillRect(rect.x + rect.w / 2 - 5, rect.y + rect.h / 2 - 7, 10, 14);
           }
 
-          // Glass diagonal glare
-          ctx.fillStyle = "rgba(255,255,255,0.4)";
-          ctx.fillRect(rect.x + 5, rect.y + 5, 12, 4);
-          ctx.fillRect(rect.x + 5, rect.y + 11, 7, 3);
+          // Diagonal 32-bit glass reflection streaks
+          ctx.fillStyle = "rgba(255,255,255,0.48)";
+          ctx.beginPath();
+          ctx.moveTo(rect.x + 4, rect.y + 4);
+          ctx.lineTo(rect.x + 17, rect.y + 4);
+          ctx.lineTo(rect.x + 7, rect.y + 18);
+          ctx.lineTo(rect.x + 4, rect.y + 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.fillRect(rect.x + rect.w - 11, rect.y + rect.h - 9, 7, 4);
 
-          // Cracks if 2-HP window took 1 hit
+          // Spiderweb cracks if 2-HP window took 1 hit
           if (cell.maxHp > 1 && cell.hp === 1) {
-            ctx.strokeStyle = "#172030";
+            ctx.strokeStyle = "#121a2b";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(rect.x + 6, rect.y + 4);
-            ctx.lineTo(rect.x + rect.w * 0.5, rect.y + rect.h * 0.55);
-            ctx.lineTo(rect.x + rect.w - 6, rect.y + rect.h - 4);
+            ctx.lineTo(rect.x + rect.w * 0.48, rect.y + rect.h * 0.5);
+            ctx.lineTo(rect.x + rect.w - 5, rect.y + rect.h - 4);
+            ctx.moveTo(rect.x + rect.w * 0.48, rect.y + rect.h * 0.5);
+            ctx.lineTo(rect.x + rect.w - 7, rect.y + 8);
+            ctx.moveTo(rect.x + rect.w * 0.48, rect.y + rect.h * 0.5);
+            ctx.lineTo(rect.x + 8, rect.y + rect.h - 6);
             ctx.stroke();
           }
 
+          // Beveled window frame & reinforced corner rivets
           ctx.strokeStyle = cell.maxHp > 1 ? "#ffd24c" : "#1c2436";
           ctx.lineWidth = 2;
           ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+          if (cell.maxHp > 1) {
+            ctx.fillStyle = "#fff4b0";
+            ctx.fillRect(rect.x + 2, rect.y + 2, 3, 3);
+            ctx.fillRect(rect.x + rect.w - 5, rect.y + 2, 3, 3);
+            ctx.fillRect(rect.x + 2, rect.y + rect.h - 5, 3, 3);
+            ctx.fillRect(rect.x + rect.w - 5, rect.y + rect.h - 5, 3, 3);
+          }
         }
       });
 
-      // Damage bar under building on floor
+      // Structural integrity bar along base
       const smashedCount = b.cells.filter((c) => c.smashed).length;
       const pct = Math.max(0, 1 - smashedCount / 9);
-      ctx.fillStyle = "#141624";
-      ctx.fillRect(b.x + 14, FLOOR_Y - 10, b.w - 28, 7);
-      ctx.fillStyle = pct > 0.45 ? "#18e0c8" : "#ff4d6d";
-      ctx.fillRect(b.x + 15, FLOOR_Y - 9, (b.w - 30) * pct, 5);
+      ctx.fillStyle = "#101220";
+      ctx.fillRect(b.x + 14, FLOOR_Y - 11, b.w - 28, 8);
+      ctx.fillStyle = pct > 0.45 ? "#18f0d8" : "#ff3b5c";
+      ctx.fillRect(b.x + 15, FLOOR_Y - 10, (b.w - 30) * pct, 6);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(b.x + 14, FLOOR_Y - 11, b.w - 28, 8);
 
       ctx.restore();
     });
@@ -781,56 +1129,118 @@ window.LAZY_GAMES.rampage = (function () {
   function drawPatrons(ctx, api) {
     patrons.forEach((p) => {
       const hop = Math.abs(Math.sin(p.phase)) * 4;
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(p.x, FLOOR_Y + 4, 11, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
       api.drawSprite(api.imgs[p.kind], p.x, FLOOR_Y + 6 - hop, 36, p.vx < 0);
     });
   }
 
+  function drawDebrisAndDust(ctx) {
+    // Volumetric dust plumes
+    dustClouds.forEach((dc) => {
+      const a = Math.max(0, (dc.life / dc.maxLife) * 0.58);
+      ctx.fillStyle = `rgba(${dc.tint}, ${a})`;
+      ctx.beginPath();
+      ctx.arc(dc.x, dc.y, dc.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Tumbling glass shards & brick chunks
+    debris.forEach((db) => {
+      const a = Math.max(0, Math.min(1, (db.life / db.maxLife) * 1.4));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(db.x, db.y);
+      ctx.rotate(db.rot);
+      if (db.kind === "glass") {
+        ctx.fillStyle = db.color;
+        ctx.beginPath();
+        ctx.moveTo(-db.w * 0.6, -db.h * 0.4);
+        ctx.lineTo(db.w * 0.6, 0);
+        ctx.lineTo(-db.w * 0.2, db.h * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = db.color;
+        ctx.fillRect(-db.w / 2, -db.h / 2, db.w, db.h);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fillRect(-db.w / 2, -db.h / 2, db.w, 1.5);
+        ctx.strokeStyle = "#2b160c";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-db.w / 2, -db.h / 2, db.w, db.h);
+      }
+      ctx.restore();
+    });
+  }
+
   function drawChoppersAndDarts(ctx, t) {
-    // Mall Security Toy Helicopters
+    // Mall Security Toy Helicopters (32-bit shaded)
     choppers.forEach((ch) => {
       const dir = ch.vx >= 0 ? 1 : -1;
       ctx.save();
       ctx.translate(ch.x, ch.y);
 
-      // Aiming telegraph dot before firing foam dart
-      if (ch.aimTimer > 0 && Math.floor(t * 20) % 2 === 0) {
-        ctx.strokeStyle = "rgba(255, 136, 0, 0.7)";
+      // Aiming telegraph laser line before firing foam dart
+      if (ch.aimTimer > 0 && Math.floor(t * 22) % 2 === 0) {
+        ctx.strokeStyle = "rgba(255, 136, 0, 0.8)";
         ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
         ctx.beginPath();
         ctx.moveTo(0, 8);
-        ctx.lineTo((player.x - ch.x) * 0.3, (player.y - 44 - ch.y) * 0.3);
+        ctx.lineTo((player.x - ch.x) * 0.36, (player.y - 46 - ch.y) * 0.36);
         ctx.stroke();
+        ctx.setLineDash([]);
       }
 
       ctx.scale(dir, 1);
 
-      // Tail boom & tail rotor
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(-30, -3, 20, 6);
+      // Tail boom & spinning tail rotor
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-31, -3, 21, 6);
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(-31, -3, 21, 2);
       ctx.fillStyle = "#ffd24c";
-      ctx.fillRect(-32, -9 + (Math.floor(t * 24) % 2) * 4, 4, 12);
+      ctx.fillRect(-33, -9 + (Math.floor(t * 24) % 2) * 4, 4, 12);
 
-      // Skids
-      ctx.fillStyle = "#94a3b8";
+      // Landing skids
+      ctx.fillStyle = "#cbd5e1";
       ctx.fillRect(-14, 12, 28, 3);
       ctx.fillRect(-8, 7, 3, 6);
       ctx.fillRect(6, 7, 3, 6);
 
-      // Security Chopper Body
-      ctx.fillStyle = "#1e3a8a";
+      // Beveled Security Chopper Body
+      const bodyGrad = ctx.createLinearGradient(-14, -9, -14, 8);
+      bodyGrad.addColorStop(0, "#3b82f6");
+      bodyGrad.addColorStop(0.5, "#1e3a8a");
+      bodyGrad.addColorStop(1, "#0f1e4d");
+      ctx.fillStyle = bodyGrad;
       ctx.fillRect(-14, -9, 28, 17);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(-12, -2, 24, 5);
-      // Cockpit bubble
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(-13, -1, 26, 4);
+
+      // Glossy cockpit bubble
       ctx.fillStyle = "#67e8f9";
       ctx.fillRect(4, -7, 10, 9);
-      // Flashing red/blue security dome light
-      ctx.fillStyle = Math.floor(t * 10) % 2 === 0 ? "#ff2442" : "#38bdf8";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(6, -6, 5, 2);
+
+      // Flashing red/blue security strobe with glow halo
+      const strobeRed = Math.floor(t * 10) % 2 === 0;
+      ctx.fillStyle = strobeRed ? "rgba(255, 36, 66, 0.35)" : "rgba(56, 189, 248, 0.35)";
+      ctx.beginPath();
+      ctx.arc(-1, -11, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = strobeRed ? "#ff2442" : "#38bdf8";
       ctx.fillRect(-4, -13, 6, 4);
 
-      // Spinning main rotor blur
-      const rotorW = 24 + (Math.floor(t * 30) % 2) * 14;
-      ctx.fillStyle = "#cbd5e1";
+      // Spinning main rotor motion blur
+      const rotorW = 28 + (Math.floor(t * 30) % 2) * 16;
+      ctx.fillStyle = "rgba(226, 232, 240, 0.8)";
       ctx.fillRect(-rotorW / 2, -16, rotorW, 3);
       ctx.fillStyle = "#475569";
       ctx.fillRect(-2, -15, 4, 6);
@@ -843,8 +1253,12 @@ window.LAZY_GAMES.rampage = (function () {
       ctx.save();
       ctx.translate(d.x, d.y);
       ctx.rotate(d.angle);
+      ctx.fillStyle = "rgba(255, 123, 0, 0.32)";
+      ctx.fillRect(-14, -5, 24, 10);
       ctx.fillStyle = "#ff7b00";
       ctx.fillRect(-9, -3, 14, 6);
+      ctx.fillStyle = "#ffb84d";
+      ctx.fillRect(-9, -3, 14, 2);
       ctx.fillStyle = "#18e0c8";
       ctx.fillRect(3, -3.5, 6, 7);
       ctx.strokeStyle = "#2b1200";
@@ -854,95 +1268,207 @@ window.LAZY_GAMES.rampage = (function () {
     });
   }
 
+  function drawComicStar(ctx, cx, cy, spikes, outerR, innerR, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = rot + (i * Math.PI) / spikes;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
   function drawPlayer(ctx, api, t) {
     if (player.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0) return;
 
     const jolt = player.joltTimer > 0;
-    const bob = Math.sin(player.climbPhase) * (player.climbing ? 3.5 : 2.5);
-    const tilt = player.punchTimer > 0 ? player.facing * 0.14 : Math.sin(player.climbPhase) * 0.05;
 
-    // Electric Jolt Cola Caffeinated Aura
+    // Procedural 32-bit animation:
+    // 1) Alternating left/right climbing shimmy when climbing walls
+    const climbShimmyX = player.climbing && player.moving ? Math.sin(player.climbPhase) * 4.5 : 0;
+    const climbBobY = player.climbing
+      ? Math.abs(Math.cos(player.climbPhase)) * (player.moving ? 4.2 : 1.2)
+      : Math.abs(Math.sin(player.climbPhase)) * (player.moving ? 3.5 : 1.0);
+    const climbTilt = player.climbing
+      ? Math.sin(player.climbPhase) * (player.moving ? 0.09 : 0.025)
+      : Math.sin(player.climbPhase) * (player.moving ? 0.05 : 0.012);
+
+    // 2) Big windup-and-impact punch lunge!
+    let punchLungeX = 0;
+    let punchTilt = 0;
+    let punchScale = 1;
+    if (player.punchTimer > 0) {
+      const prog = 1 - player.punchTimer / player.punchDur; // 0 -> 1
+      if (prog < 0.22) {
+        // Quick explosive windup pullback
+        const w = prog / 0.22;
+        punchLungeX = -player.facing * 7 * w;
+        punchTilt = -player.facing * 0.14 * w;
+        punchScale = 1 + 0.03 * w;
+      } else {
+        // Massive forward impact smash lunge & recovery
+        const impactPhase = Math.sin(((prog - 0.22) / 0.78) * Math.PI);
+        punchLungeX = player.facing * 15 * impactPhase;
+        punchTilt = player.facing * 0.22 * impactPhase;
+        punchScale = 1 + 0.08 * impactPhase;
+      }
+    }
+
+    const drawX = player.x + climbShimmyX + punchLungeX;
+    const drawBottomY = player.y + 6 - climbBobY;
+    const totalTilt = climbTilt + punchTilt;
+
+    // 3) Crackling Electric Jolt Cola Power-Up Aura!
     if (jolt) {
-      const auraR = 46 + Math.sin(t * 24) * 5;
-      const g = ctx.createRadialGradient(player.x, player.y - 44, 10, player.x, player.y - 44, auraR);
-      g.addColorStop(0, "rgba(255, 230, 0, 0.55)");
-      g.addColorStop(0.6, "rgba(24, 224, 200, 0.25)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
+      const auraR = 56 + Math.sin(t * 26) * 6;
+      const aura = ctx.createRadialGradient(drawX, drawBottomY - 48, 12, drawX, drawBottomY - 48, auraR);
+      aura.addColorStop(0, "rgba(255, 245, 140, 0.72)");
+      aura.addColorStop(0.45, "rgba(255, 210, 40, 0.36)");
+      aura.addColorStop(0.75, "rgba(24, 240, 216, 0.24)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(player.x, player.y - 44, auraR, 0, Math.PI * 2);
+      ctx.arc(drawX, drawBottomY - 48, auraR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crackling 16-bit lightning sparks
-      ctx.strokeStyle = "#ffe600";
-      ctx.lineWidth = 2;
-      for (let s = 0; s < 3; s++) {
-        const a = t * 14 + s * 2.1;
-        const sx = player.x + Math.cos(a) * 32;
-        const sy = player.y - 44 + Math.sin(a) * 36;
+      // Multi-segment jagged neon lightning bolts arcing around giant Timber
+      for (let b = 0; b < 5; b++) {
+        const baseA = t * 11 + b * 1.25;
+        let lx = drawX + Math.cos(baseA) * 30;
+        let ly = drawBottomY - 48 + Math.sin(baseA) * 38;
+        ctx.strokeStyle = b % 2 === 0 ? "#ffe600" : "#5ef7ff";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + (Math.random() - 0.5) * 14, sy + (Math.random() - 0.5) * 14);
+        ctx.moveTo(lx, ly);
+        for (let seg = 0; seg < 3; seg++) {
+          lx += (Math.random() - 0.5) * 18 + Math.cos(baseA) * 6;
+          ly += (Math.random() - 0.5) * 18 + Math.sin(baseA) * 6;
+          ctx.lineTo(lx, ly);
+        }
         ctx.stroke();
       }
     }
 
-    // Ground shadow if on floor
+    // Ground or wall shadow
     if (!player.climbing) {
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      const shGrad = ctx.createRadialGradient(drawX, FLOOR_Y + 4, 6, drawX, FLOOR_Y + 4, 38);
+      shGrad.addColorStop(0, "rgba(0,0,0,0.56)");
+      shGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = shGrad;
       ctx.beginPath();
-      ctx.ellipse(player.x, FLOOR_Y + 4, 30, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(drawX, FLOOR_Y + 4, 38, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(drawX + 4, drawBottomY - 42, 30, 42, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Giant 90s Mall-Monster Timber (oversized 92px!)
-    api.drawSprite(api.imgs.timber, player.x, player.y + 4 + bob, 92, player.facing < 0, tilt);
+    // Giant 32-bit Muscular Timber (~96px tall!)
+    // Note: timber_rampage.png naturally faces LEFT, so flipX = player.facing > 0
+    const rampSprite =
+      api.imgs.timberRampage && api.imgs.timberRampage.complete && api.imgs.timberRampage.naturalWidth
+        ? api.imgs.timberRampage
+        : api.imgs.timber;
+    const drawH = 96 * punchScale;
+    const flipX = rampSprite === api.imgs.timberRampage ? player.facing > 0 : player.facing < 0;
+    api.drawSprite(rampSprite, drawX, drawBottomY, drawH, flipX, totalTilt);
 
-    // Giant Animated Punching Fist Smash!
-    if (player.punchTimer > 0) {
-      const fx = player.x + player.facing * 34;
-      const fy = player.y - 46;
-      ctx.fillStyle = jolt ? "#ffe600" : "#ffd24c";
-      ctx.beginPath();
-      ctx.arc(fx, fy, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#3d1e00";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 11px Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("BAM!", fx, fy - 18);
-    }
-
-    // Smash Shockwave Rings
+    // Radial Neon Comic Impact Star & Shockwaves!
     smashWaves.forEach((sw) => {
+      const ratio = Math.max(0, sw.life / sw.maxLife);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ratio * 1.4);
+
+      // Outer neon shockwave ring
       ctx.strokeStyle = sw.color;
-      ctx.lineWidth = 3;
-      ctx.globalAlpha = Math.max(0, sw.life * 5);
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.globalAlpha = 1;
+
+      // Inner bright shockwave ring
+      ctx.strokeStyle = sw.innerColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Jagged multi-point radial comic impact star!
+      const starOuter = (sw.hitBurst ? 30 : 21) * (0.65 + (1 - ratio) * 0.55);
+      const starInner = starOuter * 0.45;
+      drawComicStar(ctx, sw.x, sw.y, 9, starOuter, starInner, sw.rot);
+      ctx.fillStyle = sw.color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#180a1f";
+      ctx.stroke();
+
+      drawComicStar(ctx, sw.x, sw.y, 9, starOuter * 0.64, starInner * 0.58, sw.rot + 0.18);
+      ctx.fillStyle = "#fff7b0";
+      ctx.fill();
+
+      // Bold comic impact caption ("SMASH!" / "CRUNCH!" / "BAM!")
+      if (ratio > 0.2) {
+        ctx.font = "bold 12px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#14081c";
+        ctx.fillText(sw.word, sw.x + 1.5, sw.y - starOuter * 0.62 + 1.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(sw.word, sw.x, sw.y - starOuter * 0.62);
+      }
+
+      ctx.restore();
     });
   }
 
   function drawHud(ctx, api, running) {
-    ctx.fillStyle = "rgba(14, 14, 34, 0.88)";
-    ctx.fillRect(0, 0, api.W, 38);
+    // Crisp 32-bit Neo Geo top HUD bar
+    const hudGrad = ctx.createLinearGradient(0, 0, 0, 40);
+    hudGrad.addColorStop(0, "rgba(20, 14, 44, 0.94)");
+    hudGrad.addColorStop(1, "rgba(10, 8, 26, 0.92)");
+    ctx.fillStyle = hudGrad;
+    ctx.fillRect(0, 0, api.W, 40);
+
+    ctx.fillStyle = "#ff4dc4";
+    ctx.fillRect(0, 38, api.W, 2);
+    ctx.fillStyle = "rgba(24, 240, 216, 0.55)";
+    ctx.fillRect(0, 36, api.W, 2);
 
     // Caffeine / Stamina Health Bar
     ctx.textAlign = "left";
-    ctx.fillStyle = "#ffe600";
     ctx.font = "bold 12px Consolas, monospace";
+    ctx.fillStyle = "#080412";
+    ctx.fillText("JOLT HP", 15, 24);
+    ctx.fillStyle = "#ffe600";
     ctx.fillText("JOLT HP", 14, 23);
 
-    const barX = 76, barY = 12, barW = 148, barH = 14;
-    ctx.fillStyle = "#1c1f36";
+    const barX = 76;
+    const barY = 12;
+    const barW = 152;
+    const barH = 15;
+    ctx.fillStyle = "#161830";
     ctx.fillRect(barX, barY, barW, barH);
-    const hpColor = player.joltTimer > 0 ? "#ffe600" : player.health > 40 ? "#4ef2b8" : "#ff4d6d";
-    ctx.fillStyle = hpColor;
-    ctx.fillRect(barX + 2, barY + 2, Math.max(0, (barW - 4) * (player.health / 100)), barH - 4);
+    const fillW = Math.max(0, (barW - 4) * (player.health / 100));
+    const hpGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+    if (player.joltTimer > 0) {
+      hpGrad.addColorStop(0, "#ffe600");
+      hpGrad.addColorStop(1, "#18f0d8");
+    } else if (player.health > 40) {
+      hpGrad.addColorStop(0, "#18e0c8");
+      hpGrad.addColorStop(1, "#4ef2b8");
+    } else {
+      hpGrad.addColorStop(0, "#ff2442");
+      hpGrad.addColorStop(1, "#ff8c42");
+    }
+    ctx.fillStyle = hpGrad;
+    ctx.fillRect(barX + 2, barY + 2, fillW, barH - 4);
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(barX + 2, barY + 2, fillW, 3);
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(barX, barY, barW, barH);
@@ -950,31 +1476,42 @@ window.LAZY_GAMES.rampage = (function () {
     // Standing storefronts counter
     const standing = buildings.filter((b) => b.state !== "rubble").length;
     ctx.textAlign = "center";
-    ctx.fillStyle = player.joltTimer > 0 ? "#ffe600" : "#18e0c8";
     ctx.font = "bold 13px Consolas, monospace";
-    ctx.fillText(
+    const statusTxt =
       player.joltTimer > 0
         ? `JOLT RUSH! ${Math.ceil(player.joltTimer)}s  |  STORES LEFT: ${standing}`
-        : `FOOD COURT RAMPAGE  |  STORES LEFT: ${standing}`,
-      api.W / 2 + 24,
-      23
-    );
+        : `FOOD COURT RAMPAGE  |  STORES LEFT: ${standing}`;
+    ctx.fillStyle = "#080412";
+    ctx.fillText(statusTxt, api.W / 2 + 25.5, 24.5);
+    ctx.fillStyle = player.joltTimer > 0 ? "#ffe600" : "#5ef7e4";
+    ctx.fillText(statusTxt, api.W / 2 + 24, 23);
 
     ctx.textAlign = "right";
+    ctx.font = "bold 13px Consolas, monospace";
+    ctx.fillStyle = "#080412";
+    ctx.fillText(`WAVE ${api.getWave()}`, api.W - 12.5, 24.5);
     ctx.fillStyle = "#ffd24c";
-    ctx.font = "bold 12px Consolas, monospace";
     ctx.fillText(`WAVE ${api.getWave()}`, api.W - 14, 23);
 
     if (running && waveBannerTimer > 0) {
-      ctx.fillStyle = "rgba(18, 12, 36, 0.8)";
-      ctx.fillRect(api.W / 2 - 195, 195, 390, 40);
+      const bx = api.W / 2 - 200;
+      const by = 192;
+      const bw = 400;
+      const bh = 46;
+      ctx.fillStyle = "rgba(14, 10, 32, 0.9)";
+      ctx.fillRect(bx, by, bw, bh);
       ctx.strokeStyle = "#ffe600";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(api.W / 2 - 195, 195, 390, 40);
-      ctx.fillStyle = "#ffe600";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.strokeStyle = "#ff4dc4";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
       ctx.font = "bold 15px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(`WAVE ${api.getWave()} - DEMOLISH ALL 3 STOREFRONTS!`, api.W / 2, 220);
+      ctx.fillStyle = "#080412";
+      ctx.fillText(`WAVE ${api.getWave()} - DEMOLISH ALL 3 STOREFRONTS!`, api.W / 2 + 1.5, by + 29.5);
+      ctx.fillStyle = "#ffe600";
+      ctx.fillText(`WAVE ${api.getWave()} - DEMOLISH ALL 3 STOREFRONTS!`, api.W / 2, by + 28);
     }
   }
 
@@ -983,6 +1520,7 @@ window.LAZY_GAMES.rampage = (function () {
     drawMallBackdrop(ctx, api, t);
     drawBuildings(ctx, api, t);
     drawPatrons(ctx, api);
+    drawDebrisAndDust(ctx);
     drawPlayer(ctx, api, t);
     drawChoppersAndDarts(ctx, t);
     drawHud(ctx, api, running);
@@ -1000,7 +1538,6 @@ window.LAZY_GAMES.rampage = (function () {
     if (x < player.x - 6) player.facing = -1;
     else if (x > player.x + 6) player.facing = 1;
 
-    // If tapping close to Timber or directly on a nearby chopper, punch immediately!
     if (Math.hypot(targetX - player.x, targetY - player.y) < 72) {
       doPunch(api);
     } else {
