@@ -170,7 +170,27 @@ window.LAZY_ARCADE = (function () {
     miss: () => fmTone(190, 0.3, "sawtooth", 0.09, 62, 18),
     wave: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => fmTone(f, 0.12, "square", 0.07), i * 80)),
     step: () => fmTone(280, 0.03, "square", 0.03),
+    dial: () => fmTone(620, 0.045, "square", 0.05, 760, 4),
+    slotLock: () => fmTone(880, 0.06, "square", 0.06, 1175, 4),
   };
+
+  // Global Top-8 Firestore REST Config & State
+  const FIRESTORE_PROJECT = "gcb-tally-ops";
+  const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/arcade_leaderboards`;
+  const ARCADE_WHEEL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const RANK_LABELS = ["1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH"];
+
+  const leaderboardCache = {};
+  let lbRequestSeq = 0;
+  let lastSubmittedHighlight = null;
+
+  // Classic 1984 3-Character Up/Down Initials Modal State
+  let initialsModalOpen = false;
+  let initialsIndices = [0, 0, 0];
+  let activeInitialSlot = 0;
+  let pendingScoreEntry = null;
+  let highScorePrompted = false;
+  let submittingInitials = false;
 
   // State
   let canvas, ctx;
@@ -191,10 +211,390 @@ window.LAZY_ARCADE = (function () {
 
   const input = { up: false, down: false, left: false, right: false, action: false };
 
+  function clearInputs() {
+    input.up = false;
+    input.down = false;
+    input.left = false;
+    input.right = false;
+    input.action = false;
+  }
+
   function bestKey(id) { return `lazy_best_${id}`; }
   function getBest(id) { return Number(localStorage.getItem(bestKey(id)) || 0); }
   function saveBest(id, val) {
     if (val > getBest(id)) localStorage.setItem(bestKey(id), String(val));
+  }
+
+  function lbCacheKey(id) { return `lazy_lb_top8_${id}`; }
+
+  function sanitizeInitials(raw) {
+    const cleaned = String(raw || "AAA").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return cleaned.slice(0, 3).padEnd(3, "A");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatPaddedScore(val) {
+    const n = Math.max(0, Math.round(Number(val) || 0));
+    return String(n).padStart(6, "0");
+  }
+
+  function normalizeEntry(raw) {
+    return {
+      initials: sanitizeInitials(raw && raw.initials),
+      score: Math.max(0, Math.round(Number(raw && raw.score) || 0)),
+      wave: Math.max(1, Math.round(Number(raw && raw.wave) || 1)),
+      createdAt: String((raw && raw.createdAt) || ""),
+      localOnly: Boolean(raw && raw.localOnly),
+    };
+  }
+
+  function sortAndTrimTop8(entries) {
+    const map = new Map();
+    entries.forEach((item) => {
+      const e = normalizeEntry(item);
+      if (e.score <= 0) return;
+      const key = `${e.initials}|${e.score}|${e.wave}|${e.createdAt}`;
+      const existing = map.get(key);
+      if (!existing || (existing.localOnly && !e.localOnly)) {
+        map.set(key, e);
+      }
+    });
+    return Array.from(map.values())
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.wave !== a.wave) return b.wave - a.wave;
+        return a.createdAt.localeCompare(b.createdAt);
+      })
+      .slice(0, 8);
+  }
+
+  function loadLocalLeaderboard(gameId) {
+    try {
+      const raw = localStorage.getItem(lbCacheKey(gameId));
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return sortAndTrimTop8(parsed);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLocalLeaderboard(gameId, entries) {
+    const top8 = sortAndTrimTop8(entries);
+    leaderboardCache[gameId] = top8;
+    try {
+      localStorage.setItem(lbCacheKey(gameId), JSON.stringify(top8));
+    } catch (_) {}
+    return top8;
+  }
+
+  function setLeaderboardSyncState(text, mode) {
+    const badge = document.getElementById("lb-sync-badge");
+    const label = document.getElementById("lb-sync-text");
+    if (label) label.textContent = text;
+    if (badge) {
+      badge.classList.remove("lb-sync-local", "lb-sync-loading");
+      if (mode === "local") badge.classList.add("lb-sync-local");
+      if (mode === "loading") badge.classList.add("lb-sync-loading");
+    }
+  }
+
+  function renderLeaderboard(gameId, entries, syncText, syncMode) {
+    if (gameId !== activeId) return;
+    const grid = document.getElementById("lb-grid");
+    const cabLabel = document.getElementById("lb-cab-name");
+    const meta = CABINET_LIST.find((c) => c.id === gameId);
+    if (cabLabel) {
+      cabLabel.textContent = meta ? `#${meta.num} ${meta.name.toUpperCase()}` : gameId.toUpperCase();
+    }
+    if (syncText) setLeaderboardSyncState(syncText, syncMode);
+    if (!grid) return;
+
+    const top8 = sortAndTrimTop8(entries || []);
+    let highlightedOnce = false;
+
+    const buildRow = (idx) => {
+      const rankLabel = RANK_LABELS[idx];
+      const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "rank-other";
+      const entry = top8[idx];
+      if (!entry) {
+        return `
+          <div class="lb-row ${rankClass} lb-empty" role="listitem">
+            <span class="lb-rank">${rankLabel}</span>
+            <span class="lb-initials">---</span>
+            <span class="lb-wave">W--</span>
+            <span class="lb-score">00000</span>
+          </div>
+        `;
+      }
+      let isHighlight = false;
+      if (
+        !highlightedOnce &&
+        lastSubmittedHighlight &&
+        lastSubmittedHighlight.gameId === gameId &&
+        lastSubmittedHighlight.initials === entry.initials &&
+        lastSubmittedHighlight.score === entry.score &&
+        (!lastSubmittedHighlight.createdAt || !entry.createdAt || lastSubmittedHighlight.createdAt === entry.createdAt)
+      ) {
+        isHighlight = true;
+        highlightedOnce = true;
+      }
+      return `
+        <div class="lb-row ${rankClass}${isHighlight ? " lb-highlight" : ""}" role="listitem">
+          <span class="lb-rank">${rankLabel}</span>
+          <span class="lb-initials">${escapeHtml(entry.initials)}</span>
+          <span class="lb-wave">WAVE ${entry.wave}</span>
+          <span class="lb-score">${formatPaddedScore(entry.score)}</span>
+        </div>
+      `;
+    };
+
+    const leftCol = [0, 1, 2, 3].map(buildRow).join("");
+    const rightCol = [4, 5, 6, 7].map(buildRow).join("");
+    grid.innerHTML = `<div class="lb-col">${leftCol}</div><div class="lb-col">${rightCol}</div>`;
+  }
+
+  function parseFirestoreRunQuery(rows) {
+    if (!Array.isArray(rows)) return [];
+    const out = [];
+    rows.forEach((row) => {
+      const doc = row && row.document;
+      const f = doc && doc.fields;
+      if (!f) return;
+      const initials = (f.initials && f.initials.stringValue) || "AAA";
+      const rawScore = f.score && (f.score.integerValue ?? f.score.doubleValue ?? 0);
+      const rawWave = f.wave && (f.wave.integerValue ?? f.wave.doubleValue ?? 1);
+      const createdAt = (f.createdAt && f.createdAt.stringValue) || "";
+      out.push(normalizeEntry({ initials, score: Number(rawScore), wave: Number(rawWave), createdAt, localOnly: false }));
+    });
+    return sortAndTrimTop8(out);
+  }
+
+  async function fetchLeaderboard(gameId) {
+    const targetId = gameId || activeId;
+    const reqId = ++lbRequestSeq;
+    const localEntries = loadLocalLeaderboard(targetId);
+    if (!leaderboardCache[targetId]) leaderboardCache[targetId] = localEntries;
+    renderLeaderboard(targetId, leaderboardCache[targetId], "SYNCING...", "loading");
+
+    const url = `${FIRESTORE_BASE}/${encodeURIComponent(targetId)}:runQuery`;
+    const body = {
+      structuredQuery: {
+        from: [{ collectionId: "scores" }],
+        orderBy: [{ field: { fieldPath: "score" }, direction: "DESCENDING" }],
+        limit: 8,
+      },
+    };
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`Firestore HTTP ${res.status}`);
+      const json = await res.json();
+      const remoteEntries = parseFirestoreRunQuery(json);
+      const pendingLocal = localEntries.filter((e) => e.localOnly);
+      const merged = saveLocalLeaderboard(targetId, remoteEntries.concat(pendingLocal));
+      if (reqId === lbRequestSeq || targetId === activeId) {
+        renderLeaderboard(targetId, merged, "LIVE GLOBAL", "live");
+      }
+      return merged;
+    } catch (_) {
+      const fallback = saveLocalLeaderboard(targetId, localEntries);
+      if (reqId === lbRequestSeq || targetId === activeId) {
+        renderLeaderboard(targetId, fallback, "LOCAL CACHE", "local");
+      }
+      return fallback;
+    }
+  }
+
+  async function submitLeaderboardScore(gameId, initials, scoreVal, waveVal) {
+    const targetId = gameId || activeId;
+    const cleanInitials = sanitizeInitials(initials);
+    const cleanScore = Math.max(0, Math.round(Number(scoreVal) || 0));
+    const cleanWave = Math.max(1, Math.round(Number(waveVal) || 1));
+    const createdAt = new Date().toISOString();
+
+    lastSubmittedHighlight = {
+      gameId: targetId,
+      initials: cleanInitials,
+      score: cleanScore,
+      createdAt,
+    };
+
+    const localEntry = normalizeEntry({
+      initials: cleanInitials,
+      score: cleanScore,
+      wave: cleanWave,
+      createdAt,
+      localOnly: true,
+    });
+    const optimistic = saveLocalLeaderboard(targetId, loadLocalLeaderboard(targetId).concat([localEntry]));
+    renderLeaderboard(targetId, optimistic, "SYNCING...", "loading");
+
+    const url = `${FIRESTORE_BASE}/${encodeURIComponent(targetId)}/scores`;
+    const payload = {
+      fields: {
+        initials: { stringValue: cleanInitials },
+        score: { integerValue: String(cleanScore) },
+        wave: { integerValue: String(cleanWave) },
+        createdAt: { stringValue: createdAt },
+      },
+    };
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`Firestore POST HTTP ${res.status}`);
+      // Clear localOnly flag once persisted to Firestore, then refresh live Top-8
+      const updatedLocal = loadLocalLeaderboard(targetId).map((e) =>
+        e.createdAt === createdAt && e.initials === cleanInitials && e.score === cleanScore
+          ? Object.assign({}, e, { localOnly: false })
+          : e
+      );
+      saveLocalLeaderboard(targetId, updatedLocal);
+      const refreshed = await fetchLeaderboard(targetId);
+      return { ok: true, entries: refreshed };
+    } catch (_) {
+      renderLeaderboard(targetId, optimistic, "LOCAL CACHE", "local");
+      return { ok: false, entries: optimistic };
+    }
+  }
+
+  function qualifiesForTop8(gameId, candidateScore) {
+    const cleanScore = Math.round(Number(candidateScore) || 0);
+    if (cleanScore <= 0) return false;
+    const top8 = leaderboardCache[gameId] || loadLocalLeaderboard(gameId);
+    return top8.length < 8 || cleanScore > top8[7].score;
+  }
+
+  function getProjectedRank(gameId, candidateScore) {
+    const cleanScore = Math.round(Number(candidateScore) || 0);
+    const top8 = leaderboardCache[gameId] || loadLocalLeaderboard(gameId);
+    let rank = 1;
+    for (let i = 0; i < top8.length; i++) {
+      if (top8[i].score >= cleanScore) rank += 1;
+    }
+    return Math.min(8, rank);
+  }
+
+  function syncInitialsModalUI() {
+    for (let i = 0; i < 3; i++) {
+      const chEl = document.getElementById(`init-char-${i}`);
+      if (chEl) chEl.textContent = ARCADE_WHEEL[initialsIndices[i]];
+      const slotEl = document.querySelector(`.init-slot[data-slot="${i}"]`);
+      if (slotEl) slotEl.classList.toggle("active", i === activeInitialSlot);
+    }
+  }
+
+  function openInitialsModal(gameId, finalScore, finalWave) {
+    const targetId = gameId || activeId;
+    const cleanScore = Math.max(0, Math.round(Number(finalScore) || 0));
+    const cleanWave = Math.max(1, Math.round(Number(finalWave) || 1));
+    closeChangeMachine();
+    clearInputs();
+    initialsModalOpen = true;
+    submittingInitials = false;
+    initialsIndices = [0, 0, 0];
+    activeInitialSlot = 0;
+    pendingScoreEntry = { gameId: targetId, score: cleanScore, wave: cleanWave };
+
+    const meta = CABINET_LIST.find((c) => c.id === targetId);
+    const rankNum = getProjectedRank(targetId, cleanScore);
+    const rankEl = document.getElementById("initials-rank-badge");
+    const cabEl = document.getElementById("initials-cab-name");
+    const scoreEl = document.getElementById("initials-score-display");
+    const submitBtn = document.getElementById("btn-initials-submit");
+
+    if (rankEl) rankEl.textContent = `QUALIFIES FOR #${rankNum} ON GLOBAL BOARD`;
+    if (cabEl) cabEl.textContent = meta ? `#${meta.num} ${meta.name.toUpperCase()}` : targetId.toUpperCase();
+    if (scoreEl) scoreEl.textContent = `${formatPaddedScore(cleanScore)} PTS`;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "LOCK IN SCORE";
+    }
+
+    syncInitialsModalUI();
+    const modal = document.getElementById("initials-modal");
+    if (modal) modal.classList.remove("hidden");
+    sfx.bonus();
+  }
+
+  function closeInitialsModal() {
+    initialsModalOpen = false;
+    submittingInitials = false;
+    pendingScoreEntry = null;
+    const modal = document.getElementById("initials-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function cycleInitialSlot(slotIdx, delta) {
+    if (!initialsModalOpen || submittingInitials) return;
+    activeInitialSlot = Math.max(0, Math.min(2, slotIdx));
+    const len = ARCADE_WHEEL.length;
+    initialsIndices[activeInitialSlot] = (initialsIndices[activeInitialSlot] + delta + len) % len;
+    syncInitialsModalUI();
+    sfx.dial();
+  }
+
+  function selectInitialSlot(slotIdx) {
+    if (!initialsModalOpen || submittingInitials) return;
+    activeInitialSlot = Math.max(0, Math.min(2, slotIdx));
+    syncInitialsModalUI();
+    sfx.step();
+  }
+
+  function advanceOrSubmitInitialSlot() {
+    if (!initialsModalOpen || submittingInitials) return;
+    if (activeInitialSlot < 2) {
+      activeInitialSlot += 1;
+      syncInitialsModalUI();
+      sfx.slotLock();
+    } else {
+      confirmInitialsSubmit();
+    }
+  }
+
+  async function confirmInitialsSubmit() {
+    if (!initialsModalOpen || submittingInitials || !pendingScoreEntry) return;
+    submittingInitials = true;
+    const submitBtn = document.getElementById("btn-initials-submit");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "LOCKING IN...";
+    }
+    const initials = initialsIndices.map((idx) => ARCADE_WHEEL[idx]).join("");
+    const entry = pendingScoreEntry;
+    sfx.wave();
+    closeInitialsModal();
+    addPopup(W / 2, 160, `HIGH SCORE LOCKED: ${initials}!`, "#ffd24c");
+    await submitLeaderboardScore(entry.gameId, initials, entry.score, entry.wave);
+  }
+
+  function handleRunEnded() {
+    running = false;
+    clearInputs();
+    saveBest(activeId, score);
+    const btnStart = document.getElementById("btn-tap-start");
+    if (btnStart) btnStart.textContent = quarters > 0 ? "Insert Quarter (Play Again)" : "Open Change Machine";
+    syncHud();
+    if (!highScorePrompted && qualifiesForTop8(activeId, score)) {
+      highScorePrompted = true;
+      openInitialsModal(activeId, score, wave);
+    }
   }
 
   function syncHud() {
@@ -265,22 +665,17 @@ window.LAZY_ARCADE = (function () {
       sfx.miss();
       addPopup(W / 2, 160, reason || "OUCH!", "#ff4d6d");
       if (lives <= 0) {
-        running = false;
-        saveBest(activeId, score);
-        const btnStart = document.getElementById("btn-tap-start");
-        if (btnStart) btnStart.textContent = quarters > 0 ? "Insert Quarter (Play Again)" : "Open Change Machine";
+        lives = 0;
+        handleRunEnded();
+      } else {
+        syncHud();
       }
-      syncHud();
       return lives <= 0;
     },
     gameOver: (msg) => {
-      running = false;
       lives = 0;
-      saveBest(activeId, score);
       if (msg) addPopup(W / 2, 160, msg, "#ff4d6d");
-      const btnStart = document.getElementById("btn-tap-start");
-      if (btnStart) btnStart.textContent = quarters > 0 ? "Insert Quarter (Play Again)" : "Open Change Machine";
-      syncHud();
+      handleRunEnded();
     },
   };
 
@@ -294,6 +689,10 @@ window.LAZY_ARCADE = (function () {
     musicAccum = 0;
     popups = [];
     particles = [];
+    highScorePrompted = false;
+    clearInputs();
+    closeInitialsModal();
+    closeChangeMachine();
     document.querySelectorAll(".cab-pill").forEach((b) => {
       const isSelected = b.dataset.cab === id;
       b.classList.toggle("active", isSelected);
@@ -304,15 +703,18 @@ window.LAZY_ARCADE = (function () {
     const g = window.LAZY_GAMES[activeId];
     if (g && g.init) g.init(api);
     syncHud();
+    fetchLeaderboard(id);
   }
 
   function startGame() {
     const g = window.LAZY_GAMES[activeId];
     if (!g) return;
+    if (initialsModalOpen) closeInitialsModal();
     if (quarters <= 0) {
       openChangeMachine();
       return;
     }
+    closeChangeMachine();
     quarters -= 1;
     localStorage.setItem("lazy_arcade_quarters", String(quarters));
     running = true;
@@ -325,6 +727,8 @@ window.LAZY_ARCADE = (function () {
     particles = [];
     flashTimer = 0;
     shakeTimer = 0;
+    highScorePrompted = false;
+    clearInputs();
     sfx.coin();
     if (g.init) g.init(api);
     const btnStart = document.getElementById("btn-tap-start");
@@ -473,6 +877,47 @@ window.LAZY_ARCADE = (function () {
     window.addEventListener("keydown", (e) => {
       const panel = document.getElementById("panel-video");
       if (!panel || !panel.classList.contains("active")) return;
+
+      // Classic 1984 Up/Down Initials Modal keyboard controls (no direct letter typing!)
+      if (initialsModalOpen) {
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+          e.preventDefault();
+          cycleInitialSlot(activeInitialSlot, 1);
+          return;
+        }
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          e.preventDefault();
+          cycleInitialSlot(activeInitialSlot, -1);
+          return;
+        }
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "Backspace") {
+          e.preventDefault();
+          if (activeInitialSlot > 0) selectInitialSlot(activeInitialSlot - 1);
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === " " || e.key === "Enter") {
+          if (e.key === "Enter" && document.activeElement && document.activeElement.id === "btn-initials-skip") {
+            e.preventDefault();
+            closeInitialsModal();
+            return;
+          }
+          if (e.key === "Enter" && document.activeElement && document.activeElement.id === "btn-initials-submit") {
+            e.preventDefault();
+            confirmInitialsSubmit();
+            return;
+          }
+          e.preventDefault();
+          advanceOrSubmitInitialSlot();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeInitialsModal();
+          return;
+        }
+        return;
+      }
+
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = true;
       if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") input.down = true;
@@ -495,6 +940,7 @@ window.LAZY_ARCADE = (function () {
 
     // Direct Canvas Touch / Click
     canvas.addEventListener("pointerdown", (e) => {
+      if (initialsModalOpen) return;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * W;
       const y = ((e.clientY - rect.top) / rect.height) * H;
@@ -503,12 +949,19 @@ window.LAZY_ARCADE = (function () {
       if (g && g.onPointerDown) g.onPointerDown(x, y, api);
     });
 
-    // Touch D-Pad + Action Buttons (hold-friendly for mobile/tablet!)
+    // Touch D-Pad + Action Buttons (hold-friendly for mobile/tablet + supports Initials Modal!)
     function bindHold(id, key, synthKey) {
       const el = document.getElementById(id);
       if (!el) return;
       const down = (e) => {
         e.preventDefault();
+        if (initialsModalOpen) {
+          if (key === "up") cycleInitialSlot(activeInitialSlot, 1);
+          else if (key === "down") cycleInitialSlot(activeInitialSlot, -1);
+          else if (key === "left" && activeInitialSlot > 0) selectInitialSlot(activeInitialSlot - 1);
+          else if (key === "right" || key === "action") advanceOrSubmitInitialSlot();
+          return;
+        }
         input[key] = true;
         if (!running && key === "action") { startGame(); return; }
         const g = window.LAZY_GAMES[activeId];
@@ -525,6 +978,25 @@ window.LAZY_ARCADE = (function () {
     bindHold("btn-dpad-left", "left", "ArrowLeft");
     bindHold("btn-dpad-right", "right", "ArrowRight");
     bindHold("btn-tap-slide", "action", " ");
+
+    // Initials Modal Controls (Up/Down Arrows, Slot Tap, Lock In, Skip)
+    document.querySelectorAll(".init-arrow").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slotIdx = Number(btn.dataset.slot) || 0;
+        const dir = Number(btn.dataset.dir) || 1;
+        cycleInitialSlot(slotIdx, dir);
+      });
+    });
+    document.querySelectorAll(".init-char-box").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slotIdx = Number(btn.dataset.slot) || 0;
+        selectInitialSlot(slotIdx);
+      });
+    });
+    const btnInitialsSubmit = document.getElementById("btn-initials-submit");
+    if (btnInitialsSubmit) btnInitialsSubmit.addEventListener("click", confirmInitialsSubmit);
+    const btnInitialsSkip = document.getElementById("btn-initials-skip");
+    if (btnInitialsSkip) btnInitialsSkip.addEventListener("click", closeInitialsModal);
 
     const btnStart = document.getElementById("btn-tap-start");
     if (btnStart) btnStart.addEventListener("click", startGame);
@@ -554,5 +1026,11 @@ window.LAZY_ARCADE = (function () {
   }
 
   window.addEventListener("DOMContentLoaded", boot);
-  return { selectCabinet, CABINET_LIST };
+  return {
+    selectCabinet,
+    CABINET_LIST,
+    fetchLeaderboard,
+    submitLeaderboardScore,
+    getLeaderboard: (id) => (leaderboardCache[id || activeId] || []).slice(),
+  };
 })();

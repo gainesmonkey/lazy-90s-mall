@@ -436,6 +436,70 @@
           </div>
           <p class="tapper-hint" id="tapper-hint-text">Desktop: Arrow Keys / WASD + Space | Mobile/Tablet: D-Pad + ACTION or Tap Screen</p>
 
+          <!-- Live Global Top-8 CRT High-Score Board -->
+          <div class="arcade-leaderboard" id="arcade-leaderboard" aria-label="Top 8 Global High Scores">
+            <div class="lb-head">
+              <div class="lb-head-left">
+                <span class="lb-title">TOP 8 GLOBAL HIGH SCORES</span>
+                <span class="lb-cab-name" id="lb-cab-name">#01 TIMBER'S VIDEO TAPPER</span>
+              </div>
+              <span class="lb-sync-badge" id="lb-sync-badge">
+                <span class="lb-sync-dot" aria-hidden="true"></span>
+                <span id="lb-sync-text">LIVE GLOBAL</span>
+              </span>
+            </div>
+            <div class="lb-grid" id="lb-grid" role="list"></div>
+          </div>
+
+          <!-- Classic 1984 3-Character Up/Down Initials Picker Overlay -->
+          <div class="initials-overlay hidden" id="initials-modal" role="dialog" aria-modal="true" aria-labelledby="initials-modal-title">
+            <div class="initials-card">
+              <div class="initials-scanlines" aria-hidden="true"></div>
+              <div class="initials-kicker" id="initials-rank-badge">TOP-8 QUALIFIER</div>
+              <h3 id="initials-modal-title">NEW TOP-8 HIGH SCORE!</h3>
+              <div class="initials-meta">
+                <span class="initials-meta-cab" id="initials-cab-name">#01 TIMBER'S VIDEO TAPPER</span>
+                <span class="initials-meta-score" id="initials-score-display">000000 PTS</span>
+              </div>
+
+              <div class="initials-slots" id="initials-slots" role="group" aria-label="3-Character Arcade Initials">
+                <div class="init-slot active" data-slot="0">
+                  <button type="button" class="init-arrow init-up" data-slot="0" data-dir="1" aria-label="First initial up">&#9650;</button>
+                  <button type="button" class="init-char-box" data-slot="0" aria-label="Select first initial">
+                    <span class="init-char" id="init-char-0">A</span>
+                  </button>
+                  <button type="button" class="init-arrow init-down" data-slot="0" data-dir="-1" aria-label="First initial down">&#9660;</button>
+                  <span class="init-slot-num">1ST</span>
+                </div>
+                <div class="init-slot" data-slot="1">
+                  <button type="button" class="init-arrow init-up" data-slot="1" data-dir="1" aria-label="Second initial up">&#9650;</button>
+                  <button type="button" class="init-char-box" data-slot="1" aria-label="Select second initial">
+                    <span class="init-char" id="init-char-1">A</span>
+                  </button>
+                  <button type="button" class="init-arrow init-down" data-slot="1" data-dir="-1" aria-label="Second initial down">&#9660;</button>
+                  <span class="init-slot-num">2ND</span>
+                </div>
+                <div class="init-slot" data-slot="2">
+                  <button type="button" class="init-arrow init-up" data-slot="2" data-dir="1" aria-label="Third initial up">&#9650;</button>
+                  <button type="button" class="init-char-box" data-slot="2" aria-label="Select third initial">
+                    <span class="init-char" id="init-char-2">A</span>
+                  </button>
+                  <button type="button" class="init-arrow init-down" data-slot="2" data-dir="-1" aria-label="Third initial down">&#9660;</button>
+                  <span class="init-slot-num">3RD</span>
+                </div>
+              </div>
+
+              <p class="initials-hint">
+                UP / DOWN (or &#9650; / &#9660;) scrolls A-Z, 0-9 &bull; RIGHT / SPACE / ENTER advances &amp; locks in
+              </p>
+
+              <div class="initials-actions">
+                <button type="button" class="btn-gold initials-lock-btn" id="btn-initials-submit">LOCK IN SCORE</button>
+                <button type="button" class="initials-skip-link" id="btn-initials-skip">Skip</button>
+              </div>
+            </div>
+          </div>
+
           <!-- 1994 Arcade Change Machine Modal -->
           <div class="change-machine hidden" id="change-machine-modal">
             <div class="change-card">
