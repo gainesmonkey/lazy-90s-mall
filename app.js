@@ -68,6 +68,7 @@ const btnStart = document.getElementById("btn-vhs-start");
 const btnRewind = document.getElementById("btn-vhs-rewind");
 const elAisles = document.getElementById("vhs-aisles");
 
+if (elBest && btnStart && btnRewind) {
 elBest.textContent = String(vhsBest);
 
 function nextTape() {
@@ -107,7 +108,8 @@ btnStart.addEventListener("click", () => {
       if (vhsScore > vhsBest) {
         vhsBest = vhsScore;
         localStorage.setItem("lazy_vhs_best", String(vhsBest));
-        elBest.textContent = String(vhsBest);
+        if (elBest && btnStart && btnRewind) {
+elBest.textContent = String(vhsBest);
       }
       elTitle.textContent = `SHIFT OVER: ${vhsScore} PTS`;
       elStatus.textContent = "Gate is locked. Timber says not bad for a Friday night.";
@@ -137,6 +139,7 @@ document.querySelectorAll(".aisle-btn").forEach((btn) => {
     nextTape();
   });
 });
+}
 
 // 3. Store 102: First National Inflation Bank
 const CPI_MULT = 2.12; // 1995 to 2026 approximate US CPI multiplier
