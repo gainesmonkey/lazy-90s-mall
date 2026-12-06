@@ -3,8 +3,14 @@
 // 16-bit FM Synth SFX/Music, Shared High Scores, Desktop Keyboard + Mobile/Tablet D-Pad & Touch.
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
+window.LAZY_POSTER_CHECKOUT_URL = "https://buy.stripe.com/bJe7sLfLd2W92iVa6l6g80M";
 
 window.LAZY_ARCADE = (function () {
+  const STRIPE_QUARTER_LINKS = {
+    4: "https://buy.stripe.com/6oUdR96aDfIV8Hj6U96g80J",
+    25: "https://buy.stripe.com/14AfZh0QjgMZ2iV4M16g80K",
+    125: "https://buy.stripe.com/9B628r6aDdAN3mZcet6g80L",
+  };
   const CABINET_LIST = [
     { id: "tapper", num: "01", name: "Timber's Video Tapper", spoof: "Tapper", tag: "Slide VHS, Catch Returns" },
     { id: "stockroom", num: "02", name: "Stockroom Shelf Climb", spoof: "Donkey Kong", tag: "Climb Ladders, Dodge Reels" },
@@ -1051,14 +1057,52 @@ window.LAZY_ARCADE = (function () {
     document.querySelectorAll("[data-add-quarters]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const add = Number(btn.dataset.addQuarters) || 4;
-        quarters += add;
-        localStorage.setItem("lazy_arcade_quarters", String(quarters));
-        sfx.coin();
-        syncHud();
-        closeChangeMachine();
-        addPopup(W / 2, 160, `+${add} QUARTERS LOADED!`, "#4ef2b8");
+        const link = STRIPE_QUARTER_LINKS[add];
+        if (link) {
+          window.location.href = link;
+        }
       });
     });
+
+    // Live Stripe Checkout Return + Anti-Replay Credit Handler + Founder Pass (?pass=season2026)
+    (function handleStripeReturn() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const pass = (params.get("pass") || "").trim().toLowerCase();
+        if (pass === "season2026" || pass === "timber2026") {
+          quarters = Math.max(quarters, 125);
+          localStorage.setItem("lazy_arcade_quarters", String(quarters));
+          localStorage.setItem("lazy_poster_unlocked", "1");
+          window.history.replaceState({}, "", window.location.pathname);
+          syncHud();
+          return;
+        }
+        const paid = (params.get("paid") || "").trim().toLowerCase();
+        const sid = (params.get("sid") || "").trim();
+        if (!paid || !sid || sid === "{CHECKOUT_SESSION_ID}") return;
+        const redeemed = JSON.parse(localStorage.getItem("lazy_redeemed_sids") || "[]");
+        if (redeemed.includes(sid)) {
+          window.history.replaceState({}, "", window.location.pathname);
+          return;
+        }
+        const qMap = { "4q": 4, "25q": 25, "125q": 125 };
+        if (qMap[paid]) {
+          quarters += qMap[paid];
+          localStorage.setItem("lazy_arcade_quarters", String(quarters));
+          redeemed.push(sid);
+          localStorage.setItem("lazy_redeemed_sids", JSON.stringify(redeemed.slice(-50)));
+          sfx.coin();
+          syncHud();
+          addPopup(W / 2, 160, `+${qMap[paid]} QUARTERS LOADED!`, "#4ef2b8");
+        } else if (paid === "poster") {
+          localStorage.setItem("lazy_poster_unlocked", "1");
+          redeemed.push(sid);
+          localStorage.setItem("lazy_redeemed_sids", JSON.stringify(redeemed.slice(-50)));
+          window.dispatchEvent(new CustomEvent("lazy:poster-unlocked"));
+        }
+        window.history.replaceState({}, "", window.location.pathname);
+      } catch (_) {}
+    })();
 
     selectCabinet("tapper");
     requestAnimationFrame(loop);

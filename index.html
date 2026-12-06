@@ -296,7 +296,7 @@
             <polygon points="424,394 576,394 588,406 588,468 576,480 424,480 412,468 412,406" class="store-shape shape-kiosk"/>
             <text x="500" y="418" text-anchor="middle" class="map-num-dark">104 &bull; ISLAND KIOSK</text>
             <text x="500" y="442" text-anchor="middle" class="map-title-sm">TIME-CAPSULE</text>
-            <text x="500" y="462" text-anchor="middle" class="map-sub-sm">199X Front-Page Poster</text>
+            <text x="500" y="462" text-anchor="middle" class="map-sub-sm">1970-1999 Broadsheet</text>
           </g>
 
           <!-- STORE 105: THE CONCOURSE SHOPS (4 Clickable Inline Storefronts on SE/East Concourse) -->
@@ -369,7 +369,7 @@
         </button>
         <button class="legend-row" data-store="kiosk">
           <span class="leg-code c-kiosk">104</span>
-          <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>199X Broadsheet Poster ($15)</small></span>
+          <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>1970-1999 Broadsheet Poster ($15)</small></span>
         </button>
         <button class="legend-row" data-store="retail">
           <span class="leg-code c-retail">105</span>
@@ -510,7 +510,7 @@
             <div class="change-card">
               <div class="change-head">
                 <h3>1994 ARCADE CHANGE MACHINE</h3>
-                <p>First 3 plays are always on Timber. Grab more quarters below (preview mode credits instantly):</p>
+                <p>First 3 plays are always on Timber. Grab more quarters below (instant secure Stripe checkout):</p>
               </div>
               <div class="change-tiers">
                 <button class="tier-btn" data-add-quarters="4">
@@ -677,44 +677,103 @@
 
       <!-- STORE 104: THE TIME-CAPSULE KIOSK -->
       <section class="store-panel" id="panel-kiosk">
-        <div class="panel-head">
-          <div>
-            <span class="panel-kicker">SUITE 104 &bull; PRINTABLE BROADSHEET STUDIO</span>
-            <h2>The Time-Capsule Kiosk</h2>
-            <p>Generate a custom 199X vintage broadsheet front-page poster for birthdays, graduations, or anniversaries. Preview free below.</p>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card-form">
-            <label>
-              Name on Headline
-              <input type="text" id="kiosk-name" value="MATT" maxlength="28" />
-            </label>
-            <label>
-              Select Year (1990 to 1999)
-              <select id="kiosk-year"></select>
-            </label>
-            <label>
-              Occasion
-              <select id="kiosk-occasion">
-                <option value="BORN IN">Born In</option>
-                <option value="CLASS OF">Class Of</option>
-                <option value="SURVIVED">Survived</option>
-                <option value="MARRIED IN">Married In</option>
-              </select>
-            </label>
-            <label>
-              Custom Dedication Line
-              <input type="text" id="kiosk-dedication" value="Here's to the decade of flannel, mixtapes, and zero smartphones." maxlength="78" />
-            </label>
-            <button type="button" class="btn-primary" id="btn-kiosk-render">Refresh Poster Preview</button>
-            <button type="button" class="btn-gold" id="btn-kiosk-download">Download High-Res Poster ($15 Preview)</button>
-            <p class="fine-note">Stripe $15 checkout gate wires right here when ready for live launch.</p>
+        <div class="kiosk-studio-shell">
+          <div class="panel-head kiosk-panel-head">
+            <div>
+              <span class="panel-kicker kiosk-kicker">SUITE 104 &bull; 1994 MALL PRESS &amp; PHOTO-KIOSK STUDIO</span>
+              <h2>The Time-Capsule Kiosk</h2>
+              <p>Pick any exact Month and Year from 1970 through 1999 (70s, 80s, or 90s) to build a custom vintage broadsheet front-page poster for birthdays, graduations, or anniversaries. Preview free below.</p>
+            </div>
+            <div class="kiosk-press-plaque" aria-hidden="true">
+              <span>ARCHIVE EDITION</span>
+              <strong>1970-1999 PRESS</strong>
+            </div>
           </div>
 
-          <div class="canvas-wrap">
-            <canvas id="kiosk-canvas" width="900" height="1160"></canvas>
+          <div class="two-col kiosk-workspace-grid">
+            <div class="card-form kiosk-press-console">
+              <div class="kiosk-console-banner">
+                <span>PRESS ORDER TICKET</span>
+                <span>900 &times; 1160 PRINT PNG</span>
+              </div>
+
+              <label>
+                Name on Headline
+                <input type="text" id="kiosk-name" value="MATT" maxlength="28" />
+              </label>
+
+              <div class="kiosk-date-row">
+                <label>
+                  Select Year (1970-1999)
+                  <select id="kiosk-year"></select>
+                </label>
+                <label>
+                  Select Month
+                  <select id="kiosk-month">
+                    <option value="">Any / Full Year</option>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>
+                Occasion
+                <select id="kiosk-occasion">
+                  <option value="BORN IN">Born In</option>
+                  <option value="CLASS OF">Class Of</option>
+                  <option value="SURVIVED">Survived</option>
+                  <option value="MARRIED IN">Married In</option>
+                </select>
+              </label>
+
+              <label>
+                Custom Dedication Line
+                <input type="text" id="kiosk-dedication" value="Here's to classic movies, vinyl &amp; mixtapes, and zero smartphones." maxlength="78" />
+              </label>
+
+              <div class="kiosk-price-callout" id="kiosk-price-callout">
+                <div class="kiosk-price-top">
+                  <span class="kiosk-price-tag" id="kiosk-price-tag">$15</span>
+                  <div class="kiosk-price-copy">
+                    <strong id="kiosk-price-title">$15 Instant High-Res Download</strong>
+                    <span id="kiosk-price-sub">One-time unlock &bull; Full 900&times;1160 print-ready PNG with zero watermark</span>
+                  </div>
+                </div>
+                <div class="kiosk-price-specs">
+                  <span>1970-1999 ARCHIVE</span>
+                  <span>FRAME-READY 900&times;1160</span>
+                  <span>INSTANT PNG</span>
+                </div>
+              </div>
+
+              <div class="kiosk-action-stack">
+                <button type="button" class="btn-primary" id="btn-kiosk-render">Refresh Poster Preview</button>
+                <button type="button" class="btn-gold kiosk-download-btn" id="btn-kiosk-download">Download High-Res Poster ($15)</button>
+              </div>
+              <p class="fine-note kiosk-fine-note" id="kiosk-gate-note">Free live preview with watermark. Instant watermark-free download unlocks right after checkout.</p>
+            </div>
+
+            <div class="kiosk-preview-stage">
+              <div class="kiosk-stage-bar">
+                <span class="kiosk-stage-led" id="kiosk-stage-led" aria-hidden="true"></span>
+                <span id="kiosk-preview-status">LIVE PRESS PREVIEW &bull; WATERMARKED PROOF</span>
+              </div>
+              <div class="canvas-wrap kiosk-frame-mat">
+                <canvas id="kiosk-canvas" width="900" height="1160"></canvas>
+              </div>
+              <p class="kiosk-stage-caption">Sized for 8&times;10 or 11&times;14 home framing &bull; Printed at Sunrise Plaza Press, Suite 104</p>
+            </div>
           </div>
         </div>
       </section>

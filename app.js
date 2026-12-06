@@ -814,20 +814,534 @@ if (btnPrintParty) {
 }
 
 // =========================================================================
-// 5. SUITE 104: THE TIME-CAPSULE KIOSK (VINTAGE 2-COLUMN BROADSHEET CANVAS)
+// 5. SUITE 104: THE TIME-CAPSULE KIOSK (1970-1999 + MONTH BROADSHEET CANVAS)
 // =========================================================================
+window.LAZY_POSTER_CHECKOUT_URL = window.LAZY_POSTER_CHECKOUT_URL || "";
+
+const KIOSK_UNLOCK_KEY = "lazy_poster_unlocked";
+const KIOSK_DRAFT_KEY = "lazy_poster_draft_v1";
+
+const KIOSK_YEARS_70S_80S = {
+  1970: {
+    movie: "Love Story",
+    song: "Bridge Over Troubled Water",
+    gas: "$0.36",
+    ticket: "$1.55",
+    stamp: "$0.06",
+    rent: 150,
+    cpiMult: 8.33,
+    tvShow: "Marcus Welby, M.D. & Flip Wilson",
+    craze: "8-Track Tapes & Bell-Bottom Denim",
+    slang: "Groovy / Far Out",
+    headline: "Apollo 13 Returns Safely & First Earth Day Launches",
+    movies: ["Love Story", "Airport", "Patton"],
+    snacks: ["Tang", "Jiffy Pop", "Fritos"],
+  },
+  1971: {
+    movie: "Fiddler on the Roof",
+    song: "Joy to the World",
+    gas: "$0.36",
+    ticket: "$1.65",
+    stamp: "$0.08",
+    rent: 155,
+    cpiMult: 7.98,
+    tvShow: "All in the Family",
+    craze: "Pocket Calculators & Lava Lamps",
+    slang: "Can You Dig It? / Solid",
+    headline: "Walt Disney World Opens & Intel Ships First Microprocessor",
+    movies: ["Fiddler on the Roof", "The French Connection", "Willy Wonka"],
+    snacks: ["Hostess Twinkies", "Tab Cola", "Pringles"],
+  },
+  1972: {
+    movie: "The Godfather",
+    song: "The First Time Ever I Saw Your Face",
+    gas: "$0.36",
+    ticket: "$1.70",
+    stamp: "$0.08",
+    rent: 165,
+    cpiMult: 7.73,
+    tvShow: "Sanford and Son & M*A*S*H",
+    craze: "Atari Pong Arcade & Magnavox Odyssey",
+    slang: "Right On / Dy-no-mite",
+    headline: "Atari Launches Pong & Apollo 17 Walks on the Moon",
+    movies: ["The Godfather", "The Poseidon Adventure", "Deliverance"],
+    snacks: ["Pop-Tarts", "Space Food Sticks", "Cracker Jack"],
+  },
+  1973: {
+    movie: "The Exorcist",
+    song: "Tie a Yellow Ribbon Round the Ole Oak Tree",
+    gas: "$0.39",
+    ticket: "$1.77",
+    stamp: "$0.08",
+    rent: 175,
+    cpiMult: 7.28,
+    tvShow: "The Waltons & Kojak",
+    craze: "Platform Shoes & Blacklight Posters",
+    slang: "Keep on Truckin' / Boogie",
+    headline: "Secretariat Wins Triple Crown & First Mobile Call Placed",
+    movies: ["The Exorcist", "The Sting", "American Graffiti"],
+    snacks: ["Pop Rocks", "RC Cola", "Ring Dings"],
+  },
+  1974: {
+    movie: "Blazing Saddles",
+    song: "The Way We Were",
+    gas: "$0.53",
+    ticket: "$1.89",
+    stamp: "$0.10",
+    rent: 185,
+    cpiMult: 6.55,
+    tvShow: "Happy Days & Little House on the Prairie",
+    craze: "CB Radios, Mood Jewelry & Streaking",
+    slang: "Sit on It / Catch You on the Flip Side",
+    headline: "First UPC Barcode Scanned & Hank Aaron Hits Home Run #715",
+    movies: ["Blazing Saddles", "The Towering Inferno", "Young Frankenstein"],
+    snacks: ["Kool-Aid", "Marathon Bar", "Hamburger Helper"],
+  },
+  1975: {
+    movie: "Jaws",
+    song: "Love Will Keep Us Together",
+    gas: "$0.57",
+    ticket: "$2.05",
+    stamp: "$0.10",
+    rent: 195,
+    cpiMult: 6.00,
+    tvShow: "Saturday Night Live & The Jeffersons",
+    craze: "Pet Rocks, Mood Rings & Betamax",
+    slang: "Psych / What's Happenin'",
+    headline: "Jaws Invents the Summer Blockbuster & Microsoft Forms",
+    movies: ["Jaws", "One Flew Over the Cuckoo's Nest", "Dog Day Afternoon"],
+    snacks: ["Pop Rocks", "Fun Dip", "Shasta Soda"],
+  },
+  1976: {
+    movie: "Rocky",
+    song: "Silly Love Songs",
+    gas: "$0.59",
+    ticket: "$2.13",
+    stamp: "$0.13",
+    rent: 210,
+    cpiMult: 5.68,
+    tvShow: "Happy Days & Charlie's Angels",
+    craze: "Apple I Computer & CB Radio Craze",
+    slang: "10-4 Good Buddy / Far Out",
+    headline: "America Celebrates the U.S. Bicentennial Coast to Coast",
+    movies: ["Rocky", "All the President's Men", "A Star Is Born"],
+    snacks: ["Bubble Yum", "RC Cola", "Hostess Ding Dongs"],
+  },
+  1977: {
+    movie: "Star Wars",
+    song: "Tonight's the Night",
+    gas: "$0.62",
+    ticket: "$2.23",
+    stamp: "$0.13",
+    rent: 225,
+    cpiMult: 5.33,
+    tvShow: "Laverne & Shirley & Three's Company",
+    craze: "Atari 2600, Apple II & Disco Fever",
+    slang: "May the Force Be With You / Funky",
+    headline: "Star Wars Packs Theaters & Voyager Space Probes Launch",
+    movies: ["Star Wars", "Smokey and the Bandit", "Saturday Night Fever"],
+    snacks: ["Reese's Pieces", "Tab Cola", "Hubba Bubba"],
+  },
+  1978: {
+    movie: "Grease",
+    song: "Shadow Dancing",
+    gas: "$0.63",
+    ticket: "$2.34",
+    stamp: "$0.15",
+    rent: 240,
+    cpiMult: 4.96,
+    tvShow: "Mork & Mindy & Dallas",
+    craze: "Space Invaders Arcade & Roller Disco",
+    slang: "Nanu Nanu / Chill Out",
+    headline: "Space Invaders Hits Arcades & Garfield Debuts in Print",
+    movies: ["Grease", "Superman", "Animal House"],
+    snacks: ["Starburst", "Fresca", "Keebler Elfwich"],
+  },
+  1979: {
+    movie: "Kramer vs. Kramer",
+    song: "My Sharona",
+    gas: "$0.86",
+    ticket: "$2.51",
+    stamp: "$0.15",
+    rent: 260,
+    cpiMult: 4.45,
+    tvShow: "The Dukes of Hazzard & WKRP in Cincinnati",
+    craze: "Sony Walkman TPS-L2 & Trivial Pursuit",
+    slang: "Disco Inferno / Awesome",
+    headline: "Sony Debuts the Walkman & ESPN Launches on Cable TV",
+    movies: ["Kramer vs. Kramer", "Alien", "Rocky II"],
+    snacks: ["Hubba Bubba", "Mello Yello", "Swiss Cake Rolls"],
+  },
+  1980: {
+    movie: "The Empire Strikes Back",
+    song: "Call Me",
+    gas: "$1.19",
+    ticket: "$2.69",
+    stamp: "$0.15",
+    rent: 285,
+    cpiMult: 3.92,
+    tvShow: "Dallas & Magnum, P.I.",
+    craze: "Rubik's Cube & Pac-Man Arcade Mania",
+    slang: "Totally / Gag Me",
+    headline: "Miracle on Ice Stuns Lake Placid & Pac-Man Invades Malls",
+    movies: ["The Empire Strikes Back", "Airplane!", "9 to 5"],
+    snacks: ["Jell-O Pudding Pops", "7UP", "Combos"],
+  },
+  1981: {
+    movie: "Raiders of the Lost Ark",
+    song: "Bette Davis Eyes",
+    gas: "$1.31",
+    ticket: "$2.78",
+    stamp: "$0.20",
+    rent: 305,
+    cpiMult: 3.55,
+    tvShow: "Dynasty & Hill Street Blues",
+    craze: "MTV Debut, Donkey Kong & IBM PC",
+    slang: "Rad / Tubular",
+    headline: "MTV Airs First Music Video & Space Shuttle Columbia Flies",
+    movies: ["Raiders of the Lost Ark", "Stripes", "On Golden Pond"],
+    snacks: ["Fruit Roll-Ups", "New York Seltzer", "Doritos"],
+  },
+  1982: {
+    movie: "E.T. the Extra-Terrestrial",
+    song: "Physical",
+    gas: "$1.22",
+    ticket: "$2.94",
+    stamp: "$0.20",
+    rent: 325,
+    cpiMult: 3.35,
+    tvShow: "Cheers & Family Ties",
+    craze: "Commodore 64, Audio CDs & Thriller LP",
+    slang: "Gnarly / Grody",
+    headline: "E.T. Shatters Box Office & First Compact Discs Ship",
+    movies: ["E.T. the Extra-Terrestrial", "Tootsie", "Fast Times at Ridgemont High"],
+    snacks: ["Reese's Pieces", "Diet Coke", "Big League Chew"],
+  },
+  1983: {
+    movie: "Return of the Jedi",
+    song: "Every Breath You Take",
+    gas: "$1.16",
+    ticket: "$3.15",
+    stamp: "$0.20",
+    rent: 345,
+    cpiMult: 3.24,
+    tvShow: "The A-Team & Cheers",
+    craze: "Cabbage Patch Kids & Breakdancing",
+    slang: "Where's the Beef? / Fresh",
+    headline: "Cabbage Patch Mania Sweeps Malls & Handheld Cell Approved",
+    movies: ["Return of the Jedi", "Flashdance", "WarGames"],
+    snacks: ["McNuggets", "Hi-C Fruit Punch", "Nerds Candy"],
+  },
+  1984: {
+    movie: "Beverly Hills Cop",
+    song: "When Doves Cry",
+    gas: "$1.13",
+    ticket: "$3.36",
+    stamp: "$0.20",
+    rent: 365,
+    cpiMult: 3.11,
+    tvShow: "The Cosby Show & Miami Vice",
+    craze: "Apple Macintosh, Transformers & Swatch",
+    slang: "Bogus / Psych!",
+    headline: "Apple Unveils the Macintosh & Los Angeles Hosts Olympics",
+    movies: ["Beverly Hills Cop", "Ghostbusters", "The Karate Kid"],
+    snacks: ["Cherry Coke", "Skittles", "Fruit Corners"],
+  },
+  1985: {
+    movie: "Back to the Future",
+    song: "Careless Whisper",
+    gas: "$1.12",
+    ticket: "$3.55",
+    stamp: "$0.22",
+    rent: 385,
+    cpiMult: 3.00,
+    tvShow: "The Golden Girls & MacGyver",
+    craze: "Nintendo NES Launch & Air Jordan 1",
+    slang: "Wicked / Choice",
+    headline: "Nintendo NES Arrives in U.S. & Back to the Future Rules",
+    movies: ["Back to the Future", "The Breakfast Club", "The Goonies"],
+    snacks: ["New Coke (Briefly!)", "Push-Up Pops", "Cool Ranch Doritos"],
+  },
+  1986: {
+    movie: "Top Gun",
+    song: "That's What Friends Are For",
+    gas: "$0.86",
+    ticket: "$3.71",
+    stamp: "$0.22",
+    rent: 405,
+    cpiMult: 2.95,
+    tvShow: "ALF & Designing Women",
+    craze: "Laser Tag, VHS Rentals & Boomboxes",
+    slang: "Chill Pill / Bodacious",
+    headline: "Top Gun Rockets to #1 & Halley's Comet Returns to Sky",
+    movies: ["Top Gun", "Ferris Bueller's Day Off", "Stand by Me"],
+    snacks: ["Cool Ranch Doritos", "Jolt Cola", "Pop-Tarts"],
+  },
+  1987: {
+    movie: "Three Men and a Baby",
+    song: "Walk Like an Egyptian",
+    gas: "$0.90",
+    ticket: "$3.91",
+    stamp: "$0.22",
+    rent: 420,
+    cpiMult: 2.84,
+    tvShow: "Full House & Star Trek: TNG",
+    craze: "Legend of Zelda (NES) & Acid-Wash Denim",
+    slang: "Cowabunga / No Duh",
+    headline: "Simpsons Shorts Air on TV & Zelda Captivates Gamers",
+    movies: ["Three Men and a Baby", "The Princess Bride", "Lethal Weapon"],
+    snacks: ["Squeezit", "Capri Sun", "Bagel Bites"],
+  },
+  1988: {
+    movie: "Rain Man",
+    song: "Faith",
+    gas: "$0.90",
+    ticket: "$4.11",
+    stamp: "$0.25",
+    rent: 435,
+    cpiMult: 2.73,
+    tvShow: "Roseanne & The Wonder Years",
+    craze: "Super Mario Bros. 2 & Slap Bracelets",
+    slang: "Righteous / Word",
+    headline: "Compact Discs Outsell Vinyl & Mario Mania Hits Peak",
+    movies: ["Rain Man", "Die Hard", "Who Framed Roger Rabbit"],
+    snacks: ["AirHeads", "Hi-C Ecto Cooler", "Teddy Grahams"],
+  },
+  1989: {
+    movie: "Batman",
+    song: "Look Away",
+    gas: "$1.00",
+    ticket: "$3.99",
+    stamp: "$0.25",
+    rent: 450,
+    cpiMult: 2.61,
+    tvShow: "Seinfeld & Saved by the Bell",
+    craze: "Nintendo Game Boy & Sega Genesis",
+    slang: "Most Excellent / Def",
+    headline: "Berlin Wall Falls & Nintendo Launches the Game Boy",
+    movies: ["Batman", "Indiana Jones and the Last Crusade", "Field of Dreams"],
+    snacks: ["Fruit Wrinkles", "Snapple", "Hot Pockets"],
+  },
+};
+
+const ERA_HEADLINES_90S = {
+  1990: "Hubble Telescope Launches & Home Alone Sweeps Box Office",
+  1991: "Super Nintendo Arrives & Grunge Takes Over FM Radio",
+  1992: "Dream Team Rules Barcelona & Mall of America Opens",
+  1993: "Jurassic Park Roars Into Theaters & Beanie Babies Debut",
+  1994: "Sunrise Plaza Opens, Friends Premieres & Lion King Rules",
+  1995: "Windows 95 Ships, Toy Story Debuts & PlayStation Arrives",
+  1996: "Nintendo 64 Drops, Macarena Fever & Atlanta Summer Games",
+  1997: "Titanic Sails to $1B & Tamagotchis Beep in Every Backpack",
+  1998: "Apple Unveils iMac G3, Furby Mania & Pokemon Hits U.S.",
+  1999: "The Matrix Bends Cinema & America Preps for Y2K Midnight",
+};
+
+const KIOSK_YEARS = {};
+Object.keys(KIOSK_YEARS_70S_80S).forEach((y) => {
+  KIOSK_YEARS[y] = KIOSK_YEARS_70S_80S[y];
+});
+Object.keys(YEARS_90S).forEach((y) => {
+  const cpi = CPI_DATA[y] || CPI_DATA[1994];
+  KIOSK_YEARS[y] = {
+    ...YEARS_90S[y],
+    rent: cpi.rent,
+    cpiMult: cpi.mult,
+    headline: ERA_HEADLINES_90S[y] || "Sunrise Plaza Mall Special Edition",
+  };
+});
+
+const KIOSK_MONTHS = {
+  January: {
+    num: "01",
+    season: "WINTER ISSUE",
+    stone: "Garnet",
+    note: "Mid-winter snow days, fresh wall calendars, frosted windshields, and prime Saturday morning cartoon weather.",
+  },
+  February: {
+    num: "02",
+    season: "LATE-WINTER ISSUE",
+    stone: "Amethyst",
+    note: "Paper classroom valentines, fuzzy rabbit-ear reception on big game Sundays, and extra quarters in the coat pocket.",
+  },
+  March: {
+    num: "03",
+    season: "EARLY-SPRING ISSUE",
+    stone: "Aquamarine",
+    note: "Spring thaw on the blacktop, tournament brackets sketched on notebook paper, and longer daylight for driveway hoops.",
+  },
+  April: {
+    num: "04",
+    season: "SPRING ISSUE",
+    stone: "Diamond",
+    note: "Spring showers tapping on mall skylights, baseball Opening Day on AM radio, and fresh grass on the sandlot diamond.",
+  },
+  May: {
+    num: "05",
+    season: "LATE-SPRING ISSUE",
+    stone: "Emerald",
+    note: "Car windows rolled down by hand crank, countdowns to the final school bell, and Friday night drive-in double features.",
+  },
+  June: {
+    num: "06",
+    season: "SUMMER KICKOFF",
+    stone: "Pearl",
+    note: "Screen doors slamming, fireflies at dusk, poolside boomboxes, and blockbuster ticket lines wrapping around the theater.",
+  },
+  July: {
+    num: "07",
+    season: "HIGH-SUMMER ISSUE",
+    stone: "Ruby",
+    note: "Sparklers in the cul-de-sac, ice cream truck chimes down the block, and sun-warmed tapes rattling on the dashboard.",
+  },
+  August: {
+    num: "08",
+    season: "LATE-SUMMER ISSUE",
+    stone: "Peridot",
+    note: "Dog-day heat waves, late-night meteor showers, fresh spiral notebooks, and one last afternoon run to the mall arcade.",
+  },
+  September: {
+    num: "09",
+    season: "AUTUMN KICKOFF",
+    stone: "Sapphire",
+    note: "Crisp football Fridays, favorite flannel pulled from the closet, brand-new fall TV premieres, and yellow bus mornings.",
+  },
+  October: {
+    num: "10",
+    season: "HARVEST ISSUE",
+    stone: "Opal",
+    note: "Porch pumpkins glowing at dusk, World Series innings crackling on the radio, autumn leaves, and classic monster marathons.",
+  },
+  November: {
+    num: "11",
+    season: "LATE-AUTUMN ISSUE",
+    stone: "Topaz",
+    note: "Parade balloons floating across living-room TVs, crisp jacket weather, and holiday wishbooks dog-eared on the coffee table.",
+  },
+  December: {
+    num: "12",
+    season: "HOLIDAY ISSUE",
+    stone: "Turquoise",
+    note: "Tinsel gleaming over Center Court fountains, snowy mall parking lots, warm holiday lights, and year-end radio countdowns.",
+  },
+};
+
 const kioskYearSel = document.getElementById("kiosk-year");
+const kioskMonthSel = document.getElementById("kiosk-month");
 const kioskNameInput = document.getElementById("kiosk-name");
 const kioskOccSel = document.getElementById("kiosk-occasion");
 const kioskDedicationInput = document.getElementById("kiosk-dedication");
+const kioskPriceCallout = document.getElementById("kiosk-price-callout");
+const kioskPriceTag = document.getElementById("kiosk-price-tag");
+const kioskPriceTitle = document.getElementById("kiosk-price-title");
+const kioskPriceSub = document.getElementById("kiosk-price-sub");
+const kioskPreviewStatus = document.getElementById("kiosk-preview-status");
+const kioskStageLed = document.getElementById("kiosk-stage-led");
+const kioskGateNote = document.getElementById("kiosk-gate-note");
+const btnKioskDownload = document.getElementById("btn-kiosk-download");
 
-Object.keys(YEARS_90S).forEach((y) => {
-  const opt = document.createElement("option");
-  opt.value = y;
-  opt.textContent = y;
-  if (y === "1994") opt.selected = true;
-  kioskYearSel.appendChild(opt);
+// Populate 1970-1999 grouped by decade
+[
+  { label: "1970s (1970-1979)", start: 1970, end: 1979 },
+  { label: "1980s (1980-1989)", start: 1980, end: 1989 },
+  { label: "1990s (1990-1999)", start: 1990, end: 1999 },
+].forEach((group) => {
+  const optGroup = document.createElement("optgroup");
+  optGroup.label = group.label;
+  for (let y = group.start; y <= group.end; y++) {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    if (y === 1976) opt.selected = true;
+    optGroup.appendChild(opt);
+  }
+  kioskYearSel.appendChild(optGroup);
 });
+
+function isKioskPosterUnlocked() {
+  try {
+    return localStorage.getItem(KIOSK_UNLOCK_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveKioskDraft() {
+  try {
+    const draft = {
+      name: kioskNameInput.value,
+      year: kioskYearSel.value,
+      month: kioskMonthSel ? kioskMonthSel.value : "",
+      occ: kioskOccSel.value,
+      dedication: kioskDedicationInput.value,
+    };
+    localStorage.setItem(KIOSK_DRAFT_KEY, JSON.stringify(draft));
+  } catch (_) {}
+}
+
+function restoreKioskDraft() {
+  try {
+    const raw = localStorage.getItem(KIOSK_DRAFT_KEY);
+    if (!raw) return;
+    const draft = JSON.parse(raw);
+    if (draft && typeof draft === "object") {
+      if (typeof draft.name === "string" && draft.name.trim()) kioskNameInput.value = draft.name;
+      if (draft.year && KIOSK_YEARS[draft.year]) kioskYearSel.value = String(draft.year);
+      if (kioskMonthSel && typeof draft.month === "string" && (!draft.month || KIOSK_MONTHS[draft.month])) {
+        kioskMonthSel.value = draft.month;
+      }
+      if (draft.occ) kioskOccSel.value = draft.occ;
+      if (typeof draft.dedication === "string") kioskDedicationInput.value = draft.dedication;
+    }
+  } catch (_) {}
+}
+
+function checkKioskUnlockParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paidPoster = params.get("paid") === "poster" && Boolean(params.get("sid"));
+    const seasonPass = params.get("pass") === "season2026";
+    if (paidPoster || seasonPass) {
+      localStorage.setItem(KIOSK_UNLOCK_KEY, "1");
+    }
+    if (paidPoster) {
+      restoreKioskDraft();
+      openStore("kiosk");
+    }
+  } catch (_) {}
+}
+
+function syncKioskUnlockUI() {
+  const unlocked = isKioskPosterUnlocked();
+  const hasCheckoutUrl = Boolean(String(window.LAZY_POSTER_CHECKOUT_URL || "").trim());
+
+  if (kioskPriceCallout) kioskPriceCallout.classList.toggle("is-unlocked", unlocked);
+  if (kioskStageLed) kioskStageLed.classList.toggle("is-unlocked", unlocked);
+
+  if (unlocked) {
+    if (kioskPriceTag) kioskPriceTag.textContent = "PAID";
+    if (kioskPriceTitle) kioskPriceTitle.textContent = "High-Res Poster Pass Unlocked";
+    if (kioskPriceSub) kioskPriceSub.textContent = "Watermark removed. Download unlimited 900x1160 print-ready PNG posters below.";
+    if (kioskPreviewStatus) kioskPreviewStatus.textContent = "UNLOCKED PRESS EDITION * WATERMARK-FREE 900x1160 READY";
+    if (btnKioskDownload) btnKioskDownload.textContent = "Download High-Res Poster (900x1160 PNG)";
+    if (kioskGateNote) kioskGateNote.textContent = "Your high-res print license is active on this browser. Zero watermark on download.";
+  } else {
+    if (kioskPriceTag) kioskPriceTag.textContent = "$15";
+    if (kioskPriceTitle) kioskPriceTitle.textContent = "$15 Instant High-Res Download";
+    if (kioskPriceSub) kioskPriceSub.textContent = "One-time unlock * Full 900x1160 print-ready PNG with zero watermark";
+    if (kioskPreviewStatus) kioskPreviewStatus.textContent = "LIVE PRESS PREVIEW * WATERMARKED PROOF";
+    if (btnKioskDownload) {
+      btnKioskDownload.textContent = hasCheckoutUrl
+        ? "Unlock & Download High-Res Poster ($15)"
+        : "Download Preview Poster ($15 Instant Download)";
+    }
+    if (kioskGateNote) {
+      kioskGateNote.textContent = hasCheckoutUrl
+        ? "Free live preview with watermark. Clicking download opens secure $15 checkout and unlocks instant watermark-free PNGs."
+        : "Free live preview with watermark. Instant watermark-free download unlocks right after checkout.";
+    }
+  }
+}
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = "left") {
   const words = String(text || "").trim().split(/\s+/);
@@ -851,22 +1365,81 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = "left") {
   return curY;
 }
 
+function drawFittedCanvasText(ctx, text, x, y, maxWidth, startSize, minSize, fontSpecPrefix) {
+  let size = startSize;
+  ctx.font = `${fontSpecPrefix} ${size}px Georgia, 'Times New Roman', serif`;
+  while (ctx.measureText(text).width > maxWidth && size > minSize) {
+    size -= 2;
+    ctx.font = `${fontSpecPrefix} ${size}px Georgia, 'Times New Roman', serif`;
+  }
+  ctx.fillText(text, x, y);
+  return size;
+}
+
+function drawPreviewWatermark(ctx, W, H) {
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate((-31 * Math.PI) / 180);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const bands = [-340, 0, 340];
+  bands.forEach((offsetY, idx) => {
+    ctx.fillStyle = "rgba(255, 250, 240, 0.24)";
+    ctx.font = "900 50px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("SUNRISE PLAZA PREVIEW", 2, offsetY + 2);
+
+    ctx.fillStyle = "rgba(29, 26, 22, 0.135)";
+    ctx.fillText("SUNRISE PLAZA PREVIEW", 0, offsetY);
+
+    if (idx === 1) {
+      ctx.fillStyle = "rgba(124, 32, 51, 0.17)";
+      ctx.font = "bold 19px Consolas, 'Courier New', monospace";
+      ctx.fillText("SUITE 104 PROOF  *  $15 UNLOCKS CLEAN 900x1160 PRINT", 0, offsetY + 42);
+    }
+  });
+  ctx.restore();
+}
+
 function renderKioskPoster() {
+  syncKioskUnlockUI();
+
   const canvas = document.getElementById("kiosk-canvas");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const name = (kioskNameInput.value || "LEGEND").trim().toUpperCase();
-  const yr = Number(kioskYearSel.value) || 1994;
+  const yr = Number(kioskYearSel.value) || 1976;
+  const month = kioskMonthSel ? kioskMonthSel.value : "";
+  const monthUpper = month ? month.toUpperCase() : "";
+  const mInfo = month ? KIOSK_MONTHS[month] : null;
   const occ = kioskOccSel.value || "BORN IN";
   const dedication = (kioskDedicationInput.value || "").trim();
-  const d = YEARS_90S[yr];
-  const cpi = CPI_DATA[yr] || CPI_DATA[1994];
+  const d = KIOSK_YEARS[yr] || KIOSK_YEARS[1976];
+  const unlocked = isKioskPosterUnlocked();
+
+  const decadeNum = Math.floor(yr / 10) * 10;
+  const earPrice = yr < 1980 ? "15 CENTS" : yr < 1990 ? "25 CENTS" : "50 CENTS";
+  const filmListLabel = yr < 1980 ? "THEATER MARQUEE PICKS:" : yr < 1990 ? "VIDEO & MARQUEE PICKS:" : "FRIDAY NIGHT VHS PICKS:";
+  const decadeName = decadeNum === 1970 ? "SEVENTIES" : decadeNum === 1980 ? "EIGHTIES" : "NINETIES";
+  const decadeSummary =
+    decadeNum === 1970
+      ? "Back then, vinyl records spun on wooden consoles, rotary phones rang in the hallway, and Friday nights belonged to the drive-in."
+      : decadeNum === 1980
+      ? "Back then, mixtapes needed a pencil, mall arcades ate quarters, and Friday nights belonged to the glowing neon concourse."
+      : "Back then, malls had fountains, VHS tapes needed rewinding, and Friday nights belonged to Sunrise Plaza.";
+  const decadeArchiveNote =
+    decadeNum === 1970
+      ? `From wood-paneled station wagons and AM dashboard radios to vinyl LPs and drive-in marquees, ${yr} was pure analog gold.`
+      : decadeNum === 1980
+      ? `From glowing mall arcades and hand-labeled mixtapes to neon windbreakers and VHS rentals, ${yr} defined a generation.`
+      : `From Friday night video store aisles and dial-up modems to flannel shirts and Center Court fountains, ${yr} was unforgettable.`;
 
   const W = canvas.width;
   const H = canvas.height;
 
   // Vintage Newsprint Paper Background + Subtle Edge Vignette
   const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 760);
-  bgGrad.addColorStop(0, "#f7f0df");
+  bgGrad.addColorStop(0, "#f8f1e1");
   bgGrad.addColorStop(1, "#e5d7bb");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
@@ -881,148 +1454,185 @@ function renderKioskPoster() {
   // Masthead Ear Boxes (Left & Right)
   ctx.strokeStyle = "#1d1a16";
   ctx.lineWidth = 1.8;
-  ctx.strokeRect(56, 56, 138, 62);
-  ctx.strokeRect(W - 194, 56, 138, 62);
+  ctx.strokeRect(56, 54, 140, 62);
+  ctx.strokeRect(W - 196, 54, 140, 62);
 
   ctx.fillStyle = "#1d1a16";
   ctx.textAlign = "center";
   ctx.font = "bold 13px Georgia, serif";
-  ctx.fillText(`VOL. ${yr - 1900}  *  NO. 104`, 125, 80);
+  ctx.fillText(`VOL. ${yr - 1900}  *  NO. ${mInfo ? mInfo.num : "104"}`, 126, 78);
   ctx.font = "italic 12px Georgia, serif";
-  ctx.fillText("Sunrise Plaza Mall", 125, 102);
+  ctx.fillText("Sunrise Plaza Mall", 126, 100);
 
   ctx.font = "bold 13px Georgia, serif";
-  ctx.fillText("PRICE: 50 CENTS", W - 125, 80);
+  ctx.fillText(`PRICE: ${earPrice}`, W - 126, 78);
   ctx.font = "italic 12px Georgia, serif";
-  ctx.fillText("Collector's Issue", W - 125, 102);
+  ctx.fillText(mInfo ? mInfo.season : "Collector's Issue", W - 126, 100);
 
   // Classic Broadsheet Masthead Title
   ctx.fillStyle = "#181512";
   ctx.font = "900 36px Georgia, 'Times New Roman', serif";
-  ctx.fillText("THE SUNRISE PLAZA", W / 2, 86);
-  ctx.font = "900 28px Georgia, 'Times New Roman', serif";
-  ctx.fillText("CHRONICLE", W / 2, 118);
+  ctx.fillText("THE SUNRISE PLAZA", W / 2, 84);
+  ctx.font = "900 27px Georgia, 'Times New Roman', serif";
+  ctx.fillText("CHRONICLE", W / 2, 114);
 
   // Dateline Bar
   ctx.fillStyle = "#1d1a16";
-  ctx.fillRect(56, 132, W - 112, 4);
-  ctx.fillRect(56, 166, W - 112, 2);
-  ctx.font = "bold 14px Georgia, serif";
-  ctx.fillText(`ESTABLISHED 1994   |   YEAR IN REVIEW: ${yr}   |   SPECIAL FRONT-PAGE EDITION`, W / 2, 155);
+  ctx.fillRect(56, 128, W - 112, 4);
+  ctx.fillRect(56, 160, W - 112, 2);
+  const datelineText = mInfo
+    ? `ESTABLISHED 1994   |   ${monthUpper} ${yr} EDITION   |   SPECIAL FRONT-PAGE ISSUE`
+    : `ESTABLISHED 1994   |   YEAR IN REVIEW: ${yr}   |   SPECIAL FRONT-PAGE EDITION`;
+  ctx.textAlign = "center";
+  drawFittedCanvasText(ctx, datelineText, W / 2, 150, W - 124, 13.5, 11, "bold");
 
-  // Main Occasion Banner Headline
+  // Era Headline Wire Ribbon
+  ctx.fillStyle = "#ece0c6";
+  ctx.fillRect(56, 168, W - 112, 28);
+  ctx.strokeStyle = "#8a7652";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(56, 168, W - 112, 28);
+  ctx.fillStyle = "#5c1a28";
+  ctx.textAlign = "center";
+  drawFittedCanvasText(ctx, `ERA HEADLINE: ${d.headline.toUpperCase()}`, W / 2, 187, W - 132, 13, 10, "bold");
+
+  // Main Occasion Banner Headline (supports Month + Year)
+  const bannerHeadline = mInfo ? `${occ} ${monthUpper} ${yr}` : `${occ} ${yr}`;
   ctx.fillStyle = "#181512";
-  ctx.font = "900 66px Georgia, 'Times New Roman', serif";
-  ctx.fillText(`${occ} ${yr}`, W / 2, 240);
+  ctx.textAlign = "center";
+  drawFittedCanvasText(ctx, bannerHeadline, W / 2, 252, W - 120, 60, 32, "900");
 
   // Featured Name Ribbon
   ctx.fillStyle = "#8c2438";
-  ctx.fillRect(76, 260, W - 152, 74);
+  ctx.fillRect(76, 268, W - 152, 68);
   ctx.strokeStyle = "#1d1a16";
   ctx.lineWidth = 2;
-  ctx.strokeRect(76, 260, W - 152, 74);
+  ctx.strokeRect(76, 268, W - 152, 68);
+  ctx.strokeStyle = "#e3c16d";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(81, 273, W - 162, 58);
 
   ctx.fillStyle = "#fffaf0";
-  let nameSize = 52;
-  ctx.font = `900 ${nameSize}px Georgia, 'Times New Roman', serif`;
-  while (ctx.measureText(name).width > W - 196 && nameSize > 26) {
-    nameSize -= 2;
-    ctx.font = `900 ${nameSize}px Georgia, 'Times New Roman', serif`;
-  }
-  ctx.fillText(name, W / 2, 314);
+  ctx.textAlign = "center";
+  drawFittedCanvasText(ctx, name, W / 2, 318, W - 196, 48, 24, "900");
 
   // Custom Dedication Deck
-  let colsTopY = 368;
+  let colsTopY = 360;
   if (dedication) {
     ctx.fillStyle = "#2d2822";
-    ctx.font = "italic 21px Georgia, serif";
-    const endY = wrapCanvasText(ctx, `"${dedication}"`, W / 2, 368, W - 160, 28, "center");
-    colsTopY = Math.max(404, endY + 12);
+    ctx.font = "italic 19px Georgia, serif";
+    const endY = wrapCanvasText(ctx, `"${dedication}"`, W / 2, 364, W - 156, 24, "center");
+    colsTopY = Math.max(396, endY + 6);
   }
 
   // Horizontal Rule Above 2-Column Broadsheet Body
   ctx.fillStyle = "#1d1a16";
   ctx.fillRect(56, colsTopY, W - 112, 3);
-  const bodyTop = colsTopY + 26;
-  const bodyBottom = H - 106;
+  const bodyTop = colsTopY + 20;
+  const bodyBottom = H - 94;
 
   // Vertical Center Column Divider
-  ctx.fillRect(W / 2 - 1, bodyTop - 10, 2, bodyBottom - bodyTop + 10);
+  ctx.fillRect(W / 2 - 1, bodyTop - 8, 2, bodyBottom - bodyTop + 8);
 
-  // ---------------- LEFT COLUMN (x: 64 to 428) ----------------
+  // ---------------- LEFT COLUMN (x: 66 to 426) ----------------
   const leftX = 66;
   const leftW = 360;
   let ly = bodyTop + 14;
 
   // Section 1: Box Office & Radio
   ctx.fillStyle = "#184e3c";
-  ctx.fillRect(leftX, ly - 22, leftW, 32);
+  ctx.fillRect(leftX, ly - 21, leftW, 30);
   ctx.fillStyle = "#fffaf0";
   ctx.textAlign = "left";
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.font = "bold 16px Georgia, serif";
   ctx.fillText(`BOX OFFICE & RADIO IN ${yr}`, leftX + 12, ly);
-  ly += 36;
+  ly += 31;
 
   ctx.fillStyle = "#181512";
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.font = "bold 15px Georgia, serif";
   ctx.fillText("#1 BOX OFFICE HIT:", leftX, ly);
-  ly += 24;
-  ctx.font = "21px Georgia, serif";
-  ly = wrapCanvasText(ctx, d.movie, leftX, ly, leftW, 26, "left") + 10;
+  ly += 21;
+  ctx.font = "19px Georgia, serif";
+  ly = wrapCanvasText(ctx, d.movie, leftX, ly, leftW, 23, "left") + 8;
 
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.font = "bold 15px Georgia, serif";
   ctx.fillText("#1 RADIO TRACK:", leftX, ly);
-  ly += 24;
-  ctx.font = "21px Georgia, serif";
-  ly = wrapCanvasText(ctx, d.song, leftX, ly, leftW, 26, "left") + 10;
+  ly += 21;
+  ctx.font = "19px Georgia, serif";
+  ly = wrapCanvasText(ctx, d.song, leftX, ly, leftW, 23, "left") + 8;
 
-  ctx.font = "bold 17px Georgia, serif";
-  ctx.fillText("FRIDAY NIGHT VHS PICKS:", leftX, ly);
-  ly += 24;
-  ctx.font = "18px Georgia, serif";
+  ctx.font = "bold 15px Georgia, serif";
+  ctx.fillText(filmListLabel, leftX, ly);
+  ly += 21;
+  ctx.font = "16.5px Georgia, serif";
   d.movies.forEach((m) => {
-    ctx.fillText(`*  ${m}`, leftX + 6, ly);
-    ly += 25;
+    ly = wrapCanvasText(ctx, `*  ${m}`, leftX + 6, ly, leftW - 6, 21, "left") + 2;
   });
 
   // Rule between left column boxes
-  ly += 10;
+  ly += 8;
   ctx.fillStyle = "#1d1a16";
   ctx.fillRect(leftX, ly, leftW, 2);
-  ly += 34;
+  ly += 30;
 
   // Section 2: Cost of Living Ledger
   ctx.fillStyle = "#244573";
-  ctx.fillRect(leftX, ly - 22, leftW, 32);
+  ctx.fillRect(leftX, ly - 21, leftW, 30);
   ctx.fillStyle = "#fffaf0";
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.textAlign = "left";
+  ctx.font = "bold 16px Georgia, serif";
   ctx.fillText(`COST OF LIVING LEDGER (${yr})`, leftX + 12, ly);
-  ly += 38;
+  ly += 34;
 
   const ledger = [
     ["Gallon of Regular Gas", d.gas],
     ["Average Movie Ticket", d.ticket],
     ["First-Class Mail Stamp", d.stamp],
-    ["Typical Monthly Rent", `$${cpi.rent}/mo`],
-    ["2026 Inflation Factor", `${cpi.mult.toFixed(2)}x`],
+    ["Typical Monthly Rent", `$${d.rent}/mo`],
+    ["2026 Inflation Factor", `${d.cpiMult.toFixed(2)}x`],
   ];
 
   ledger.forEach(([k, v]) => {
     ctx.fillStyle = "#22201d";
-    ctx.font = "17px Georgia, serif";
+    ctx.font = "16px Georgia, serif";
     ctx.textAlign = "left";
     ctx.fillText(k, leftX, ly);
-    ctx.font = "bold 18px Georgia, serif";
+    ctx.font = "bold 17px Georgia, serif";
     ctx.textAlign = "right";
     ctx.fillText(v, leftX + leftW, ly);
     ctx.strokeStyle = "#bfb194";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(leftX, ly + 8);
-    ctx.lineTo(leftX + leftW, ly + 8);
+    ctx.moveTo(leftX, ly + 7);
+    ctx.lineTo(leftX + leftW, ly + 7);
     ctx.stroke();
-    ly += 34;
+    ly += 31;
   });
+
+  // Archival Press Stamp Box at Bottom of Left Column (when vertical space permits)
+  const sealTop = Math.max(ly + 8, bodyBottom - 74);
+  if (sealTop + 62 <= bodyBottom) {
+    ctx.fillStyle = "#efe5cf";
+    ctx.fillRect(leftX, sealTop, leftW, 62);
+    ctx.strokeStyle = "#7a6744";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(leftX, sealTop, leftW, 62);
+    ctx.strokeStyle = "#bfb194";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(leftX + 4, sealTop + 4, leftW - 8, 54);
+
+    ctx.fillStyle = "#184e3c";
+    ctx.textAlign = "center";
+    ctx.font = "bold 12px Consolas, 'Courier New', monospace";
+    ctx.fillText(
+      `CERTIFIED ${decadeNum}s ARCHIVE  *  NO. ${yr}-${mInfo ? mInfo.num : "00"}`,
+      leftX + leftW / 2,
+      sealTop + 26
+    );
+    ctx.fillStyle = "#473d30";
+    ctx.font = "italic 13px Georgia, serif";
+    ctx.fillText("Verified Historical Edition * Sunrise Plaza Press", leftX + leftW / 2, sealTop + 46);
+  }
 
   // ---------------- RIGHT COLUMN (x: 474 to 834) ----------------
   const rightX = 474;
@@ -1031,89 +1641,145 @@ function renderKioskPoster() {
 
   // Section 1: Culture Snapshot
   ctx.fillStyle = "#8c2438";
-  ctx.fillRect(rightX, ry - 22, rightW, 32);
+  ctx.fillRect(rightX, ry - 21, rightW, 30);
   ctx.fillStyle = "#fffaf0";
   ctx.textAlign = "left";
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.font = "bold 16px Georgia, serif";
   ctx.fillText(`${yr} CULTURE SNAPSHOT`, rightX + 12, ry);
-  ry += 36;
+  ry += 31;
 
   const snapshot = [
     ["MUST-SEE TV:", d.tvShow],
-    ["BIGGEST CRAZE:", d.craze],
+    ["TOP FAD & TECH:", d.craze],
     ["SLANG WATCH:", d.slang],
     ["SNACK TABLE:", d.snacks.join(", ")],
   ];
 
   snapshot.forEach(([heading, val]) => {
     ctx.fillStyle = "#181512";
-    ctx.font = "bold 16px Georgia, serif";
+    ctx.font = "bold 14.5px Georgia, serif";
     ctx.textAlign = "left";
     ctx.fillText(heading, rightX, ry);
-    ry += 22;
+    ry += 19;
     ctx.fillStyle = "#2c2822";
-    ctx.font = "18px Georgia, serif";
-    ry = wrapCanvasText(ctx, val, rightX, ry, rightW, 24, "left") + 12;
+    ctx.font = "16.5px Georgia, serif";
+    ry = wrapCanvasText(ctx, val, rightX, ry, rightW, 21, "left") + 8;
   });
 
   // Rule
   ctx.fillStyle = "#1d1a16";
   ctx.fillRect(rightX, ry, rightW, 2);
-  ry += 32;
+  ry += 26;
 
   // Section 2: Special Broadsheet Dispatch Story
   ctx.fillStyle = "#181512";
   ctx.textAlign = "left";
-  ctx.font = "bold 20px Georgia, serif";
+  ctx.font = "bold 18px Georgia, serif";
   ctx.fillText("SPECIAL FRONT-PAGE DISPATCH", rightX, ry);
-  ry += 28;
+  ry += 24;
 
+  const dateText = mInfo ? `${month} ${yr}` : String(yr);
   const occPhraseMap = {
-    "BORN IN": `arrived on the scene in ${yr}`,
-    "CLASS OF": `walked across the stage with the legendary Class of ${yr}`,
-    "SURVIVED": `made it through ${yr} with style and zero Wi-Fi`,
-    "MARRIED IN": `tied the knot in ${yr} while the radio played "${d.song}"`,
+    "BORN IN": `arrived on the scene in ${dateText}`,
+    "CLASS OF": `walked across the stage with the legendary Class of ${dateText}`,
+    "SURVIVED": `made it through ${dateText} with style and zero Wi-Fi`,
+    "MARRIED IN": `tied the knot in ${dateText} while radio spun "${d.song}"`,
   };
-  const occPhrase = occPhraseMap[occ] || `made headlines in ${yr}`;
+  const occPhrase = occPhraseMap[occ] || `made front-page news in ${dateText}`;
 
   // Classic Broadsheet Drop Cap Box
   ctx.fillStyle = "#184e3c";
-  ctx.fillRect(rightX, ry - 6, 44, 48);
+  ctx.fillRect(rightX, ry - 6, 40, 44);
   ctx.fillStyle = "#fffaf0";
   ctx.textAlign = "center";
-  ctx.font = "900 34px Georgia, serif";
-  ctx.fillText("I", rightX + 22, ry + 30);
+  ctx.font = "900 30px Georgia, serif";
+  ctx.fillText("I", rightX + 20, ry + 26);
 
   ctx.fillStyle = "#22201d";
-  ctx.font = "17px Georgia, serif";
-  const lead1 = `n a year when gas ran ${d.gas} a gallon and movie fans lined up around the block for ${d.movie},`;
-  const nextY = wrapCanvasText(ctx, lead1, rightX + 54, ry + 12, rightW - 54, 24, "left");
-  const lead2 = `${name} ${occPhrase}. Back then, malls had fountains, VHS tapes needed rewinding, and Friday nights belonged to Sunrise Plaza.`;
-  wrapCanvasText(ctx, lead2, rightX, Math.max(nextY + 4, ry + 54), rightW, 24, "left");
+  ctx.font = "15.5px Georgia, serif";
+  const leadIntro = mInfo
+    ? `n ${month} ${yr}, when gas ran ${d.gas} a gallon and fans packed theaters for ${d.movie},`
+    : `n a year when gas ran ${d.gas} a gallon and fans packed theaters for ${d.movie},`;
+  const nextY = wrapCanvasText(ctx, leadIntro, rightX + 48, ry + 11, rightW - 48, 21, "left");
+  const lead2 = `${name} ${occPhrase}. ${decadeSummary}`;
+  const afterDispatchY = wrapCanvasText(ctx, lead2, rightX, Math.max(nextY + 2, ry + 48), rightW, 21, "left");
+
+  // Section 3: Vintage Birth-Month Almanac Card (when a Month is selected) or Decade Note
+  const boxY = Math.max(afterDispatchY + 10, bodyBottom - 104);
+  const availH = bodyBottom - boxY - 6;
+  if (availH >= 74) {
+    ctx.fillStyle = mInfo ? "#fbf3df" : "#efe5cf";
+    ctx.fillRect(rightX, boxY, rightW, availH);
+    ctx.strokeStyle = mInfo ? "#8c2438" : "#7a6744";
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(rightX, boxY, rightW, availH);
+
+    // Top mini header strip inside almanac box
+    ctx.fillStyle = mInfo ? "#8c2438" : "#244573";
+    ctx.fillRect(rightX, boxY, rightW, 22);
+    ctx.fillStyle = "#fffaf0";
+    ctx.textAlign = "left";
+    ctx.font = "bold 11.5px Consolas, 'Courier New', monospace";
+    if (mInfo) {
+      ctx.fillText(
+        `${monthUpper} ALMANAC  *  BIRTHSTONE: ${mInfo.stone.toUpperCase()}`,
+        rightX + 10,
+        boxY + 15
+      );
+      ctx.fillStyle = "#2b2218";
+      ctx.font = "italic 14px Georgia, serif";
+      wrapCanvasText(ctx, mInfo.note, rightX + 10, boxY + 41, rightW - 20, 18.5, "left");
+    } else {
+      ctx.fillText(`THE ${decadeName} ARCHIVE  *  FULL YEAR EDITION`, rightX + 10, boxY + 15);
+      ctx.fillStyle = "#2b2218";
+      ctx.font = "italic 14px Georgia, serif";
+      wrapCanvasText(ctx, decadeArchiveNote, rightX + 10, boxY + 41, rightW - 20, 18.5, "left");
+    }
+  }
 
   // Footer Colophon
   ctx.fillStyle = "#1d1a16";
-  ctx.fillRect(56, H - 94, W - 112, 3);
+  ctx.fillRect(56, H - 86, W - 112, 3);
   ctx.textAlign = "center";
   ctx.fillStyle = "#4d473d";
-  ctx.font = "italic bold 19px Georgia, serif";
-  ctx.fillText("Printed at The Time-Capsule Kiosk  |  Suite 104  |  lazyent.com", W / 2, H - 58);
+  ctx.font = "italic bold 18px Georgia, serif";
+  ctx.fillText("Printed at The Time-Capsule Kiosk  |  Suite 104  |  lazyent.com", W / 2, H - 54);
+
+  // Subtle semi-transparent diagonal preview watermark ONLY while locked
+  if (!unlocked) {
+    drawPreviewWatermark(ctx, W, H);
+  }
 }
 
-[kioskNameInput, kioskYearSel, kioskOccSel, kioskDedicationInput].forEach((el) => {
-  el.addEventListener("input", renderKioskPoster);
-  el.addEventListener("change", renderKioskPoster);
-});
+[kioskNameInput, kioskYearSel, kioskMonthSel, kioskOccSel, kioskDedicationInput]
+  .filter(Boolean)
+  .forEach((el) => {
+    el.addEventListener("input", renderKioskPoster);
+    el.addEventListener("change", renderKioskPoster);
+  });
 
 document.getElementById("btn-kiosk-render").addEventListener("click", renderKioskPoster);
-document.getElementById("btn-kiosk-download").addEventListener("click", () => {
+btnKioskDownload.addEventListener("click", () => {
   renderKioskPoster();
+  const checkoutUrl = String(window.LAZY_POSTER_CHECKOUT_URL || "").trim();
+  if (checkoutUrl && !isKioskPosterUnlocked()) {
+    saveKioskDraft();
+    window.location.href = checkoutUrl;
+    return;
+  }
   const canvas = document.getElementById("kiosk-canvas");
+  const monthSlug = kioskMonthSel && kioskMonthSel.value ? `${kioskMonthSel.value.toLowerCase()}-` : "";
   const a = document.createElement("a");
-  a.download = `time-capsule-${kioskYearSel.value}.png`;
+  a.download = `time-capsule-${monthSlug}${kioskYearSel.value}.png`;
   a.href = canvas.toDataURL("image/png");
   a.click();
 });
+
+window.LAZY_KIOSK_REFRESH = renderKioskPoster;
+window.addEventListener("load", () => {
+  syncKioskUnlockUI();
+});
+checkKioskUnlockParams();
 renderKioskPoster();
 
 // =========================================================================
