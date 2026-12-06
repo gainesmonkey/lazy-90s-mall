@@ -719,6 +719,87 @@ body {
   margin: 10px 0 0;
 }
 
+.arcade-hud.hud-5 {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.hud-quarters strong {
+  color: #4ef2b8;
+}
+
+.change-machine {
+  margin-top: 16px;
+  background: #101423;
+  border: 3px solid var(--brass);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.change-head h3 {
+  margin: 0 0 4px;
+  color: #ffd24c;
+  letter-spacing: 1.5px;
+}
+
+.change-head p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #cbd3e6;
+}
+
+.change-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tier-btn {
+  position: relative;
+  background: #1d243b;
+  color: #fff;
+  border: 2px solid #4d5b82;
+  border-radius: 10px;
+  padding: 16px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tier-btn:hover {
+  border-color: #ffd24c;
+}
+
+.tier-popular {
+  border-color: #ffd24c;
+  background: #262f4f;
+  box-shadow: 0 0 16px rgba(255, 210, 76, 0.25);
+}
+
+.tier-badge {
+  position: absolute;
+  top: -10px;
+  background: #ffd24c;
+  color: #161004;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.tier-price {
+  font-size: 28px;
+  font-weight: 900;
+  color: #4ef2b8;
+}
+
+.tier-btn small {
+  font-size: 11px;
+  color: #aab3c8;
+}
+
 .mall-footer {
   text-align: center;
   padding: 16px 20px 22px;

@@ -363,3 +363,28 @@ document.getElementById("retail-grid").innerHTML = PARODY_STORES.map(
     </div>
   `
 ).join("");
+
+// 6. Clickable 1994 Wall Payphone Easter Egg
+const PAYPHONE_GAGS = [
+  "OPERATOR: You have a collect call from... 'MomComePickMeUpAtTheMall'. Press 1 to accept.",
+  "MOM: Be home by 10:00 PM. If you make me drive back out to Sunrise Plaza, you're grounded till Easter.",
+  "DIAL-UP MODEM: *BEEEE-DOOOO-KSHHHHHH-BZZZZZT* ... Your sister just picked up the kitchen phone.",
+  "TIMBER: Hey, you left your membership card on the counter. Also, Jurassic Park is 4 days overdue. That's $8.",
+  "PRANK CALLER: Hey, is your refrigerator running? Never mind, this is a payphone in 1994. Nice flannel, Timber.",
+];
+const payphoneEl = document.getElementById("mall-payphone");
+if (payphoneEl) {
+  let gagIdx = 0;
+  const triggerPayphone = () => {
+    const msg = PAYPHONE_GAGS[gagIdx % PAYPHONE_GAGS.length];
+    gagIdx += 1;
+    alert("1994 MALL PAYPHONE (25c)\n\n" + msg);
+  };
+  payphoneEl.addEventListener("click", triggerPayphone);
+  payphoneEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerPayphone();
+    }
+  });
+}

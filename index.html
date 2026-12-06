@@ -55,9 +55,11 @@
           <rect x="405" y="446" width="110" height="26" rx="4" fill="#2c2a26"/>
           <text x="460" y="463" text-anchor="middle" class="map-entrance">MAIN ENTRANCE</text>
 
-          <rect x="26" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#6f6758" stroke-width="1.5"/>
-          <text x="52" y="246" text-anchor="middle" class="map-utility">WC</text>
-          <text x="52" y="262" text-anchor="middle" class="map-utility">PHONE</text>
+          <g id="mall-payphone" class="map-store" tabindex="0" role="button" aria-label="Mall Wall Payphone">
+            <rect x="26" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#8c2438" stroke-width="2"/>
+            <text x="52" y="244" text-anchor="middle" class="map-utility">PAY</text>
+            <text x="52" y="260" text-anchor="middle" class="map-utility">PHONE</text>
+          </g>
 
           <rect x="842" y="220" width="52" height="60" rx="4" fill="#d9cfb8" stroke="#6f6758" stroke-width="1.5"/>
           <text x="868" y="246" text-anchor="middle" class="map-utility">FOOD</text>
@@ -157,11 +159,12 @@
         </div>
 
         <div class="arcade-box">
-          <div class="arcade-hud">
+          <div class="arcade-hud hud-5">
             <div class="hud-stat"><span>SCORE</span><strong id="tap-score">0</strong></div>
             <div class="hud-stat"><span>WAVE</span><strong id="tap-wave">1</strong></div>
             <div class="hud-stat"><span>LIVES</span><strong id="tap-lives">3</strong></div>
             <div class="hud-stat"><span>BEST</span><strong id="tap-best">0</strong></div>
+            <div class="hud-stat hud-quarters"><span>QUARTERS</span><strong id="tap-quarters">3</strong></div>
           </div>
 
           <div class="tapper-wrap">
@@ -169,12 +172,43 @@
           </div>
 
           <div class="tapper-controls">
-            <button class="btn-primary" id="btn-tap-start">Start Shift</button>
-            <button class="aisle-btn" id="btn-tap-up">&uarr; LANE UP</button>
-            <button class="aisle-btn" id="btn-tap-down">&darr; LANE DOWN</button>
-            <button class="btn-gold" id="btn-tap-slide">SLIDE VHS (SPACE)</button>
+            <button class="btn-primary" id="btn-tap-start">Start Shift (1 Quarter)</button>
+            <button class="aisle-btn" id="btn-tap-up">&uarr; AISLE UP</button>
+            <button class="aisle-btn" id="btn-tap-down">&darr; AISLE DOWN</button>
+            <button class="btn-gold" id="btn-tap-slide">SLIDE VHS</button>
+            <button class="btn-outline" id="btn-open-change">Change Machine</button>
+            <button class="btn-outline" id="btn-tap-mute">Music: ON</button>
           </div>
-          <p class="tapper-hint">Desktop: Arrow Keys + Spacebar &bull; Mobile/Tablet: Tap any lane directly on the screen to jump &amp; slide a VHS!</p>
+          <p class="tapper-hint">Desktop: Arrow Keys + Space &bull; Mobile/Tablet: Tap counter to jump &amp; slide VHS, or tap Timber's right dock to jump &amp; catch returns!</p>
+
+          <!-- 1994 Arcade Change Machine Modal -->
+          <div class="change-machine hidden" id="change-machine-modal">
+            <div class="change-card">
+              <div class="change-head">
+                <h3>1994 ARCADE CHANGE MACHINE</h3>
+                <p>First 3 plays are always on Timber. Grab more quarters below (preview mode credits instantly):</p>
+              </div>
+              <div class="change-tiers">
+                <button class="tier-btn" data-add-quarters="4">
+                  <span class="tier-price">$1</span>
+                  <strong>4 Quarters</strong>
+                  <small>25&cent; / play &bull; Quick Test</small>
+                </button>
+                <button class="tier-btn tier-popular" data-add-quarters="25">
+                  <span class="tier-badge">BEST VALUE</span>
+                  <span class="tier-price">$5</span>
+                  <strong>25 Quarters</strong>
+                  <small>20&cent; / play &bull; Arcade Favorite</small>
+                </button>
+                <button class="tier-btn" data-add-quarters="125">
+                  <span class="tier-price">$20</span>
+                  <strong>125 Quarters</strong>
+                  <small>16&cent; / play &bull; Coolest Kid at the Arcade</small>
+                </button>
+              </div>
+              <button class="btn-outline" id="btn-close-change">Back to Cabinet</button>
+            </div>
+          </div>
         </div>
       </section>
 
