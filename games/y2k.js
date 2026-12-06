@@ -1,6 +1,6 @@
 // CABINET #10: Y2K BUG DEFENSE (32-Bit Neo Geo / Capcom Missile Command Tribute)
 // Dec 31 1999 starry midnight skyline rooftop with 6 beige 1994 CRT desktops (crtPc)
-// and animated Timber operating the central Patch Server Turret with swivel spotlight!
+// and Nintendo-style button-mashing Timber operating the central Patch Server Console & Turret!
 // Desktop: Click sky or aim crosshair with Arrows/WASD + Space | Mobile/Tablet: Tap anywhere in the sky!
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
@@ -30,8 +30,21 @@ window.LAZY_GAMES.y2k = (function () {
   let spawnTimer = 0.6;
   let waveBannerTimer = 0;
   let waveClearTimer = 0;
+  const MASH_DUR = 0.28;
+  const CONSOLE_BUTTONS = [
+    { x: 322, y: 413, base: "#ef4444", lit: "#ff5c77", glow: "rgba(255, 68, 92, 0.85)", flare: "#ff8fa3" },
+    { x: 334, y: 413, base: "#22c55e", lit: "#4ef2b8", glow: "rgba(78, 242, 184, 0.85)", flare: "#a7f3d0" },
+    { x: 346, y: 413, base: "#eab308", lit: "#ffe600", glow: "rgba(255, 230, 0, 0.85)", flare: "#fef08a" },
+  ];
+
   let turretRecoil = 0;
   let muzzleFlash = 0;
+  let mashTimer = 0;
+  let mashButtonIdx = 0;
+  let mashCount = 0;
+  let lastTargetX = 380;
+  let lastTargetY = 180;
+  let skyWatchTimer = 0;
 
   function buildStars() {
     stars = [];
@@ -75,6 +88,12 @@ window.LAZY_GAMES.y2k = (function () {
     fireCooldown = 0;
     turretRecoil = 0;
     muzzleFlash = 0;
+    mashTimer = 0;
+    mashButtonIdx = 0;
+    mashCount = 0;
+    lastTargetX = 380;
+    lastTargetY = 180;
+    skyWatchTimer = 0;
     startWave(api ? api.getWave() : 1);
   }
 
@@ -123,6 +142,15 @@ window.LAZY_GAMES.y2k = (function () {
     muzzleFlash = 0.11;
     fireCooldown = 0.12;
     ammo -= 1;
+
+    // Trigger Nintendo-style button-mashing animation on the retro console!
+    mashTimer = MASH_DUR;
+    mashCount += 1;
+    const sectorBtn = clampedX < 280 ? 0 : (clampedX <= 480 ? 1 : 2);
+    mashButtonIdx = mashCount % 2 === 0 ? sectorBtn : (sectorBtn + 1) % 3;
+    lastTargetX = clampedX;
+    lastTargetY = clampedY;
+    skyWatchTimer = 0.65;
 
     const barrelTipX = TURRET_X + Math.cos(turretAngle) * 28;
     const barrelTipY = TURRET_Y - 6 + Math.sin(turretAngle) * 28;
@@ -227,10 +255,12 @@ window.LAZY_GAMES.y2k = (function () {
   function update(dt, api) {
     const wave = api.getWave();
 
-    if (fireCooldown > 0) fireCooldown -= dt;
+    if (fireCooldown > 0) fireCooldown = Math.max(0, fireCooldown - dt);
     if (turretRecoil > 0) turretRecoil = Math.max(0, turretRecoil - dt);
     if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt);
-    if (waveBannerTimer > 0) waveBannerTimer -= dt;
+    if (mashTimer > 0) mashTimer = Math.max(0, mashTimer - dt);
+    if (skyWatchTimer > 0) skyWatchTimer = Math.max(0, skyWatchTimer - dt);
+    if (waveBannerTimer > 0) waveBannerTimer = Math.max(0, waveBannerTimer - dt);
 
     // Update plasma embers
     for (let i = embers.length - 1; i >= 0; i--) {
@@ -691,24 +721,243 @@ window.LAZY_GAMES.y2k = (function () {
     }
   }
 
+  function drawConsolePlaidCuff(ctx, x, y, w, h) {
+    // Mini crisp pixel red-and-navy plaid flannel cuff matching timber.png
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = "#d91e2a";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#1a2b56";
+    ctx.fillRect(x, y + 2, w, 2);
+    ctx.fillRect(x + 2, y, 2, h);
+    ctx.fillStyle = "#46689e";
+    ctx.fillRect(x + 3, y, 1, h);
+  }
+
+  function drawTimberConsoleArm(ctx, shoulderX, shoulderY, pawX, pawY, isSlamming) {
+    // Articulated 2-segment Nintendo arcade arm (shoulder -> bent elbow -> furry forearm -> mashing paw!)
+    const elbowX = (shoulderX + pawX) * 0.5 + 1;
+    const elbowY = Math.min(shoulderY, pawY) - (isSlamming ? 4.5 : 2.5);
+
+    ctx.save();
+    // Dark pixel outline pass for both arm segments
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#140a05";
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(pawX, pawY);
+    ctx.stroke();
+
+    // Brown furry chimpanzee forearm fill
+    ctx.strokeStyle = "#763c14";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(pawX, pawY);
+    ctx.stroke();
+
+    // Warm fur top highlight along forearm
+    ctx.strokeStyle = "#9e5822";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY - 1.2);
+    ctx.lineTo(elbowX, elbowY - 1.2);
+    ctx.lineTo(pawX, pawY - 1.2);
+    ctx.stroke();
+
+    // Red-and-navy plaid flannel rolled cuff at Timber's shoulder
+    drawConsolePlaidCuff(ctx, shoulderX - 3, shoulderY - 4, 7, 7);
+
+    // Animated chimpanzee paw mashing/pushing down onto the glowing console button!
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(pawX - 4, pawY - 4, 9, 8);
+    ctx.fillStyle = "#df9766";
+    ctx.fillRect(pawX - 3, pawY - 3, 7, 6);
+    ctx.fillStyle = "#f6be8e";
+    ctx.fillRect(pawX - 2, pawY - 3, 5, 2.5);
+    // Crisp pressed-down fingertips
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(pawX, pawY + 1, 1.2, 3);
+    ctx.fillRect(pawX + 2.2, pawY + 1, 1.2, 3);
+    if (isSlamming) {
+      // Snappy comic motion ticks above slapping paw
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pawX - 5, pawY - 8, 2, 3);
+      ctx.fillRect(pawX + 4, pawY - 8, 2, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawRetroControlConsole(ctx, t, activeBtnIdx, isPressing, mashStrength) {
+    const cx = 313;
+    const cy = 408;
+    const cw = 43;
+    const ch = 30;
+
+    // Glowing braided cyan & gold conduit cables linking console cleanly into Patch Server Rack
+    ctx.strokeStyle = "#0b1326";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx + cw - 1, cy + 19);
+    ctx.quadraticCurveTo(cx + cw + 4, cy + 24, 360, cy + 18);
+    ctx.stroke();
+    ctx.strokeStyle = isPressing ? "#ffe600" : "#18e0c8";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx + cw - 1, cy + 19);
+    ctx.quadraticCurveTo(cx + cw + 4, cy + 24, 360, cy + 18);
+    ctx.stroke();
+
+    // Console Pedestal Shadow
+    ctx.fillStyle = "rgba(4, 7, 18, 0.55)";
+    ctx.fillRect(cx - 1, cy + ch - 2, cw + 4, 4);
+
+    // Lower Brushed Steel Arcade/Server Cabinet Front
+    const cabGrad = ctx.createLinearGradient(cx, cy + 12, cx, cy + ch);
+    cabGrad.addColorStop(0, "#475569");
+    cabGrad.addColorStop(0.25, "#1e293b");
+    cabGrad.addColorStop(1, "#0b1224");
+    ctx.fillStyle = cabGrad;
+    ctx.fillRect(cx + 2, cy + 12, cw - 4, ch - 12);
+
+    // Gleaming Slanted Control Deck (trapezoid angled toward Timber!)
+    const deckGrad = ctx.createLinearGradient(cx, cy, cx, cy + 13);
+    deckGrad.addColorStop(0, "#94a3b8");
+    deckGrad.addColorStop(0.3, "#334155");
+    deckGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = deckGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, cy);
+    ctx.lineTo(cx + cw - 1, cy);
+    ctx.lineTo(cx + cw + 1, cy + 12);
+    ctx.lineTo(cx - 2, cy + 12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Chrome specular glint bar sweeping across gleaming console rim
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(cx + 2, cy, cw - 3, 2);
+    const gleamX = cx + 5 + ((t * 26) % (cw - 12));
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.fillRect(gleamX, cy + 1, 6, 2);
+
+    // Neon cyan tactical outline around control console
+    ctx.strokeStyle = "#18e0c8";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx + 2, cy + 12, cw - 4, ch - 12);
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, cy);
+    ctx.lineTo(cx + cw - 1, cy);
+    ctx.lineTo(cx + cw + 1, cy + 12);
+    ctx.lineTo(cx - 2, cy + 12);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Mini glowing server status screen & cooling louvers on console front
+    ctx.fillStyle = "#051923";
+    ctx.fillRect(cx + 5, cy + 15, cw - 10, 7);
+    const sweep = Math.floor((t * 14) % (cw - 14));
+    ctx.fillStyle = isPressing ? "#ffe600" : "#4ef2b8";
+    ctx.fillRect(cx + 7, cy + 17, Math.max(4, sweep), 3);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(cx + 6, cy + 25, cw - 12, 1.5);
+    ctx.fillRect(cx + 6, cy + 28, cw - 12, 1.5);
+
+    // 3 Chunky Blinking Retro Arcade Buttons: RED, GREEN, YELLOW!
+    const blinkCycle = Math.floor(t * 6);
+    for (let i = 0; i < CONSOLE_BUTTONS.length; i++) {
+      const btn = CONSOLE_BUTTONS[i];
+      const pressed = isPressing && i === activeBtnIdx;
+      const idleLit = (blinkCycle + i) % 3 === 0 || (Math.floor(t * 11 + i) % 4 === 0);
+      const isGlowing = pressed || idleLit;
+      const pressDrop = pressed ? 2.5 : 0;
+
+      // Ambient button glow cast onto console deck
+      if (isGlowing) {
+        const gR = pressed ? 14 : 8;
+        const bg = ctx.createRadialGradient(btn.x, btn.y - 2 + pressDrop, 1, btn.x, btn.y - 2 + pressDrop, gR);
+        bg.addColorStop(0, btn.glow);
+        bg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(btn.x, btn.y - 2 + pressDrop, gR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Recessed dark arcade button collar
+      ctx.fillStyle = "#090d1a";
+      ctx.beginPath();
+      ctx.ellipse(btn.x, btn.y + 1, 5.6, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chunky arcade button barrel
+      ctx.fillStyle = btn.base;
+      ctx.fillRect(btn.x - 4, btn.y - 4 + pressDrop, 8, 5 - pressDrop * 0.6);
+
+      // Glowing domed button cap
+      ctx.fillStyle = pressed ? "#ffffff" : (idleLit ? btn.lit : btn.base);
+      ctx.beginPath();
+      ctx.ellipse(btn.x, btn.y - 4 + pressDrop, 4.3, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy pixel highlight glint on button cap
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(btn.x - 2, btn.y - 5.2 + pressDrop, 2.2, 1.4);
+    }
+
+    // Pressed button bright light flare + crisp pixel starburst!
+    if (isPressing && mashStrength > 0.05) {
+      const btn = CONSOLE_BUTTONS[activeBtnIdx];
+      const fx = btn.x;
+      const fy = btn.y - 2;
+      const flareR = 16 + mashStrength * 12;
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, mashStrength * 1.25);
+      const flareGrad = ctx.createRadialGradient(fx, fy, 1, fx, fy, flareR);
+      flareGrad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      flareGrad.addColorStop(0.35, btn.glow);
+      flareGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = flareGrad;
+      ctx.beginPath();
+      ctx.arc(fx, fy, flareR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp 4-point Nintendo arcade star glint
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(fx - 1, fy - 9 * mashStrength, 2, 18 * mashStrength);
+      ctx.fillRect(fx - 9 * mashStrength, fy - 1, 18 * mashStrength, 2);
+      ctx.fillStyle = btn.flare;
+      ctx.fillRect(fx - 4, fy - 4, 2, 2);
+      ctx.fillRect(fx + 2, fy - 4, 2, 2);
+      ctx.fillRect(fx - 4, fy + 2, 2, 2);
+      ctx.fillRect(fx + 2, fy + 2, 2, 2);
+      ctx.restore();
+    }
+  }
+
   function drawTurret(ctx, api, t) {
     const recoilNorm = turretRecoil / 0.18; // 1 -> 0
     const kickPx = recoilNorm * 7;
 
-    // Grounded shadow under central Patch Server Turret + Timber
-    ctx.fillStyle = "rgba(4, 7, 18, 0.65)";
+    // Grounded shadow under central Patch Server Turret + Retro Console + Timber
+    ctx.fillStyle = "rgba(4, 7, 18, 0.68)";
     ctx.beginPath();
-    ctx.ellipse(TURRET_X - 8, CRT_BOTTOM_Y - 1, 66, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(TURRET_X - 22, CRT_BOTTOM_Y - 1, 88, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Glowing cyan console underglow on metal rooftop deck
     const deckPulse = 0.7 + Math.sin(t * 5) * 0.2 + (muzzleFlash > 0 ? 0.3 : 0);
-    const padGlow = ctx.createRadialGradient(TURRET_X, CRT_BOTTOM_Y - 12, 6, TURRET_X, CRT_BOTTOM_Y - 12, 54);
-    padGlow.addColorStop(0, `rgba(24, 224, 200, ${0.26 * deckPulse})`);
+    const padGlow = ctx.createRadialGradient(TURRET_X - 10, CRT_BOTTOM_Y - 12, 6, TURRET_X - 10, CRT_BOTTOM_Y - 12, 68);
+    padGlow.addColorStop(0, `rgba(24, 224, 200, ${0.28 * deckPulse})`);
     padGlow.addColorStop(1, "rgba(24, 224, 200, 0)");
     ctx.fillStyle = padGlow;
     ctx.beginPath();
-    ctx.ellipse(TURRET_X, CRT_BOTTOM_Y - 8, 54, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(TURRET_X - 10, CRT_BOTTOM_Y - 8, 68, 18, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Rotating Dual-Rail Patch Cannon Barrel (drawn behind dome cap)
@@ -769,10 +1018,10 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.arc(lensX, lensY, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Central Patch Server Armored Rack Pedestal
-    const rackX = TURRET_X - 38;
+    // Central Patch Server Armored Rack Pedestal (clean gap beside retro console!)
+    const rackX = TURRET_X - 20;
     const rackY = TURRET_Y - 5;
-    const rackW = 76;
+    const rackW = 64;
     const rackH = 44;
 
     const rackGrad = ctx.createLinearGradient(rackX, rackY, rackX, rackY + rackH);
@@ -797,53 +1046,165 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.fillRect(rackX + rackW - 5, rackY + rackH - 5, 2, 2);
 
     // Blinking Server Telemetry LEDs
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const lit = Math.floor(t * 9 + i * 1.7) % 3 !== 0;
       const c = i % 3 === 0 ? "#4ef2b8" : (i % 3 === 1 ? "#ffd24c" : "#18e0c8");
       ctx.fillStyle = lit ? c : "#090f1d";
-      ctx.fillRect(TURRET_X - 28 + i * 10, rackY + 11, 6, 4);
+      ctx.fillRect(rackX + 8 + i * 10, rackY + 11, 6, 4);
       if (lit) {
         ctx.fillStyle = "rgba(255,255,255,0.6)";
-        ctx.fillRect(TURRET_X - 28 + i * 10, rackY + 11, 2, 1.5);
+        ctx.fillRect(rackX + 8 + i * 10, rackY + 11, 2, 1.5);
       }
     }
 
     // Mini glowing server status waveform bar
     ctx.fillStyle = "#061923";
-    ctx.fillRect(TURRET_X - 28, rackY + 19, 56, 7);
+    ctx.fillRect(rackX + 7, rackY + 19, 50, 7);
     ctx.fillStyle = ammo <= 4 ? "#ff4d6d" : "#4ef2b8";
-    const fillW = Math.round(52 * (ammo / Math.max(1, maxAmmo)));
-    ctx.fillRect(TURRET_X - 26, rackY + 21, fillW, 3);
+    const fillW = Math.round(46 * (ammo / Math.max(1, maxAmmo)));
+    ctx.fillRect(rackX + 9, rackY + 21, fillW, 3);
 
     // Label Plate
     ctx.fillStyle = "#ffd24c";
     ctx.font = "bold 9px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText("PATCH SRV", TURRET_X, rackY + 38);
+    ctx.fillText("PATCH SRV", rackX + rackW / 2, rackY + 38);
 
-    // Animated Timber operating the central Patch Server Turret (recoil bounce + aim tracking!)
-    const idleBob = Math.sin(t * 4.5) * 1.4;
-    const bounceY = recoilNorm > 0 ? -Math.sin(recoilNorm * Math.PI) * 5.5 : 0;
-    const scaleX = 1 + recoilNorm * 0.1;
-    const scaleY = 1 - recoilNorm * 0.08;
-    const timberX = TURRET_X - 48 - recoilNorm * 2.5;
-    const timberBottomY = CRT_BOTTOM_Y + 3 + idleBob + bounceY;
-    // timber.png naturally faces LEFT; flip right when aiming right/center toward the turret
-    const faceRight = crosshair.x >= TURRET_X - 40;
-    const leanTilt = recoilNorm > 0 ? (faceRight ? -0.14 * recoilNorm : 0.14 * recoilNorm) : Math.sin(t * 2.2) * 0.03;
+    // =========================================================================
+    // NINTENDO-STYLE 2-FRAME BUTTON-MASHING TIMBER AT THE PATCH SERVER CONSOLE
+    // =========================================================================
+    const isMashing = mashTimer > 0;
+    const mashProg = isMashing ? Math.max(0, Math.min(1, 1 - mashTimer / MASH_DUR)) : 0;
+    const isPressPhase = isMashing && mashProg < 0.56;
+    const mashStrength = isPressPhase ? Math.sin((mashProg / 0.56) * Math.PI) : 0;
+    const lookUpPhase = isMashing && mashProg >= 0.45 ? Math.sin(((mashProg - 0.45) / 0.55) * Math.PI) : 0;
 
+    // Lively 2-frame Nintendo idle toe-tap & sky-scanning rhythm between shots!
+    const idleFrame = Math.floor(t * 4.8) % 2; // Crisp 2-frame toggle!
+    const scanFrame = Math.floor(t * 2.1) % 2;
+
+    // Track active explosion or last targeted sky coordinates for energetic upward head bob!
+    let watchX = lastTargetX;
+    let watchY = lastTargetY;
+    if (blasts.length > 0) {
+      const latestBlast = blasts[blasts.length - 1];
+      watchX = latestBlast.x;
+      watchY = latestBlast.y;
+    }
+    const skyElevFactor = Math.max(0, Math.min(1, (360 - watchY) / 280));
+    const watchSide = watchX >= 315 ? 1 : -1;
+
+    let timberX = 298;
+    let timberBottomY = CRT_BOTTOM_Y + 3;
+    let scaleX = 1;
+    let scaleY = 1;
+    let leanTilt = 0;
+
+    if (isMashing) {
+      if (isPressPhase) {
+        // Frame A (Slam): Lean eagerly forward onto the glowing retro console buttons!
+        timberX += 5.5 * mashStrength;
+        timberBottomY += 2.2 * mashStrength;
+        scaleX = 1 + 0.1 * mashStrength;
+        scaleY = 1 - 0.085 * mashStrength;
+        leanTilt = 0.15 * mashStrength;
+      } else {
+        // Frame B (Sky Look-Up): Energetic head bob popping up to watch the targeted sky explosion!
+        timberX -= 2.0 * lookUpPhase;
+        timberBottomY -= 5.2 * lookUpPhase;
+        scaleX = 1 - 0.055 * lookUpPhase;
+        scaleY = 1 + 0.08 * lookUpPhase;
+        leanTilt = -(0.14 + 0.09 * skyElevFactor) * lookUpPhase;
+      }
+    } else if (skyWatchTimer > 0) {
+      // Brief enthusiastic sky-watching bob right after mashing
+      const watchBob = Math.sin(t * 16) * 1.8;
+      timberBottomY -= 1.8 + Math.abs(watchBob);
+      leanTilt = -0.1 * skyElevFactor + watchSide * 0.03;
+      scaleX = 0.98;
+      scaleY = 1.03;
+    } else {
+      // Crisp 2-frame Nintendo idle toe-tap & scanning head movement!
+      timberBottomY += idleFrame === 1 ? -2.2 : 0.4;
+      scaleX = idleFrame === 1 ? 0.97 : 1.03;
+      scaleY = idleFrame === 1 ? 1.03 : 0.97;
+      const aimScan = ((crosshair.x - 380) / 380) * 0.055;
+      leanTilt = (scanFrame === 0 ? -0.055 : 0.045) + aimScan;
+    }
+
+    // Idle toe-tap kinetic tick right by Timber's tapping foot on rooftop deck!
+    if (!isMashing && idleFrame === 1) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(78, 242, 184, 0.72)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(timberX + 11, CRT_BOTTOM_Y + 1, 5.5, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.fillStyle = "#ffe600";
+      ctx.fillRect(timberX + 14, CRT_BOTTOM_Y - 5, 2, 2);
+      ctx.fillRect(timberX + 17, CRT_BOTTOM_Y - 3, 2, 2);
+      ctx.restore();
+    }
+
+    // Draw Timber facing right toward the retro arcade/server control console
     drawSpriteScaled(
       ctx,
       api.imgs.timber,
       timberX,
       timberBottomY,
-      52,
-      faceRight,
+      54,
+      true,
       scaleX,
       scaleY,
       leanTilt,
       1
     );
+
+    // Energetic sky-watch excitement glints by Timber's head as he bobs to watch the explosion!
+    if (isMashing && lookUpPhase > 0.25) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, lookUpPhase * 1.3);
+      const hx = timberX + 6;
+      const hy = timberBottomY - 56;
+      ctx.strokeStyle = "#ffe600";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hx - 4, hy);
+      ctx.lineTo(hx - 8, hy - 7);
+      ctx.moveTo(hx + 2, hy - 2);
+      ctx.lineTo(hx + 3, hy - 10);
+      ctx.moveTo(hx + 8, hy);
+      ctx.lineTo(hx + 13, hy - 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Gleaming Retro Arcade / Server Control Console right in front of Timber!
+    drawRetroControlConsole(ctx, t, mashButtonIdx, isPressPhase, mashStrength);
+
+    // Animated Chimpanzee Paw reaching onto the flashing button (or hovering eagerly when idle!)
+    const activeBtn = CONSOLE_BUTTONS[mashButtonIdx];
+    const idleBtn = CONSOLE_BUTTONS[idleFrame % CONSOLE_BUTTONS.length];
+    const shoulderX = timberX + 6;
+    const shoulderY = timberBottomY - 31;
+
+    let pawX;
+    let pawY;
+    if (isPressPhase) {
+      // Slam directly onto the pressed glowing button!
+      pawX = activeBtn.x;
+      pawY = activeBtn.y - 4 + mashStrength * 3.5;
+    } else if (isMashing) {
+      // Energetic rebound lift right off the button
+      pawX = activeBtn.x - 2;
+      pawY = activeBtn.y - 10 - lookUpPhase * 3.5;
+    } else {
+      // 2-frame poised hover right above the blinking console buttons ready to mash!
+      pawX = idleBtn.x - 1;
+      pawY = idleBtn.y - (idleFrame === 1 ? 9 : 6.5);
+    }
+
+    drawTimberConsoleArm(ctx, shoulderX, shoulderY, pawX, pawY, isPressPhase && mashStrength > 0.35);
   }
 
   function drawTopHud(ctx, api, t) {

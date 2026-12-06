@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sunrise Plaza Mall Directory (Est. 1994) | L.A.Z.Y. Entertainment</title>
-  <meta name="description" content="Walk through the 1994 backlit architectural mall directory. Play Timber's 10-cabinet arcade, test 1990-1999 vs. 2026 inflation, build a 199X house party sheet, print a vintage front-page poster, and browse 6 parody retro shops." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3d42'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='Arial' font-weight='bold' fill='%23e3c16d'%3E94%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Walk through the 1994 backlit architectural mall directory. Play Timber's 10-cabinet arcade, test 1990-1999 vs. 2026 inflation, build a 199X house party sheet, print a vintage front-page poster, and browse The Concourse Shops." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -56,6 +57,56 @@
               <stop offset="55%" stop-color="#6cc3d4"/>
               <stop offset="100%" stop-color="#2c8497"/>
             </radialGradient>
+
+            <!-- 1994 Brushed Silver Payphone Housing & Blue Header Dome -->
+            <linearGradient id="payphone-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f1f5f9"/>
+              <stop offset="45%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="payphone-dome" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+
+            <!-- Reusable 1994 Mini Wall Payphone Icon (36x44 local box) -->
+            <g id="svg-payphone-unit">
+              <!-- Outer Blue Booth Canopy & "PHONE" Dome -->
+              <path d="M 3 10 Q 3 2 18 2 Q 33 2 33 10 L 33 13 L 3 13 Z" fill="url(#payphone-dome)" stroke="#0f172a" stroke-width="1.3"/>
+              <text x="18" y="10.2" text-anchor="middle" fill="#ffffff" font-size="6.1" font-weight="900" letter-spacing="0.5" font-family="Arial, sans-serif">PHONE</text>
+              <!-- Brushed Silver Steel Housing -->
+              <rect x="4" y="13" width="28" height="30" rx="2.5" fill="url(#payphone-metal)" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- Inner Chrome Bezel -->
+              <rect x="6.5" y="15.5" width="23" height="25" rx="1.5" fill="#94a3b8" stroke="#334155" stroke-width="0.7"/>
+              <!-- Coin Slot (Top Right) -->
+              <rect x="23" y="17" width="5" height="3.2" rx="0.7" fill="#1e293b"/>
+              <line x1="25.5" y1="17.5" x2="25.5" y2="19.8" stroke="#fbbf24" stroke-width="1"/>
+              <!-- Tiny Instruction Card -->
+              <rect x="14.5" y="17" width="7.2" height="4.2" rx="0.6" fill="#fef3c7" stroke="#475569" stroke-width="0.5"/>
+              <!-- Silver 3x4 Push-Button Keypad -->
+              <rect x="14.5" y="22.4" width="13.5" height="12.4" rx="1" fill="#1e293b"/>
+              <g fill="#e2e8f0">
+                <rect x="16" y="23.6" width="2.6" height="2" rx="0.4"/>
+                <rect x="20" y="23.6" width="2.6" height="2" rx="0.4"/>
+                <rect x="24" y="23.6" width="2.6" height="2" rx="0.4"/>
+                <rect x="16" y="26.4" width="2.6" height="2" rx="0.4"/>
+                <rect x="20" y="26.4" width="2.6" height="2" rx="0.4"/>
+                <rect x="24" y="26.4" width="2.6" height="2" rx="0.4"/>
+                <rect x="16" y="29.2" width="2.6" height="2" rx="0.4"/>
+                <rect x="20" y="29.2" width="2.6" height="2" rx="0.4"/>
+                <rect x="24" y="29.2" width="2.6" height="2" rx="0.4"/>
+                <rect x="16" y="32" width="2.6" height="2" rx="0.4"/>
+                <rect x="20" y="32" width="2.6" height="2" rx="0.4"/>
+                <rect x="24" y="32" width="2.6" height="2" rx="0.4"/>
+              </g>
+              <!-- Coin Return Chute (Bottom Right) -->
+              <rect x="18" y="36" width="9" height="3.6" rx="0.8" fill="#0f172a" stroke="#475569" stroke-width="0.6"/>
+              <!-- Black Contoured Handset Receiver on Left Hook -->
+              <rect x="5" y="18" width="2.4" height="3" rx="0.6" fill="#cbd5e1" stroke="#334155" stroke-width="0.5"/>
+              <path d="M 8 16 C 12 16 12.2 19 10.6 20.5 L 10.6 28.5 C 12.2 30 12 33 8 33 C 6.2 33 6 30.8 6.8 29 L 6.8 20 C 6 18.2 6.2 16 8 16 Z" fill="#0f172a" stroke="#475569" stroke-width="0.6"/>
+              <!-- Curly Coiled Receiver Cord -->
+              <path d="M 8.5 33 Q 6 34.8 9.2 36 Q 6 37.4 9.4 38.6 Q 6.4 40 10.2 41.2 L 13 41.2" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
 
             <!-- Reusable Potted 1994 Ficus Palm -->
             <g id="ficus-palm">
@@ -189,17 +240,21 @@
             <line x1="940" y1="262" x2="940" y2="298" stroke="#184e3c" stroke-width="4" stroke-dasharray="14 6"/>
           </g>
 
-          <!-- 2 Clickable Wall Payphones -->
+          <!-- 2 Clickable 1994 Mini Wall Payphones -->
           <g id="mall-payphone-west" class="map-payphone" tabindex="0" role="button" aria-label="West Wing Wall Payphone (25 cents)">
-            <rect x="92" y="206" width="94" height="34" rx="5" fill="#244573" stroke="#ffd24c" stroke-width="2"/>
-            <text x="139" y="221" text-anchor="middle" class="map-phone-top">&#9742; PAYPHONE</text>
-            <text x="139" y="234" text-anchor="middle" class="map-phone-sub">WEST WALL &bull; 25&cent;</text>
+            <circle cx="102" cy="224" r="21" class="payphone-pulse-ring"/>
+            <use href="#svg-payphone-unit" x="84" y="202"/>
+            <rect x="122" y="210" width="58" height="29" rx="5" fill="#1e3a8a" stroke="#ffd24c" stroke-width="1.6"/>
+            <text x="151" y="222" text-anchor="middle" class="map-phone-top">CALL 25&cent;</text>
+            <text x="151" y="233" text-anchor="middle" class="map-phone-sub">WEST LINE</text>
           </g>
 
           <g id="mall-payphone-east" class="map-payphone" tabindex="0" role="button" aria-label="East Wing Wall Payphone (25 cents)">
-            <rect x="646" y="206" width="94" height="34" rx="5" fill="#8c2438" stroke="#ffd24c" stroke-width="2"/>
-            <text x="693" y="221" text-anchor="middle" class="map-phone-top">&#9742; PAYPHONE</text>
-            <text x="693" y="234" text-anchor="middle" class="map-phone-sub">EAST WALL &bull; 25&cent;</text>
+            <circle cx="662" cy="224" r="21" class="payphone-pulse-ring"/>
+            <use href="#svg-payphone-unit" x="644" y="202"/>
+            <rect x="682" y="210" width="58" height="29" rx="5" fill="#8c2438" stroke="#ffd24c" stroke-width="1.6"/>
+            <text x="711" y="222" text-anchor="middle" class="map-phone-top">CALL 25&cent;</text>
+            <text x="711" y="233" text-anchor="middle" class="map-phone-sub">EAST LINE</text>
           </g>
 
           <!-- STORE 101: TIMBER'S VIDEO PALACE & 10-CABINET ARCADE (NW Anchor) -->
@@ -244,8 +299,8 @@
             <text x="500" y="462" text-anchor="middle" class="map-sub-sm">199X Front-Page Poster</text>
           </g>
 
-          <!-- STORE 105: PARODY RETAIL WING (4 Clickable Inline Storefronts on SE/East Concourse) -->
-          <g aria-label="Suite 105 Parody Retail Wing Inline Storefronts">
+          <!-- STORE 105: THE CONCOURSE SHOPS (4 Clickable Inline Storefronts on SE/East Concourse) -->
+          <g aria-label="Suite 105 The Concourse Shops Inline Storefronts">
             <!-- Outer Wing Frame -->
             <polygon points="638,362 956,362 956,494 930,518 638,518" fill="#135957" stroke="#23201c" stroke-width="2.5"/>
 
@@ -318,7 +373,7 @@
         </button>
         <button class="legend-row" data-store="retail">
           <span class="leg-code c-retail">105</span>
-          <span class="leg-text"><strong>Parody Retail Wing</strong><small>6 Curated 90s Parody Shops</small></span>
+          <span class="leg-text"><strong>The Concourse Shops</strong><small>90s Nostalgia Storefronts &amp; Retro Finds</small></span>
         </button>
         <div class="legend-note">
           <strong>MALL SECURITY NOTICE:</strong><br />
@@ -415,72 +470,105 @@
 
       <!-- STORE 102: FIRST NATIONAL INFLATION BANK -->
       <section class="store-panel" id="panel-bank">
-        <div class="panel-head">
-          <div>
-            <span class="panel-kicker">SUITE 102 &bull; FINANCIAL REALITY CHECK</span>
-            <h2>First National Inflation Bank</h2>
-            <p>Could you afford your 1990s life today? Pick any year from 1990 to 1999, plug in your prices, and print a 2026 CPI reality receipt.</p>
-          </div>
+        <div class="bank-hero-banner">
+          <img src="./assets/bank_header.jpg" alt="First National Inflation Bank 1994 Lobby" />
         </div>
 
-        <div class="two-col">
-          <form class="card-form" id="inflation-form">
-            <label>
-              Select Historical Year (1990 to 1999)
-              <select id="inf-year">
-                <option value="1990">1990 (2.47x CPI to 2026)</option>
-                <option value="1991">1991 (2.37x CPI to 2026)</option>
-                <option value="1992">1992 (2.30x CPI to 2026)</option>
-                <option value="1993">1993 (2.24x CPI to 2026)</option>
-                <option value="1994">1994 (2.18x CPI to 2026)</option>
-                <option value="1995" selected>1995 (2.12x CPI to 2026)</option>
-                <option value="1996">1996 (2.06x CPI to 2026)</option>
-                <option value="1997">1997 (2.01x CPI to 2026)</option>
-                <option value="1998">1998 (1.98x CPI to 2026)</option>
-                <option value="1999">1999 (1.94x CPI to 2026)</option>
-              </select>
-            </label>
-            <label>
-              <span id="lbl-inf-salary">1995 Annual Salary ($)</span>
-              <input type="number" id="inf-salary" value="32000" min="1000" step="500" />
-            </label>
-            <label>
-              <span id="lbl-inf-rent">1995 Monthly Rent ($)</span>
-              <input type="number" id="inf-rent" value="550" min="50" step="25" />
-            </label>
-            <label>
-              <span id="lbl-inf-gas">1995 Gallon of Gas ($)</span>
-              <input type="number" id="inf-gas" value="1.15" min="0.50" step="0.05" />
-            </label>
-            <label>
-              <span id="lbl-inf-pizza">1995 Large Pizza ($)</span>
-              <input type="number" id="inf-pizza" value="8.99" min="1" step="0.50" />
-            </label>
-            <label>
-              <span id="lbl-inf-movie">1995 Movie Ticket ($)</span>
-              <input type="number" id="inf-movie" value="4.35" min="0.50" step="0.25" />
-            </label>
-            <div class="form-btn-row">
-              <button type="submit" class="btn-primary">Update 2026 Receipt</button>
-              <button type="button" class="btn-gold" id="btn-download-receipt">Download 1995 vs. 2026 Receipt (PNG)</button>
+        <div class="bank-branch-shell">
+          <div class="panel-head bank-panel-head">
+            <div>
+              <span class="panel-kicker bank-kicker">SUITE 102 &bull; SUNRISE PLAZA BRANCH &bull; EST. 1994</span>
+              <h2>First National Inflation Bank</h2>
+              <p>Run a two-way CPI reality check between any 1990-1999 year and 2026. Convert your 90s budget forward to today, or time-travel today's paycheck back to the 90s.</p>
             </div>
-          </form>
+            <div class="bank-fdic-plaque" aria-hidden="true">
+              <span>MEMBER CPI-U</span>
+              <strong>TELLER #04 OPEN</strong>
+            </div>
+          </div>
 
-          <div class="receipt-box">
-            <div class="receipt-header">
-              <strong>FIRST NATIONAL INFLATION BANK</strong>
-              <span id="receipt-subtitle">1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
-            </div>
-            <div class="receipt-lines" id="receipt-lines"></div>
-            <div class="cross-sell-stack">
-              <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family" target="_blank" rel="noopener">
-                <strong>Parents: Prep Your Kids for 2035 Prices</strong>
-                <span>Flannel Finance Club teaches kids real money smarts with zero subscriptions ($29 one-time). &rarr;</span>
-              </a>
-              <a class="cross-card" href="https://suite.gainescapitalbooks.com" target="_blank" rel="noopener">
-                <strong>Business Owners: See Your Real 13-Week Cash Flow</strong>
-                <span>Run free financial tools in the Gaines Fin Suite from Gaines Capital Books. &rarr;</span>
-              </a>
+          <div class="two-col bank-branch-grid">
+            <form class="card-form bank-deposit-slip" id="inflation-form">
+              <div class="bank-slip-banner">
+                <span>OFFICIAL CONVERSION SLIP</span>
+                <span>WINDOW #04 &bull; 1990-1999 &harr; 2026</span>
+              </div>
+
+              <div class="bank-dir-toggle" role="tablist" aria-label="Inflation Conversion Direction">
+                <button type="button" class="bank-dir-tab active" id="bank-mode-forward" data-bank-mode="forward" role="tab" aria-selected="true">
+                  <span class="bank-dir-pill">199X &rarr; 2026</span>
+                  <span class="bank-dir-copy">What Would Your 90s Life Cost Today?</span>
+                </button>
+                <button type="button" class="bank-dir-tab" id="bank-mode-reverse" data-bank-mode="reverse" role="tab" aria-selected="false">
+                  <span class="bank-dir-pill">2026 &rarr; 199X</span>
+                  <span class="bank-dir-copy">What Would Today's Paycheck Feel Like in the 90s?</span>
+                </button>
+              </div>
+
+              <label>
+                <span id="lbl-inf-year">Select Historical Year (1990 to 1999)</span>
+                <select id="inf-year">
+                  <option value="1990">1990 (2.47x CPI to 2026)</option>
+                  <option value="1991">1991 (2.37x CPI to 2026)</option>
+                  <option value="1992">1992 (2.30x CPI to 2026)</option>
+                  <option value="1993">1993 (2.24x CPI to 2026)</option>
+                  <option value="1994">1994 (2.18x CPI to 2026)</option>
+                  <option value="1995" selected>1995 (2.12x CPI to 2026)</option>
+                  <option value="1996">1996 (2.06x CPI to 2026)</option>
+                  <option value="1997">1997 (2.01x CPI to 2026)</option>
+                  <option value="1998">1998 (1.98x CPI to 2026)</option>
+                  <option value="1999">1999 (1.94x CPI to 2026)</option>
+                </select>
+              </label>
+              <label>
+                <span id="lbl-inf-salary">1995 Annual Salary ($)</span>
+                <input type="number" id="inf-salary" value="32000" min="1000" step="500" />
+              </label>
+              <label>
+                <span id="lbl-inf-rent">1995 Monthly Rent ($)</span>
+                <input type="number" id="inf-rent" value="550" min="50" step="25" />
+              </label>
+              <label>
+                <span id="lbl-inf-gas">1995 Gallon of Gas ($)</span>
+                <input type="number" id="inf-gas" value="1.15" min="0.50" step="0.05" />
+              </label>
+              <label>
+                <span id="lbl-inf-pizza">1995 Large Pizza ($)</span>
+                <input type="number" id="inf-pizza" value="8.99" min="1" step="0.50" />
+              </label>
+              <label>
+                <span id="lbl-inf-movie">1995 Movie Ticket ($)</span>
+                <input type="number" id="inf-movie" value="4.35" min="0.50" step="0.25" />
+              </label>
+              <div class="form-btn-row">
+                <button type="submit" class="btn-primary" id="btn-bank-submit">Update 2026 Receipt</button>
+                <button type="button" class="btn-gold" id="btn-download-receipt">Download 1995 vs. 2026 Receipt (PNG)</button>
+              </div>
+            </form>
+
+            <div class="bank-atm-station">
+              <div class="bank-atm-slot-bar" aria-hidden="true">
+                <span class="atm-led"></span>
+                <span class="atm-label">ATM THERMAL RECEIPT DISPENSER</span>
+                <div class="bank-atm-slit"></div>
+              </div>
+              <div class="receipt-box">
+                <div class="receipt-header">
+                  <strong>FIRST NATIONAL INFLATION BANK</strong>
+                  <span id="receipt-subtitle">1995 vs. 2026 PURCHASING POWER (2.12x CPI)</span>
+                </div>
+                <div class="receipt-lines" id="receipt-lines"></div>
+                <div class="cross-sell-stack">
+                  <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family" target="_blank" rel="noopener">
+                    <strong>Parents: Prep Your Kids for 2035 Prices</strong>
+                    <span>Flannel Finance Club teaches kids real money smarts with zero subscriptions ($29 one-time). &rarr;</span>
+                  </a>
+                  <a class="cross-card" href="https://suite.gainescapitalbooks.com" target="_blank" rel="noopener">
+                    <strong>Business Owners: See Your Real 13-Week Cash Flow</strong>
+                    <span>Run free financial tools in the Gaines Fin Suite from Gaines Capital Books. &rarr;</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -488,23 +576,32 @@
 
       <!-- STORE 103: 199X HOUSE PARTY DESK -->
       <section class="store-panel" id="panel-party">
-        <div class="panel-head">
-          <div>
-            <span class="panel-kicker">SUITE 103 &bull; INSTANT THROWBACK PLANNER</span>
-            <h2>199X House Party Desk</h2>
-            <p>Pick any year from 1990 to 1999 to generate your instant playlist, 3 VHS movies, retro snack list, and 5 click-to-reveal trivia Q&amp;As.</p>
+        <div class="party-flyer-shell">
+          <div class="panel-head party-panel-head">
+            <div>
+              <span class="panel-kicker party-kicker">SUITE 103 &bull; 1994 MIXTAPE &amp; THROWBACK FLYER DESK</span>
+              <h2>199X House Party Desk</h2>
+              <p>Pick any year from 1990 to 1999 to print an instant throwback party sheet: hit soundtrack, 3 VHS picks, 90s snack table, and 5 click-to-reveal trivia Q&amp;As.</p>
+            </div>
+            <button type="button" class="btn-gold no-print" id="btn-print-party">Print Party Sheet</button>
           </div>
-          <button type="button" class="btn-primary no-print" id="btn-print-party">Print Party Sheet</button>
-        </div>
-        <div class="year-picker no-print" id="party-years"></div>
-        <div id="party-output"></div>
-        <div class="spp-trivia-card">
-          <div>
-            <span class="spp-badge">LIVE PARTY UPGRADE</span>
-            <h3>Want Live Group Trivia at Your Party?</h3>
-            <p>Ask about <strong>Spokane Party People's $10 Live Trivia Add-On</strong>: hosted multi-round trivia packets built for real living rooms, graduations, and 90s theme nights.</p>
+          <div class="year-picker no-print" id="party-years"></div>
+          <div id="party-output"></div>
+          <div class="live-trivia-card">
+            <div class="live-trivia-copy">
+              <span class="live-trivia-badge">NATIONAL LIVE GROUP TRIVIA &bull; COMING SOON</span>
+              <h3>Host a Live 90s Group Trivia Night: Coming Soon</h3>
+              <p>1 Host unlocks the game ($10 flat), up to 10 friends scan a QR code on their phones and play live together with zero app download.</p>
+            </div>
+            <div class="live-trivia-meta" aria-label="Live Group Trivia Details">
+              <div class="live-trivia-specs">
+                <span>$10 FLAT HOST PASS</span>
+                <span>UP TO 10 PHONES</span>
+                <span>QR SCAN &bull; ZERO APP</span>
+              </div>
+              <span class="live-trivia-status">LAUNCHING SOON</span>
+            </div>
           </div>
-          <a class="btn-gold" href="https://spokanepartypeople.com" target="_blank" rel="noopener">Ask About the $10 Live Trivia Add-On &rarr;</a>
         </div>
       </section>
 
@@ -552,13 +649,13 @@
         </div>
       </section>
 
-      <!-- STORE 105: PARODY RETAIL WING -->
+      <!-- STORE 105: THE CONCOURSE SHOPS -->
       <section class="store-panel" id="panel-retail">
-        <div class="panel-head">
+        <div class="panel-head concourse-head">
           <div>
-            <span class="panel-kicker">SUITE 105 &bull; 6 PARODY STOREFRONTS &bull; 24 RETRO FINDS</span>
-            <h2>The Parody Retail Wing</h2>
-            <p>Six affectionate 90s parody shops stocked with 24 curated retro gadgets, movies, CDs, apparel, board games, and snacks on Amazon.</p>
+            <span class="panel-kicker">SUITE 105 &bull; 6 RETRO STOREFRONTS &bull; 24 CURATED FINDS</span>
+            <h2>The Concourse Shops</h2>
+            <p>90s Nostalgia Storefronts &amp; Retro Finds. Browse six classic mall storefronts stocked with 24 retro gadgets, movies, CDs, apparel, board games, and snacks on Amazon.</p>
           </div>
         </div>
         <div class="retail-grid" id="retail-grid"></div>

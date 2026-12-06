@@ -270,7 +270,7 @@ const YEARS_90S = {
 };
 
 // =========================================================================
-// 3. SUITE 102: FIRST NATIONAL INFLATION BANK (1990-1999 + PNG RECEIPT)
+// 3. SUITE 102: FIRST NATIONAL INFLATION BANK (2-WAY 199X <-> 2026 + PNG)
 // =========================================================================
 const infForm = document.getElementById("inflation-form");
 const infYearSel = document.getElementById("inf-year");
@@ -282,8 +282,33 @@ const infMovie = document.getElementById("inf-movie");
 const receiptLines = document.getElementById("receipt-lines");
 const receiptSubtitle = document.getElementById("receipt-subtitle");
 const btnDownloadReceipt = document.getElementById("btn-download-receipt");
+const btnBankSubmit = document.getElementById("btn-bank-submit");
+const bankModeTabs = document.querySelectorAll(".bank-dir-tab");
 
-const userTouchedBank = { salary: false, rent: false, gas: false, pizza: false, movie: false };
+const DEFAULTS_2026 = { salary: 75000, rent: 1850, gas: 3.45, pizza: 22.00, movie: 14.50 };
+let bankMode = "forward"; // "forward" (199X -> 2026) | "reverse" (2026 -> 199X)
+
+const userTouchedBank = {
+  forward: { salary: false, rent: false, gas: false, pizza: false, movie: false },
+  reverse: { salary: false, rent: false, gas: false, pizza: false, movie: false },
+};
+
+const savedBankInputs = {
+  forward: {
+    salary: String(CPI_DATA[1995].salary),
+    rent: String(CPI_DATA[1995].rent),
+    gas: CPI_DATA[1995].gas.toFixed(2),
+    pizza: CPI_DATA[1995].pizza.toFixed(2),
+    movie: CPI_DATA[1995].movie.toFixed(2),
+  },
+  reverse: {
+    salary: String(DEFAULTS_2026.salary),
+    rent: String(DEFAULTS_2026.rent),
+    gas: DEFAULTS_2026.gas.toFixed(2),
+    pizza: DEFAULTS_2026.pizza.toFixed(2),
+    movie: DEFAULTS_2026.movie.toFixed(2),
+  },
+};
 
 function getBankState() {
   const year = Number(infYearSel.value) || 1995;
@@ -293,46 +318,134 @@ function getBankState() {
   const gas = Number(infGas.value) || 0;
   const pizza = Number(infPizza.value) || 0;
   const movie = Number(infMovie.value) || 0;
-  return { year, mult: info.mult, salary, rent, gas, pizza, movie };
+  return { mode: bankMode, year, mult: info.mult, info, salary, rent, gas, pizza, movie };
 }
 
-function syncBankLabels(year) {
-  document.getElementById("lbl-inf-salary").textContent = `${year} Annual Salary ($)`;
-  document.getElementById("lbl-inf-rent").textContent = `${year} Monthly Rent ($)`;
-  document.getElementById("lbl-inf-gas").textContent = `${year} Gallon of Gas ($)`;
-  document.getElementById("lbl-inf-pizza").textContent = `${year} Large Pizza ($)`;
-  document.getElementById("lbl-inf-movie").textContent = `${year} Movie Ticket ($)`;
-  btnDownloadReceipt.textContent = `Download ${year} vs. 2026 Receipt (PNG)`;
+function getReverseVerdict(year, salary, mult, info) {
+  const equivSalary = Math.round(salary / mult);
+  const salStr = Math.round(salary).toLocaleString();
+  const eqSalStr = equivSalary.toLocaleString();
+  if (equivSalary >= info.salary * 1.65) {
+    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo, buying full-price CDs, and keeping a fresh roll of arcade quarters!`;
+  }
+  if (equivSalary >= info.salary * 0.85) {
+    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo and paying cash for VHS rentals!`;
+  }
+  return `Your $${salStr} today felt like $${eqSalStr} in ${year}: with $${info.rent}/mo rent and $${info.gas.toFixed(2)}/gal gas, your dollar still stretched way further at Sunrise Plaza!`;
+}
+
+function syncBankLabels(year, mode) {
+  const yearLabelEl = document.getElementById("lbl-inf-year");
+  if (mode === "reverse") {
+    if (yearLabelEl) yearLabelEl.textContent = "Compare Against Historical Year (1990 to 1999)";
+    document.getElementById("lbl-inf-salary").textContent = "2026 Annual Salary ($)";
+    document.getElementById("lbl-inf-rent").textContent = "2026 Monthly Rent ($)";
+    document.getElementById("lbl-inf-gas").textContent = "2026 Gallon of Gas ($)";
+    document.getElementById("lbl-inf-pizza").textContent = "2026 Large Pizza ($)";
+    document.getElementById("lbl-inf-movie").textContent = "2026 Movie Ticket ($)";
+    if (btnBankSubmit) btnBankSubmit.textContent = `Update ${year} Receipt`;
+    btnDownloadReceipt.textContent = `Download 2026 to ${year} Receipt (PNG)`;
+  } else {
+    if (yearLabelEl) yearLabelEl.textContent = "Select Historical Year (1990 to 1999)";
+    document.getElementById("lbl-inf-salary").textContent = `${year} Annual Salary ($)`;
+    document.getElementById("lbl-inf-rent").textContent = `${year} Monthly Rent ($)`;
+    document.getElementById("lbl-inf-gas").textContent = `${year} Gallon of Gas ($)`;
+    document.getElementById("lbl-inf-pizza").textContent = `${year} Large Pizza ($)`;
+    document.getElementById("lbl-inf-movie").textContent = `${year} Movie Ticket ($)`;
+    if (btnBankSubmit) btnBankSubmit.textContent = "Update 2026 Receipt";
+    btnDownloadReceipt.textContent = `Download ${year} to 2026 Receipt (PNG)`;
+  }
+}
+
+function setBankMode(nextMode) {
+  const normalized = nextMode === "reverse" ? "reverse" : "forward";
+  if (normalized === bankMode) return;
+
+  // Save current mode inputs before swapping
+  savedBankInputs[bankMode] = {
+    salary: infSalary.value,
+    rent: infRent.value,
+    gas: infGas.value,
+    pizza: infPizza.value,
+    movie: infMovie.value,
+  };
+
+  bankMode = normalized;
+  bankModeTabs.forEach((tab) => {
+    const isActive = tab.dataset.bankMode === bankMode;
+    tab.classList.toggle("active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
+  });
+
+  // Restore saved inputs for the chosen direction
+  const targetVals = savedBankInputs[bankMode];
+  infSalary.value = targetVals.salary;
+  infRent.value = targetVals.rent;
+  infGas.value = targetVals.gas;
+  infPizza.value = targetVals.pizza;
+  infMovie.value = targetVals.movie;
+
+  renderInflation();
 }
 
 function renderInflation() {
-  const { year, mult, salary, rent, gas, pizza, movie } = getBankState();
+  const { mode, year, mult, info, salary, rent, gas, pizza, movie } = getBankState();
   const pctUp = Math.round((mult - 1) * 100);
-  syncBankLabels(year);
-  receiptSubtitle.textContent = `${year} vs. 2026 PURCHASING POWER (${mult.toFixed(2)}x CPI / +${pctUp}%)`;
+  syncBankLabels(year, mode);
 
-  const rows = [
-    [`${year} Salary ($${Math.round(salary).toLocaleString()})`, `$${Math.round(salary * mult).toLocaleString()}/yr`],
-    [`${year} Monthly Rent ($${Math.round(rent).toLocaleString()})`, `$${Math.round(rent * mult).toLocaleString()}/mo`],
-    [`${year} Gas ($${gas.toFixed(2)}/gal)`, `$${(gas * mult).toFixed(2)}/gal`],
-    [`${year} Large Pizza ($${pizza.toFixed(2)})`, `$${(pizza * mult).toFixed(2)}`],
-    [`${year} Movie Ticket ($${movie.toFixed(2)})`, `$${(movie * mult).toFixed(2)}`],
-  ];
+  if (mode === "reverse") {
+    receiptSubtitle.textContent = `2026 -> ${year} PAYCHECK TIME-TRAVEL (/${mult.toFixed(2)}x CPI)`;
+    const rows = [
+      [`2026 Salary ($${Math.round(salary).toLocaleString()})`, `$${Math.round(salary / mult).toLocaleString()}/yr`],
+      [`2026 Monthly Rent ($${Math.round(rent).toLocaleString()})`, `$${Math.round(rent / mult).toLocaleString()}/mo`],
+      [`2026 Gas ($${gas.toFixed(2)}/gal)`, `$${(gas / mult).toFixed(2)}/gal`],
+      [`2026 Large Pizza ($${pizza.toFixed(2)})`, `$${(pizza / mult).toFixed(2)}`],
+      [`2026 Movie Ticket ($${movie.toFixed(2)})`, `$${(movie / mult).toFixed(2)}`],
+    ];
+    const verdict = getReverseVerdict(year, salary, mult, info);
 
-  receiptLines.innerHTML =
-    rows.map(([k, v]) => `<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`).join("") +
-    `<div class="receipt-divider"></div>` +
-    `<div class="receipt-row receipt-row-total"><span>$100 in ${year} takes in 2026:</span><strong>$${(100 * mult).toFixed(2)}</strong></div>`;
+    receiptLines.innerHTML =
+      rows.map(([k, v]) => `<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`).join("") +
+      `<div class="receipt-divider"></div>` +
+      `<div class="receipt-row receipt-row-total"><span>$100 in 2026 felt like in ${year}:</span><strong>$${(100 / mult).toFixed(2)}</strong></div>` +
+      `<div class="receipt-verdict"><span class="receipt-verdict-lbl">${year} LIFESTYLE VERDICT</span><p>${verdict}</p></div>`;
+  } else {
+    receiptSubtitle.textContent = `${year} -> 2026 PURCHASING POWER (${mult.toFixed(2)}x CPI / +${pctUp}%)`;
+    const rows = [
+      [`${year} Salary ($${Math.round(salary).toLocaleString()})`, `$${Math.round(salary * mult).toLocaleString()}/yr`],
+      [`${year} Monthly Rent ($${Math.round(rent).toLocaleString()})`, `$${Math.round(rent * mult).toLocaleString()}/mo`],
+      [`${year} Gas ($${gas.toFixed(2)}/gal)`, `$${(gas * mult).toFixed(2)}/gal`],
+      [`${year} Large Pizza ($${pizza.toFixed(2)})`, `$${(pizza * mult).toFixed(2)}`],
+      [`${year} Movie Ticket ($${movie.toFixed(2)})`, `$${(movie * mult).toFixed(2)}`],
+    ];
+
+    receiptLines.innerHTML =
+      rows.map(([k, v]) => `<div class="receipt-row"><span>${k}</span><strong>${v}</strong></div>`).join("") +
+      `<div class="receipt-divider"></div>` +
+      `<div class="receipt-row receipt-row-total"><span>$100 in ${year} takes in 2026:</span><strong>$${(100 * mult).toFixed(2)}</strong></div>`;
+  }
 }
+
+bankModeTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setBankMode(tab.dataset.bankMode));
+});
 
 infYearSel.addEventListener("change", () => {
   const year = Number(infYearSel.value) || 1995;
   const defs = CPI_DATA[year] || CPI_DATA[1995];
-  if (!userTouchedBank.salary) infSalary.value = String(defs.salary);
-  if (!userTouchedBank.rent) infRent.value = String(defs.rent);
-  if (!userTouchedBank.gas) infGas.value = defs.gas.toFixed(2);
-  if (!userTouchedBank.pizza) infPizza.value = defs.pizza.toFixed(2);
-  if (!userTouchedBank.movie) infMovie.value = defs.movie.toFixed(2);
+  if (!userTouchedBank.forward.salary) savedBankInputs.forward.salary = String(defs.salary);
+  if (!userTouchedBank.forward.rent) savedBankInputs.forward.rent = String(defs.rent);
+  if (!userTouchedBank.forward.gas) savedBankInputs.forward.gas = defs.gas.toFixed(2);
+  if (!userTouchedBank.forward.pizza) savedBankInputs.forward.pizza = defs.pizza.toFixed(2);
+  if (!userTouchedBank.forward.movie) savedBankInputs.forward.movie = defs.movie.toFixed(2);
+
+  if (bankMode === "forward") {
+    infSalary.value = savedBankInputs.forward.salary;
+    infRent.value = savedBankInputs.forward.rent;
+    infGas.value = savedBankInputs.forward.gas;
+    infPizza.value = savedBankInputs.forward.pizza;
+    infMovie.value = savedBankInputs.forward.movie;
+  }
   renderInflation();
 });
 
@@ -344,7 +457,8 @@ infYearSel.addEventListener("change", () => {
   [infMovie, "movie"],
 ].forEach(([el, key]) => {
   el.addEventListener("input", () => {
-    userTouchedBank[key] = true;
+    userTouchedBank[bankMode][key] = true;
+    savedBankInputs[bankMode][key] = el.value;
     renderInflation();
   });
 });
@@ -355,16 +469,17 @@ infForm.addEventListener("submit", (e) => {
 });
 
 function downloadInflationReceipt() {
-  const { year, mult, salary, rent, gas, pizza, movie } = getBankState();
+  const { mode, year, mult, info, salary, rent, gas, pizza, movie } = getBankState();
+  const isReverse = mode === "reverse";
   const pctUp = Math.round((mult - 1) * 100);
 
   const canvas = document.createElement("canvas");
   canvas.width = 680;
-  canvas.height = 920;
+  canvas.height = isReverse ? 1040 : 920;
   const ctx = canvas.getContext("2d");
 
-  // Warm Backdrop
-  ctx.fillStyle = "#e8dfd0";
+  // 1994 Emerald-Marble & Brass Backdrop
+  ctx.fillStyle = "#0f3a2c";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Paper Receipt Body with Serrated Top & Bottom Edges
@@ -375,9 +490,9 @@ function downloadInflationReceipt() {
   const tooth = 16;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 6;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 8;
   ctx.fillStyle = "#fffdf6";
   ctx.beginPath();
   ctx.moveTo(rx, topY + 10);
@@ -395,7 +510,7 @@ function downloadInflationReceipt() {
   ctx.restore();
 
   // Header
-  ctx.fillStyle = "#184e3c";
+  ctx.fillStyle = "#0f3a2c";
   ctx.textAlign = "center";
   ctx.font = "900 28px Consolas, 'Courier New', monospace";
   ctx.fillText("FIRST NATIONAL INFLATION BANK", canvas.width / 2, 108);
@@ -406,7 +521,11 @@ function downloadInflationReceipt() {
 
   ctx.fillStyle = "#8c2438";
   ctx.font = "bold 18px Consolas, 'Courier New', monospace";
-  ctx.fillText(`${year} vs. 2026 REALITY RECEIPT`, canvas.width / 2, 174);
+  ctx.fillText(
+    isReverse ? `2026 -> ${year} PAYCHECK TIME-TRAVEL RECEIPT` : `${year} -> 2026 REALITY RECEIPT`,
+    canvas.width / 2,
+    174
+  );
 
   // Dashed Rule Helper
   const drawDash = (y) => {
@@ -427,9 +546,13 @@ function downloadInflationReceipt() {
   ctx.fillStyle = "#22201d";
   ctx.font = "bold 16px Consolas, 'Courier New', monospace";
   ctx.textAlign = "left";
-  ctx.fillText(`BASE YEAR: ${year}`, 82, 228);
+  ctx.fillText(isReverse ? `TARGET YEAR: ${year}` : `BASE YEAR: ${year}`, 82, 228);
   ctx.textAlign = "right";
-  ctx.fillText(`US CPI FACTOR: ${mult.toFixed(2)}x (+${pctUp}%)`, canvas.width - 82, 228);
+  ctx.fillText(
+    isReverse ? `CPI DIVISOR: /${mult.toFixed(2)}x` : `US CPI FACTOR: ${mult.toFixed(2)}x (+${pctUp}%)`,
+    canvas.width - 82,
+    228
+  );
 
   drawDash(248);
 
@@ -439,21 +562,29 @@ function downloadInflationReceipt() {
   ctx.textAlign = "left";
   ctx.fillText("ITEM", 82, 282);
   ctx.textAlign = "right";
-  ctx.fillText(`${year} PRICE`, 418, 282);
-  ctx.fillText("2026 EQUIV.", canvas.width - 82, 282);
+  ctx.fillText(isReverse ? "2026 PRICE" : `${year} PRICE`, 418, 282);
+  ctx.fillText(isReverse ? `${year} EQUIV.` : "2026 EQUIV.", canvas.width - 82, 282);
 
   drawDash(298);
 
-  const items = [
-    ["ANNUAL SALARY", `$${Math.round(salary).toLocaleString()}`, `$${Math.round(salary * mult).toLocaleString()}`],
-    ["MONTHLY RENT", `$${Math.round(rent).toLocaleString()}`, `$${Math.round(rent * mult).toLocaleString()}`],
-    ["GALLON OF GAS", `$${gas.toFixed(2)}`, `$${(gas * mult).toFixed(2)}`],
-    ["LARGE PIZZA", `$${pizza.toFixed(2)}`, `$${(pizza * mult).toFixed(2)}`],
-    ["MOVIE TICKET", `$${movie.toFixed(2)}`, `$${(movie * mult).toFixed(2)}`],
-  ];
+  const items = isReverse
+    ? [
+        ["ANNUAL SALARY", `$${Math.round(salary).toLocaleString()}`, `$${Math.round(salary / mult).toLocaleString()}`],
+        ["MONTHLY RENT", `$${Math.round(rent).toLocaleString()}`, `$${Math.round(rent / mult).toLocaleString()}`],
+        ["GALLON OF GAS", `$${gas.toFixed(2)}`, `$${(gas / mult).toFixed(2)}`],
+        ["LARGE PIZZA", `$${pizza.toFixed(2)}`, `$${(pizza / mult).toFixed(2)}`],
+        ["MOVIE TICKET", `$${movie.toFixed(2)}`, `$${(movie / mult).toFixed(2)}`],
+      ]
+    : [
+        ["ANNUAL SALARY", `$${Math.round(salary).toLocaleString()}`, `$${Math.round(salary * mult).toLocaleString()}`],
+        ["MONTHLY RENT", `$${Math.round(rent).toLocaleString()}`, `$${Math.round(rent * mult).toLocaleString()}`],
+        ["GALLON OF GAS", `$${gas.toFixed(2)}`, `$${(gas * mult).toFixed(2)}`],
+        ["LARGE PIZZA", `$${pizza.toFixed(2)}`, `$${(pizza * mult).toFixed(2)}`],
+        ["MOVIE TICKET", `$${movie.toFixed(2)}`, `$${(movie * mult).toFixed(2)}`],
+      ];
 
   let y = 342;
-  items.forEach(([label, oldVal, newVal]) => {
+  items.forEach(([label, colA, colB]) => {
     ctx.fillStyle = "#22201d";
     ctx.font = "bold 19px Consolas, 'Courier New', monospace";
     ctx.textAlign = "left";
@@ -462,11 +593,11 @@ function downloadInflationReceipt() {
     ctx.fillStyle = "#5f5a50";
     ctx.font = "19px Consolas, 'Courier New', monospace";
     ctx.textAlign = "right";
-    ctx.fillText(oldVal, 418, y);
+    ctx.fillText(colA, 418, y);
 
-    ctx.fillStyle = "#184e3c";
+    ctx.fillStyle = "#0f3a2c";
     ctx.font = "900 20px Consolas, 'Courier New', monospace";
-    ctx.fillText(newVal, canvas.width - 82, y);
+    ctx.fillText(colB, canvas.width - 82, y);
     y += 52;
   });
 
@@ -474,30 +605,63 @@ function downloadInflationReceipt() {
 
   // Summary Box
   const sumY = y + 12;
-  ctx.fillStyle = "#f4ebd9";
+  ctx.fillStyle = "#eef6f1";
   ctx.fillRect(78, sumY, canvas.width - 156, 86);
-  ctx.strokeStyle = "#8c2438";
+  ctx.strokeStyle = "#0f3a2c";
   ctx.lineWidth = 2.5;
   ctx.strokeRect(78, sumY, canvas.width - 156, 86);
 
   ctx.fillStyle = "#8c2438";
   ctx.textAlign = "center";
   ctx.font = "bold 17px Consolas, 'Courier New', monospace";
-  ctx.fillText(`$100.00 OF ${year} PURCHASING POWER`, canvas.width / 2, sumY + 34);
+  ctx.fillText(
+    isReverse ? "$100.00 OF 2026 PAYCHECK" : `$100.00 OF ${year} PURCHASING POWER`,
+    canvas.width / 2,
+    sumY + 34
+  );
+  ctx.fillStyle = "#0f3a2c";
   ctx.font = "900 30px Consolas, 'Courier New', monospace";
-  ctx.fillText(`EQUALS $${(100 * mult).toFixed(2)} IN 2026`, canvas.width / 2, sumY + 70);
+  ctx.fillText(
+    isReverse ? `FELT LIKE $${(100 / mult).toFixed(2)} IN ${year}` : `EQUALS $${(100 * mult).toFixed(2)} IN 2026`,
+    canvas.width / 2,
+    sumY + 70
+  );
+
+  let footY = sumY + 126;
+
+  // Optional 199X Lifestyle Verdict Box in Reverse Mode
+  if (isReverse) {
+    const verdictBoxY = sumY + 102;
+    const verdictText = getReverseVerdict(year, salary, mult, info);
+    ctx.fillStyle = "#fcf8ec";
+    ctx.fillRect(78, verdictBoxY, canvas.width - 156, 102);
+    ctx.strokeStyle = "#c8a24b";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(78, verdictBoxY, canvas.width - 156, 102);
+
+    ctx.fillStyle = "#8c5a08";
+    ctx.textAlign = "center";
+    ctx.font = "900 14px Consolas, 'Courier New', monospace";
+    ctx.fillText(`${year} LIFESTYLE VERDICT`, canvas.width / 2, verdictBoxY + 24);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 14.5px Consolas, 'Courier New', monospace";
+    wrapCanvasText(ctx, verdictText, canvas.width / 2, verdictBoxY + 48, canvas.width - 196, 20, "center");
+    footY = verdictBoxY + 132;
+  }
 
   // Stamp & Cross-Sell Footnote
   ctx.fillStyle = "#22201d";
+  ctx.textAlign = "center";
   ctx.font = "bold 15px Consolas, 'Courier New', monospace";
-  ctx.fillText("TELLER #04: APPROVED  |  KEEP THIS RECEIPT", canvas.width / 2, sumY + 126);
+  ctx.fillText("TELLER #04: APPROVED  |  KEEP THIS RECEIPT", canvas.width / 2, footY);
   ctx.fillStyle = "#5f5a50";
   ctx.font = "14px Consolas, 'Courier New', monospace";
-  ctx.fillText("Kids Money Smarts: FlannelFinanceClub.com ($29)", canvas.width / 2, sumY + 154);
-  ctx.fillText("Free Cash Flow Tools: suite.gainescapitalbooks.com", canvas.width / 2, sumY + 178);
+  ctx.fillText("Kids Money Smarts: FlannelFinanceClub.com ($29)", canvas.width / 2, footY + 28);
+  ctx.fillText("Free Cash Flow Tools: suite.gainescapitalbooks.com", canvas.width / 2, footY + 52);
 
   // Retro Receipt Barcode
-  const barY = sumY + 202;
+  const barY = footY + 76;
   const pattern = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 2, 1, 2, 3, 1, 4];
   let bx = 178;
   ctx.fillStyle = "#1a1816";
@@ -513,7 +677,9 @@ function downloadInflationReceipt() {
   ctx.fillText(`0 19940 ${year}0 20265  |  LAZYENT.COM`, canvas.width / 2, barY + 64);
 
   const link = document.createElement("a");
-  link.download = `inflation-receipt-${year}-vs-2026.png`;
+  link.download = isReverse
+    ? `inflation-receipt-2026-to-${year}.png`
+    : `inflation-receipt-${year}-to-2026.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
@@ -549,33 +715,45 @@ function renderPartyYear(yr) {
 
   partyOutputEl.innerHTML = `
     <div class="party-grid">
-      <div class="party-card">
-        <h3>${yr} SOUNDTRACK</h3>
-        <p>Top Track: <strong>${d.song}</strong></p>
-        <p>TV Hit: <strong>${d.tvShow}</strong></p>
-        <a class="btn-outline btn-sm no-print" href="${spotifyUrl}" target="_blank" rel="noopener">Open ${yr} Hits on Spotify &rarr;</a>
+      <div class="party-card party-card-magenta">
+        <div class="cassette-label-strip"><span>SIDE A &bull; MIXTAPE</span><span>90 MIN</span></div>
+        <div class="party-card-body">
+          <h3>${yr} SOUNDTRACK</h3>
+          <p>Top Track: <strong>${d.song}</strong></p>
+          <p>TV Hit: <strong>${d.tvShow}</strong></p>
+          <a class="btn-outline btn-sm no-print" href="${spotifyUrl}" target="_blank" rel="noopener">Open ${yr} Hits on Spotify &rarr;</a>
+        </div>
       </div>
-      <div class="party-card">
-        <h3>3 VHS MOVIES</h3>
-        <ul>${d.movies.map((m) => `<li>${m}</li>`).join("")}</ul>
+      <div class="party-card party-card-teal">
+        <div class="cassette-label-strip"><span>SIDE B &bull; VHS STACK</span><span>HI-FI</span></div>
+        <div class="party-card-body">
+          <h3>3 VHS MOVIES</h3>
+          <ul>${d.movies.map((m) => `<li>${m}</li>`).join("")}</ul>
+        </div>
       </div>
-      <div class="party-card">
-        <h3>90s SNACK TABLE</h3>
-        <ul>${d.snacks
-          .map(
-            (s) =>
-              `<li><a class="party-snack-link" href="${amzUrl(s + " 90s snack")}" target="_blank" rel="noopener">${s}</a></li>`
-          )
-          .join("")}</ul>
+      <div class="party-card party-card-amber">
+        <div class="cassette-label-strip"><span>CONCESSION &bull; SNACKS</span><span>FRESH</span></div>
+        <div class="party-card-body">
+          <h3>90s SNACK TABLE</h3>
+          <ul>${d.snacks
+            .map(
+              (s) =>
+                `<li><a class="party-snack-link" href="${amzUrl(s + " 90s snack")}" target="_blank" rel="noopener">${s}</a></li>`
+            )
+            .join("")}</ul>
+        </div>
       </div>
-      <div class="party-card">
-        <h3>${yr} HOUSE RULES &amp; FACTS</h3>
-        <ul>
-          <li>Avg gas price in ${yr}: <strong>${d.gas}/gal</strong></li>
-          <li>Avg movie ticket: <strong>${d.ticket}</strong></li>
-          <li>#1 Box Office hit: <strong>${d.movie}</strong></li>
-          <li>Rule: Phones in a basket for 60 minutes.</li>
-        </ul>
+      <div class="party-card party-card-violet">
+        <div class="cassette-label-strip"><span>PARTY FLYER &bull; RULES</span><span>${yr}</span></div>
+        <div class="party-card-body">
+          <h3>${yr} HOUSE RULES &amp; FACTS</h3>
+          <ul>
+            <li>Avg gas price in ${yr}: <strong>${d.gas}/gal</strong></li>
+            <li>Avg movie ticket: <strong>${d.ticket}</strong></li>
+            <li>#1 Box Office hit: <strong>${d.movie}</strong></li>
+            <li>Rule: Phones in a basket for 60 minutes.</li>
+          </ul>
+        </div>
       </div>
     </div>
 
@@ -939,13 +1117,15 @@ document.getElementById("btn-kiosk-download").addEventListener("click", () => {
 renderKioskPoster();
 
 // =========================================================================
-// 6. SUITE 105: PARODY RETAIL WING (6 STORES x 4 ITEMS = 24 AMAZON LINKS)
+// 6. SUITE 105: THE CONCOURSE SHOPS (6 GTA-STYLE STOREFRONTS x 4 ITEMS)
 // =========================================================================
 const PARODY_STORES = [
   {
     slug: "brokebuster",
     suite: "SUITE 105A",
-    name: "Broke-Buster Retro Media",
+    badge: "VHS & MOVIE RENTALS",
+    name: "BROKE-BUSTER VIDEO",
+    slogan: "MAKE IT A BROKE-BUSTER NIGHT",
     desc: "Be kind, please rewind. Classic 90s box sets, VHS decor, and Friday night movie gear.",
     items: [
       ["90s Classic Movie Blu-ray Box Sets", "90s movie collection blu ray box set"],
@@ -957,8 +1137,10 @@ const PARODY_STORES = [
   {
     slug: "radioshackled",
     suite: "SUITE 105B",
-    name: "RadioShackled Electronics",
-    desc: "We still ask for your zip code at checkout. Pocket retro handhelds, cassette decks, and desk tech.",
+    badge: "PARTS & AUDIO TECH",
+    name: "RADIOSHACKLED",
+    slogan: "YOU'VE GOT QUESTIONS, WE NEED YOUR ZIP CODE",
+    desc: "We still ask for your phone number for a pack of AA batteries. Pocket handhelds, cassette decks, and desk tech.",
     items: [
       ["Retro Handheld Game Consoles", "anbernic retro handheld game console"],
       ["Portable Cassette Tape Players", "portable cassette tape player walkman style"],
@@ -969,8 +1151,10 @@ const PARODY_STORES = [
   {
     slug: "kbish",
     suite: "SUITE 105C",
-    name: "KB-ish Toy Vault",
-    desc: "Stacked to the ceiling with board games, keychain pets, and living-room trivia classics.",
+    badge: "TOYS & BOARD GAMES",
+    name: "KB-ISH TOY VAULT",
+    slogan: "STACKED TO THE DROP-CEILING TILES",
+    desc: "Barking mechanical dogs by the entrance, board games, keychain pets, and living-room trivia classics.",
     items: [
       ["Classic 90s Family Board Games", "classic 90s board games family"],
       ["Tamagotchi Original Digital Pets", "tamagotchi original 90s"],
@@ -981,8 +1165,10 @@ const PARODY_STORES = [
   {
     slug: "samscds",
     suite: "SUITE 105E",
-    name: "Sam's Slightly Used CDs",
-    desc: "12 CDs for a penny (plus shipping). Vinyl reissues, CD binders, and retro boomboxes.",
+    badge: "MUSIC & LISTENING BOOTHS",
+    name: "SAM'S SLIGHTLY USED CDs",
+    slogan: "12 DISCS FOR A PENNY (PLUS SHIPPING)",
+    desc: "Plastic security cases and headphone listening stations. Vinyl reissues, CD binders, and retro boomboxes.",
     items: [
       ["90s Rock & Grunge Greatest Hits Vinyl", "90s grunge rock greatest hits vinyl record"],
       ["Portable Retro CD Boombox Player", "retro portable cd player boombox bluetooth"],
@@ -993,8 +1179,10 @@ const PARODY_STORES = [
   {
     slug: "hotishtopic",
     suite: "SUITE 105F",
-    name: "Hot-ish Topic Apparel",
-    desc: "Flannel shirts, windbreakers, band tees, and neon 90s throwback accessories.",
+    badge: "ALT-MALL APPAREL",
+    name: "HOT-ISH TOPIC",
+    slogan: "ALL ABOUT THE FLANNEL & BAND TEES",
+    desc: "Dim lighting, loud guitars, wallet chains, heavyweight flannel shirts, windbreakers, and throwback gear.",
     items: [
       ["Heavyweight 90s Grunge Flannel Shirts", "mens heavyweight flannel shirt 90s grunge"],
       ["Retro 90s Colorblock Windbreaker Jacket", "90s retro colorblock windbreaker jacket"],
@@ -1005,8 +1193,10 @@ const PARODY_STORES = [
   {
     slug: "foodcourt",
     suite: "SUITE 105D",
-    name: "Food Court Snack Bar",
-    desc: "Orange smoothies, Mall Pretzel vibes, and giant 90s candy variety boxes shipped right to your door.",
+    badge: "SNACKS & SWEETS",
+    name: "FOOD COURT SNACK BAR",
+    slogan: "HOT PRETZELS, FROSTY WHIPS & 90s CANDY",
+    desc: "Orange smoothies, giant mall pretzel vibes, and overflowing 90s candy boxes shipped straight to your door.",
     items: [
       ["90s Retro Candy Nostalgia Gift Box", "90s retro candy gift box"],
       ["Dunkaroos & Throwback Snack Variety Pack", "90s throwback snacks variety pack"],
@@ -1018,21 +1208,33 @@ const PARODY_STORES = [
 
 document.getElementById("retail-grid").innerHTML = PARODY_STORES.map(
   (s) => `
-    <div class="retail-card" id="shop-${s.slug}" data-shop-card="${s.slug}">
-      <span class="retail-suite-tag">${s.suite}</span>
-      <h3>${s.name}</h3>
-      <p>${s.desc}</p>
-      <div class="retail-links">
-        ${s.items
-          .map(([label, q]) => `<a href="${amzUrl(q)}" target="_blank" rel="noopener">${label} &rarr;</a>`)
-          .join("")}
+    <article class="retail-card storefront-${s.slug}" id="shop-${s.slug}" data-shop-card="${s.slug}">
+      <div class="storefront-awning" aria-hidden="true"></div>
+      <div class="storefront-marquee">
+        <div class="storefront-meta-row">
+          <span class="retail-suite-tag">${s.suite}</span>
+          <span class="storefront-dept">${s.badge}</span>
+        </div>
+        <h3 class="storefront-logo">${s.name}</h3>
+        <span class="storefront-slogan">${s.slogan}</span>
       </div>
-    </div>
+      <div class="storefront-window">
+        <p>${s.desc}</p>
+        <div class="retail-links">
+          ${s.items
+            .map(
+              ([label, q]) =>
+                `<a href="${amzUrl(q)}" target="_blank" rel="noopener"><span class="retail-item-label">${label}</span><span class="retail-shop-pill">Shop &rarr;</span></a>`
+            )
+            .join("")}
+        </div>
+      </div>
+    </article>
   `
 ).join("");
 
 // =========================================================================
-// 7. 2 CLICKABLE 1994 WALL PAYPHONES (WEB AUDIO DIAL-TONE + DTMF + MODAL)
+// 7. 2 CLICKABLE 1994 WALL PAYPHONES (WEB AUDIO DIAL-TONE + DTMF + 30 GAGS)
 // =========================================================================
 const PAYPHONE_LINES = {
   west: {
@@ -1044,6 +1246,16 @@ const PAYPHONE_LINES = {
       "DIAL-UP MODEM: *BEEEE-DOOOO-KSHHHHHH-BZZZZZT* ... Your little sister just picked up the kitchen extension.",
       "MOM: Be home by 10:00 PM. If I have to drive the minivan back to Sunrise Plaza, you are grounded until Easter.",
       "ARCADE KID: Dude, somebody just put their quarter up on the Tapper bezel. Get back over here before you lose next game!",
+      "COLLECT CALL: Will you accept a collect call from... 'WeHadABabyItsABoy'? Press 1 to accept or hang up to avoid long-distance fees.",
+      "TIMBER REWIND POLICE: Friendly reminder from Suite 101: returning Speed unrewound triggers an automatic $1.00 rewind penalty.",
+      "94.5 THE ROCK FM: Congratulations, you are caller #8! So close! Caller #9 wins two lawn seats to Hootie & the Blowfish!",
+      "YOUR DAD: Why did you page me 911? If nobody is bleeding and the car is not on fire, never use 911 on my beeper again.",
+      "COLUMBIA HOUSE COLLECTIONS: You ordered 12 CDs for one penny in March and still owe us 6 full-price clubs. Please hold.",
+      "BLOCKBUSTER RIVAL: Hey, stop hanging out at Timber's Video Palace! Okay fine, their arcade is way better, we admit it.",
+      "DIAL-UP AOL VOICE: *DING!* Welcome! You've got mail! Just kidding, you spent 14 minutes downloading one JPEG of a sports car.",
+      "PRANK CALLER: Hello, do you have Prince Albert in a can? Wait, why can I hear skee-ball machines behind you?",
+      "BEST FRIEND'S ANSWERING MACHINE: *BEEP!* Hey, leave a message after the tone. If this is Matt, bring over GoldenEye and two extra controllers.",
+      "MOM CURFEW WARNING #2: It is 9:47 PM. Your brother is already eating the last Bagel Bites. Get to the South Entrance now!",
     ],
   },
   east: {
@@ -1055,6 +1267,16 @@ const PAYPHONE_LINES = {
       "MOVIE PHONE: Hello and welcome to Sunrise Plaza Movie Line! Press 1 for Speed, press 2 for Forrest Gump, or stay on the line.",
       "FOOD COURT PAGER: Your giant cinnamon pretzel order is up! Please stop feeding quarters to the Center Court fountain.",
       "PRANK CALLER: Hey, is your refrigerator running? Never mind, you are calling from a mall wall payphone in 1994. Nice try.",
+      "RADIOSHACKLED CALLBACK: Hi, you bought two AAA batteries twenty minutes ago and forgot to give us your zip code and street address.",
+      "MALL SECURITY ALERT: Whoever is doing kickflips down the North Escalator in Jnco jeans, please report to the Center Court bench.",
+      "KISS 107.9 REQUEST LINE: You're caller #9! Wait... no, sorry, static on the line! Call back after Ace of Base finishes!",
+      "BEEPER DISPATCH: Incoming numeric page from 555-0194: '143 823 411'. Translation: Meet me by the Orange Smoothie stand right now.",
+      "FIRST NATIONAL TELLER #04: Your check for $18.42 cleared, and yes, a gallon of gas really is still $1.15 outside.",
+      "FOOD COURT SBARRO COUNTER: Order #47, your pepperoni slice the size of a hubcap is getting cold under the heat lamp!",
+      "HOMEWORK HOTLINE: Press 1 for algebra, press 2 for state capitals, or press 3 if you forgot your textbook in your locker again.",
+      "PRANK CALLER #2: Hey, is Seymour there? Last name Butts? Tell him his Tamagotchi is beeping in the Food Court.",
+      "SCHOOL SNOW-DAY LINE: All buses are running on normal schedule tomorrow. Put the sled back in the garage and finish your book report.",
+      "MALL CLOSING ANNOUNCEMENT: Sunrise Plaza closes in 15 minutes. Please collect your Pogs, slammers, and windbreakers before exiting.",
     ],
   },
 };
@@ -1129,7 +1351,7 @@ function openPayphoneModal(wing) {
   payphoneIndices[activePayphoneWing] = idx + 1;
 
   payphoneLocEl.textContent = bank.location;
-  payphoneTitleEl.textContent = bank.title;
+  payphoneTitleEl.textContent = `${bank.title} (CALL ${idx + 1}/${bank.gags.length})`;
   payphoneMsgEl.textContent = bank.gags[idx];
   payphoneModal.classList.remove("hidden");
   playPayphoneRingSequence();

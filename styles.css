@@ -294,26 +294,50 @@ body {
 
 .map-payphone {
   cursor: pointer;
-  transition: filter 0.16s ease;
+  transition: filter 0.16s ease, transform 0.16s ease;
 }
 
 .map-payphone:hover,
 .map-payphone:focus-visible {
-  filter: brightness(1.18) drop-shadow(0 0 6px rgba(255, 210, 76, 0.8));
+  filter: brightness(1.16) drop-shadow(0 0 7px rgba(255, 210, 76, 0.85));
   outline: none;
+}
+
+.payphone-pulse-ring {
+  fill: rgba(37, 99, 235, 0.16);
+  stroke: #fbbf24;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: payphonePulse 2.3s ease-out infinite;
+}
+
+@keyframes payphonePulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.36);
+    opacity: 0.18;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
 }
 
 .map-phone-top {
   fill: #ffd24c;
-  font-size: 10.5px;
+  font-size: 9px;
   font-weight: 900;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.7px;
 }
 
 .map-phone-sub {
   fill: #ffffff;
-  font-size: 8.5px;
-  font-weight: 700;
+  font-size: 7.5px;
+  font-weight: 800;
   letter-spacing: 0.5px;
 }
 
@@ -1147,6 +1171,8 @@ body {
    ACTIVE ARCADE PLAYFIELD HOUSING
    ========================================================================== */
 .arcade-box {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(180deg, #131a2e 0%, #0d1222 100%);
   color: #f8fafc;
   border: 2px solid var(--brass);
@@ -1367,13 +1393,35 @@ body {
   user-select: none;
 }
 
-/* 1994 Arcade Change Machine Modal */
-.change-machine {
-  margin-top: 16px;
-  background: #0c1222;
+/* 1994 Arcade Change Machine Bottom Slide-Up Drawer */
+@keyframes changeFlyUp {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.change-machine,
+#change-machine-modal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  margin: 0;
+  background: linear-gradient(180deg, #11182c 0%, #0a0f1d 100%);
   border: 2px solid var(--brass);
-  border-radius: 12px;
-  padding: 20px;
+  border-bottom: none;
+  border-radius: 14px 14px 8px 8px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.85);
+  animation: changeFlyUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  max-height: 92%;
+  overflow-y: auto;
 }
 
 .change-head h3 {
@@ -1449,8 +1497,95 @@ body {
 }
 
 /* ==========================================================================
-   SUITE 102: FORMS & INFLATION RECEIPTS
+   SUITE 102: FIRST NATIONAL INFLATION BANK (1994 EMERALD-MARBLE & BRASS)
    ========================================================================== */
+.bank-hero-banner {
+  position: relative;
+  border: 2.5px solid var(--brass);
+  border-bottom: 3px solid #e3c16d;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  background: #0f3a2c;
+  box-shadow: 0 8px 24px rgba(9, 32, 24, 0.25);
+}
+
+.bank-hero-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.bank-branch-shell {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(45, 134, 102, 0.28) 0%, transparent 52%),
+    radial-gradient(ellipse at 82% 85%, rgba(200, 162, 75, 0.16) 0%, transparent 48%),
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 3px,
+      transparent 3px,
+      transparent 28px
+    ),
+    linear-gradient(160deg, #0f3a2c 0%, #0b2d22 52%, #08231a 100%);
+  border: 2.5px solid var(--brass);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 24px 24px 28px;
+  box-shadow:
+    inset 0 0 0 1px rgba(227, 193, 109, 0.24),
+    0 16px 34px rgba(9, 32, 24, 0.22);
+}
+
+.bank-panel-head {
+  border-bottom: 1.5px solid rgba(200, 162, 75, 0.42);
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+}
+
+.bank-kicker {
+  color: #e3c16d;
+}
+
+.bank-panel-head h2 {
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.bank-panel-head p {
+  color: #cfe4db;
+}
+
+.bank-fdic-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f1d385 0%, #c8a24b 55%, #9f7929 100%);
+  color: #161005;
+  border: 1.5px solid #fff0be;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.bank-fdic-plaque span {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.bank-fdic-plaque strong {
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.8px;
+}
+
 .two-col {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
@@ -1465,6 +1600,125 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* Green-Tinted 1994 Bank Deposit Slip */
+.bank-deposit-slip {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(15, 58, 44, 0.03) 0px,
+      rgba(15, 58, 44, 0.03) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    linear-gradient(180deg, #eff8f3 0%, #e4f2ea 100%);
+  border: 2px solid var(--brass);
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 58, 44, 0.14),
+    0 12px 26px rgba(0, 0, 0, 0.28);
+  padding: 0 20px 20px;
+  overflow: hidden;
+}
+
+.bank-slip-banner {
+  margin: 0 -20px 4px;
+  padding: 10px 18px;
+  background: linear-gradient(90deg, #134a38 0%, #0f3a2c 100%);
+  border-bottom: 2px solid var(--brass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  color: #f3d78a;
+}
+
+/* 2-Way Direction Toggle */
+.bank-dir-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: rgba(15, 58, 44, 0.09);
+  padding: 6px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(15, 58, 44, 0.22);
+}
+
+@media (max-width: 560px) {
+  .bank-dir-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bank-dir-tab {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(15, 58, 44, 0.2);
+  background: #ffffff;
+  color: #13392c;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.bank-dir-tab:hover {
+  border-color: #0f3a2c;
+  transform: translateY(-1px);
+}
+
+.bank-dir-tab.active {
+  background: linear-gradient(135deg, #134b39 0%, #0c2f24 100%);
+  border-color: var(--brass-bright);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(10, 42, 31, 0.32);
+}
+
+.bank-dir-pill {
+  display: inline-block;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(15, 58, 44, 0.12);
+  color: #0f3a2c;
+}
+
+.bank-dir-tab.active .bank-dir-pill {
+  background: linear-gradient(135deg, #f1d385 0%, #c8a24b 100%);
+  color: #161005;
+}
+
+.bank-dir-copy {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bank-deposit-slip label {
+  color: #0f3a2c;
+}
+
+.bank-deposit-slip input,
+.bank-deposit-slip select {
+  border-color: #8cb4a4;
+  background: #ffffff;
+}
+
+.bank-deposit-slip input:focus,
+.bank-deposit-slip select:focus {
+  border-color: #0f3a2c;
+  box-shadow: 0 0 0 3px rgba(15, 58, 44, 0.18);
 }
 
 .card-form label {
@@ -1505,23 +1759,90 @@ body {
   flex: 1 1 180px;
 }
 
-.receipt-box {
-  background: #ffffff;
-  border: 1.5px dashed #94a3b8;
+/* Recessed ATM Thermal Receipt Dispenser */
+.bank-atm-station {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1a2420 0%, #101815 100%);
+  border: 2px solid var(--brass);
   border-radius: 12px;
-  padding: 20px;
+  padding: 14px 16px 18px;
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.65),
+    0 12px 26px rgba(0, 0, 0, 0.3);
+}
+
+.bank-atm-slot-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: -6px;
+  position: relative;
+  z-index: 2;
+}
+
+.atm-led {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399, 0 0 4px #a7f3d0;
+}
+
+.atm-label {
   font-family: Consolas, monospace;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #e3c16d;
+}
+
+.bank-atm-slit {
+  width: 100%;
+  height: 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #050807 0%, #0d1411 65%, #2b3832 100%);
+  border: 1.5px solid #495d54;
+  box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.95);
+}
+
+.receipt-box {
+  position: relative;
+  z-index: 1;
+  width: 96%;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #f3efe3 0%, #fffdf6 14%, #fffdf6 100%);
+  border: 1.5px dashed #9c927d;
+  border-top: 3px solid #0b120f;
+  border-radius: 0 0 10px 10px;
+  padding: 20px 18px 18px;
+  font-family: Consolas, monospace;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
 }
 
 .receipt-header {
-  border-bottom: 1.5px dashed #94a3b8;
+  border-bottom: 1.5px dashed #8a806b;
   padding-bottom: 10px;
   margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: var(--midnight);
+  color: #0f3a2c;
+}
+
+.receipt-header strong {
+  font-size: 15px;
+  letter-spacing: 0.6px;
+}
+
+.receipt-header span {
+  font-size: 12px;
+  color: #7c2033;
+  font-weight: 800;
 }
 
 .receipt-lines {
@@ -1536,10 +1857,15 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  color: #1e293b;
+}
+
+.receipt-row strong {
+  color: #0f3a2c;
 }
 
 .receipt-divider {
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px dashed #b9b09a;
   margin: 6px 0;
 }
 
@@ -1547,6 +1873,42 @@ body {
   font-weight: 900;
   color: var(--burgundy);
   padding-top: 4px;
+  font-size: 14px;
+}
+
+.receipt-row-total strong {
+  color: var(--burgundy);
+}
+
+.receipt-verdict {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fbf4df 0%, #f5ebd0 100%);
+  border: 1.5px solid var(--brass);
+  border-left: 4px solid #0f3a2c;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.receipt-verdict-lbl {
+  display: inline-block;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: #0f3a2c;
+  background: #e3c16d;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.receipt-verdict p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #16241e;
 }
 
 .cross-sell-stack {
@@ -1560,7 +1922,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: linear-gradient(135deg, #0f3d42 0%, #16243b 100%);
+  background: linear-gradient(135deg, #0f3a2c 0%, #16243b 100%);
   color: #ffffff;
   padding: 13px 14px;
   border-radius: 9px;
@@ -1571,7 +1933,7 @@ body {
 
 .cross-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
 }
 
 .cross-card span {
@@ -1580,83 +1942,171 @@ body {
 }
 
 /* ==========================================================================
-   SUITE 103: 199X HOUSE PARTY DESK
+   SUITE 103: 199X HOUSE PARTY DESK (1994 FLYER / CASSETTE-MIXTAPE FACELIFT)
    ========================================================================== */
+.party-flyer-shell {
+  background:
+    radial-gradient(circle at 92% 6%, rgba(217, 27, 122, 0.11) 0%, transparent 38%),
+    radial-gradient(circle at 8% 88%, rgba(8, 145, 178, 0.11) 0%, transparent 40%),
+    linear-gradient(180deg, #fffdf9 0%, #f8f5ff 100%);
+  border: 2.5px solid #1e293b;
+  border-top: 8px solid #d91b7a;
+  border-radius: 14px;
+  padding: 22px 24px 26px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.party-panel-head {
+  border-bottom: 2px dashed rgba(30, 41, 59, 0.18);
+}
+
+.party-kicker {
+  display: inline-block;
+  background: linear-gradient(90deg, #d91b7a 0%, #0891b2 100%);
+  color: #ffffff;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 1.4px;
+  margin-bottom: 7px;
+}
+
 .year-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: 9px;
+  margin-bottom: 20px;
 }
 
 .year-btn {
-  background: var(--surface-soft);
-  color: var(--ink);
-  border: 1.5px solid var(--border);
+  background: #ffffff;
+  color: #161d2f;
+  border: 2px solid #1e293b;
   border-radius: 8px;
-  padding: 8px 14px;
-  font-weight: 800;
+  padding: 9px 15px;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  box-shadow: 3px 3px 0 #1e293b;
+  transition: transform 0.12s ease, background-color 0.14s ease, color 0.14s ease, box-shadow 0.12s ease;
 }
 
 .year-btn:hover {
-  border-color: var(--pacific);
-  background: #ffffff;
+  background: #fef3c7;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1e293b;
 }
 
 .year-btn.active {
-  background: var(--burgundy);
-  border-color: var(--burgundy);
+  background: linear-gradient(135deg, #d91b7a 0%, #ec4899 100%);
+  border-color: #1e293b;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(154, 36, 64, 0.24);
+  box-shadow: 3px 3px 0 #f59e0b;
+  transform: translate(-1px, -1px);
 }
 
 .party-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 16px;
 }
 
 .party-card {
-  background: var(--surface-soft);
-  border: 1.5px solid var(--border-soft);
+  background: #ffffff;
+  border: 2px solid #1e293b;
   border-radius: 12px;
-  padding: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.14);
+}
+
+.cassette-label-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 13px;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffffff;
+  border-bottom: 2px solid #1e293b;
+}
+
+.party-card-magenta .cassette-label-strip {
+  background: linear-gradient(90deg, #d91b7a 0%, #f43f5e 100%);
+}
+
+.party-card-teal .cassette-label-strip {
+  background: linear-gradient(90deg, #0891b2 0%, #14b8a6 100%);
+}
+
+.party-card-amber .cassette-label-strip {
+  background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+  color: #161005;
+}
+
+.party-card-violet .cassette-label-strip {
+  background: linear-gradient(90deg, #6d28d9 0%, #4f46e5 100%);
+}
+
+.party-card-body {
+  padding: 15px 16px 17px;
+  flex: 1;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.035) 0px,
+      rgba(15, 23, 42, 0.035) 1px,
+      transparent 1px,
+      transparent 24px
+    ),
+    #fffefa;
 }
 
 .party-card h3 {
-  margin: 0 0 9px;
-  font-size: 12.5px;
-  letter-spacing: 1.1px;
-  color: var(--burgundy);
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  color: #161d2f;
+}
+
+.party-card-body p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink);
 }
 
 .party-card ul {
   margin: 0;
   padding-left: 18px;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--ink);
 }
 
 .party-snack-link {
-  color: var(--teal);
-  font-weight: 700;
+  color: #0e7490;
+  font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .party-snack-link:hover {
-  color: var(--pacific);
+  color: #d91b7a;
 }
 
 .party-trivia-section {
-  margin-top: 18px;
-  background: var(--surface-soft);
-  border: 1.5px solid var(--border-soft);
+  margin-top: 20px;
+  background: #ffffff;
+  border: 2px solid #1e293b;
+  border-top: 5px solid #0891b2;
   border-radius: 12px;
-  padding: 18px;
+  padding: 18px 20px;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.12);
 }
 
 .party-trivia-head {
@@ -1670,9 +2120,10 @@ body {
 
 .party-trivia-head h3 {
   margin: 0;
-  font-size: 14px;
-  letter-spacing: 1.2px;
-  color: var(--burgundy);
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  color: #0e7490;
 }
 
 .btn-sm {
@@ -1687,8 +2138,8 @@ body {
 }
 
 .trivia-item {
-  background: #ffffff;
-  border: 1px solid var(--border-soft);
+  background: #fdfcff;
+  border: 1.5px solid #cbd5e1;
   border-radius: 9px;
   padding: 13px;
   display: flex;
@@ -1705,21 +2156,22 @@ body {
 
 .trivia-num {
   display: inline-block;
-  background: var(--burgundy);
+  background: #d91b7a;
   color: #ffffff;
-  font-size: 10px;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
   font-weight: 900;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
-  margin-right: 6px;
+  margin-right: 7px;
   vertical-align: middle;
 }
 
 .trivia-toggle {
   align-self: flex-start;
   background: #ffffff;
-  color: var(--pacific);
-  border: 1.5px solid var(--pacific);
+  color: #0e7490;
+  border: 1.5px solid #0e7490;
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12px;
@@ -1728,58 +2180,120 @@ body {
 }
 
 .trivia-toggle:hover {
-  background: var(--pacific);
+  background: #0e7490;
   color: #ffffff;
 }
 
 .trivia-answer {
   font-size: 13px;
   font-weight: 700;
-  color: var(--pacific);
+  color: #0f3a2c;
   background: #ecfdf5;
-  border-left: 3px solid var(--hunter);
+  border-left: 3px solid #10b981;
   padding: 7px 10px;
   border-radius: 5px;
 }
 
-.spp-trivia-card {
-  margin-top: 18px;
-  background: linear-gradient(135deg, #0f3d42 0%, #16243b 100%);
+/* National Live Group Trivia Teaser Card */
+.live-trivia-card {
+  margin-top: 20px;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(217, 27, 122, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(20, 184, 166, 0.28) 0%, transparent 45%),
+    linear-gradient(135deg, #13192d 0%, #1c1b3a 55%, #0f2c38 100%);
   color: #f8fafc;
-  border: 2px solid var(--brass);
-  border-radius: 12px;
-  padding: 20px 22px;
+  border: 2.5px solid #f59e0b;
+  border-radius: 13px;
+  padding: 22px 24px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
 }
 
-.spp-badge {
+.live-trivia-copy {
+  flex: 1 1 380px;
+}
+
+.live-trivia-badge {
   display: inline-block;
-  background: var(--brass-bright);
-  color: #13202a;
-  font-size: 10px;
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+  color: #161005;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
   font-weight: 900;
   letter-spacing: 1.2px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
-.spp-trivia-card h3 {
-  margin: 0 0 4px;
-  font-size: 18px;
+.live-trivia-card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
   color: #ffffff;
+  letter-spacing: 0.2px;
 }
 
-.spp-trivia-card p {
+.live-trivia-card p {
   margin: 0;
-  font-size: 13.5px;
-  color: #cbdce0;
+  font-size: 14px;
+  color: #dbe7f3;
   max-width: 620px;
-  line-height: 1.48;
+  line-height: 1.5;
+}
+
+.live-trivia-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.live-trivia-specs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.live-trivia-specs span {
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fef3c7;
+}
+
+.live-trivia-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ec4899 0%, #d91b7a 100%);
+  color: #ffffff;
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  border: 1.5px solid #fbcfe8;
+  box-shadow: 0 0 18px rgba(217, 27, 122, 0.5);
+}
+
+@media (max-width: 680px) {
+  .live-trivia-meta {
+    align-items: flex-start;
+  }
+  .live-trivia-specs {
+    justify-content: flex-start;
+  }
 }
 
 /* ==========================================================================
@@ -1807,84 +2321,427 @@ body {
 }
 
 /* ==========================================================================
-   SUITE 105: PARODY RETAIL WING
+   SUITE 105: THE CONCOURSE SHOPS (GTA-STYLE 1990s MALL STOREFRONTS)
    ========================================================================== */
 .retail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 22px;
 }
 
 .retail-card {
-  background: var(--surface-soft);
-  border: 1.5px solid var(--border-soft);
-  border-radius: 12px;
-  padding: 18px;
+  --shop-accent: #0e7482;
+  --shop-accent-bg: #f0f9fa;
+  background: #ffffff;
+  border: 2px solid #1e293b;
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .retail-card:hover {
-  border-color: var(--border);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.15);
+}
+
+/* Striped Mall Awning Top Trim */
+.storefront-awning {
+  height: 18px;
+  width: 100%;
+  border-bottom: 3px solid #111827;
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.25);
+  background: repeating-linear-gradient(
+    90deg,
+    #0e7482 0px,
+    #0e7482 18px,
+    #ffffff 18px,
+    #ffffff 36px
+  );
+}
+
+/* Illuminated Storefront Fascia Marquee */
+.storefront-marquee {
+  padding: 15px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 3px solid #111827;
+  position: relative;
+}
+
+.storefront-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
 .retail-suite-tag {
   display: inline-block;
-  align-self: flex-start;
-  background: var(--teal);
+  background: rgba(0, 0, 0, 0.42);
   color: #ffffff;
+  font-family: Consolas, monospace;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 1.2px;
   padding: 3px 8px;
   border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-.retail-card h3 {
-  margin: 0;
-  color: var(--midnight);
-  font-size: 17px;
+.storefront-dept {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  opacity: 0.92;
 }
 
-.retail-card p {
+.storefront-logo {
+  margin: 2px 0 0;
+  font-size: 21px;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.storefront-slogan {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  opacity: 0.92;
+}
+
+/* Storefront Display Window & Product Links */
+.storefront-window {
+  padding: 15px 17px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 30%);
+}
+
+.storefront-window p {
   margin: 0;
   font-size: 13px;
-  line-height: 1.45;
-  color: var(--muted);
+  line-height: 1.48;
+  color: #334155;
 }
 
 .retail-links {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: auto;
 }
 
 .retail-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   background: #ffffff;
-  color: var(--ink);
+  color: #0f172a;
   text-decoration: none;
   padding: 9px 11px;
-  border-radius: 7px;
-  font-size: 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
   font-weight: 700;
-  border: 1px solid var(--border-soft);
-  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  border: 1.5px solid #dbe4ee;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
 }
 
 .retail-links a:hover {
-  border-color: var(--teal);
-  background: #f0f9fa;
-  color: var(--pacific);
+  border-color: var(--shop-accent);
+  background: var(--shop-accent-bg);
+  transform: translateX(2px);
+}
+
+.retail-item-label {
+  line-height: 1.3;
+}
+
+.retail-shop-pill {
+  flex-shrink: 0;
+  background: var(--shop-accent);
+  color: #ffffff;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.4px;
+}
+
+/* 1. BROKE-BUSTER VIDEO: Royal Blue #003399 + Torn-Ticket Yellow #ffcc00 */
+.storefront-brokebuster {
+  --shop-accent: #003399;
+  --shop-accent-bg: #eff4ff;
+  border-color: #00236b;
+}
+
+.storefront-brokebuster .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #ffcc00 0px,
+    #ffcc00 18px,
+    #003399 18px,
+    #003399 36px
+  );
+}
+
+.storefront-brokebuster .storefront-marquee {
+  background: linear-gradient(135deg, #003399 0%, #002266 100%);
+  color: #ffcc00;
+  border-bottom: 4px dashed #ffcc00;
+  box-shadow: inset 0 0 0 3px rgba(255, 204, 0, 0.25);
+}
+
+.storefront-brokebuster .storefront-logo {
+  font-family: Impact, "Arial Black", "Segoe UI", sans-serif;
+  font-style: italic;
+  font-size: 23px;
+  color: #ffcc00;
+  text-shadow: 2px 2px 0 #001440;
+  letter-spacing: 1.2px;
+}
+
+.storefront-brokebuster .storefront-slogan,
+.storefront-brokebuster .storefront-dept {
+  color: #fff3b0;
+}
+
+/* 2. RADIOSHACKLED: Bold Crimson #cc0000 + Stark White / Black Electronics */
+.storefront-radioshackled {
+  --shop-accent: #cc0000;
+  --shop-accent-bg: #fff1f2;
+  border-color: #111111;
+}
+
+.storefront-radioshackled .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #cc0000 0px,
+    #cc0000 18px,
+    #ffffff 18px,
+    #ffffff 36px
+  );
+}
+
+.storefront-radioshackled .storefront-marquee {
+  background: linear-gradient(180deg, #cc0000 0%, #990000 100%);
+  color: #ffffff;
+  border-bottom: 4px solid #111111;
+}
+
+.storefront-radioshackled .storefront-logo {
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-size: 22px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #111111;
+  letter-spacing: 1.5px;
+}
+
+.storefront-radioshackled .retail-suite-tag {
+  background: #111111;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.storefront-radioshackled .storefront-slogan {
+  color: #ffe4e6;
+}
+
+/* 3. KB-ISH TOY VAULT: Toy-Box Red #e6192e + Canary Yellow #ffd400 + Cobalt Blue */
+.storefront-kbish {
+  --shop-accent: #1d4ed8;
+  --shop-accent-bg: #fefce8;
+  border-color: #1d4ed8;
+}
+
+.storefront-kbish .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #e6192e 0px,
+    #e6192e 16px,
+    #ffd400 16px,
+    #ffd400 32px,
+    #1d4ed8 32px,
+    #1d4ed8 48px
+  );
+}
+
+.storefront-kbish .storefront-marquee {
+  background: linear-gradient(135deg, #e6192e 0%, #c81025 100%);
+  color: #ffd400;
+  border-bottom: 4px solid #1d4ed8;
+}
+
+.storefront-kbish .storefront-logo {
+  font-family: "Trebuchet MS", "Arial Black", sans-serif;
+  font-size: 22px;
+  color: #ffd400;
+  text-shadow: 2px 2px 0 #1d4ed8, 3px 3px 0 #111827;
+  letter-spacing: 0.9px;
+}
+
+.storefront-kbish .retail-suite-tag {
+  background: #1d4ed8;
+  color: #ffd400;
+  border-color: #ffd400;
+}
+
+.storefront-kbish .storefront-dept,
+.storefront-kbish .storefront-slogan {
+  color: #ffffff;
+}
+
+/* 4. SAM'S SLIGHTLY USED CDs: Glossy Pitch Black #111 + Retro Gold-Orange #f59e0b */
+.storefront-samscds {
+  --shop-accent: #d97706;
+  --shop-accent-bg: #fffbeb;
+  border-color: #111111;
+}
+
+.storefront-samscds .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #111111 0px,
+    #111111 18px,
+    #f59e0b 18px,
+    #f59e0b 36px
+  );
+}
+
+.storefront-samscds .storefront-marquee {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #1b1b1e 0%, #0d0d0f 100%);
+  color: #f59e0b;
+  border-bottom: 4px solid #f59e0b;
+}
+
+.storefront-samscds .storefront-logo {
+  font-family: "Arial Black", "Segoe UI", sans-serif;
+  font-size: 19.5px;
+  color: #fbbf24;
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
+.storefront-samscds .retail-suite-tag {
+  background: #f59e0b;
+  color: #111111;
+  border-color: #fde68a;
+}
+
+.storefront-samscds .storefront-dept,
+.storefront-samscds .storefront-slogan {
+  color: #fde68a;
+}
+
+/* 5. HOT-ISH TOPIC: Midnight Black #0a0a0c + Jagged Crimson Neon #e11d48 */
+.storefront-hotishtopic {
+  --shop-accent: #e11d48;
+  --shop-accent-bg: #fff1f2;
+  border-color: #0a0a0c;
+}
+
+.storefront-hotishtopic .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #0a0a0c 0px,
+    #0a0a0c 16px,
+    #e11d48 16px,
+    #e11d48 32px
+  );
+}
+
+.storefront-hotishtopic .storefront-marquee {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(225, 29, 72, 0.12) 0px,
+      rgba(225, 29, 72, 0.12) 8px,
+      transparent 8px,
+      transparent 16px
+    ),
+    #0a0a0c;
+  color: #ff2e63;
+  border-bottom: 4px solid #e11d48;
+}
+
+.storefront-hotishtopic .storefront-logo {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: #ff2e63;
+  text-shadow: 0 0 10px rgba(225, 29, 72, 0.85), 2px 2px 0 #4c0519;
+}
+
+.storefront-hotishtopic .retail-suite-tag {
+  background: #e11d48;
+  color: #ffffff;
+  border-color: #fda4af;
+}
+
+.storefront-hotishtopic .storefront-dept,
+.storefront-hotishtopic .storefront-slogan {
+  color: #fda4af;
+}
+
+/* 6. FOOD COURT SNACK BAR: Vibrant 90s Teal #0d9488 + Coral Pink #f43f5e + Mustard #f59e0b */
+.storefront-foodcourt {
+  --shop-accent: #0d9488;
+  --shop-accent-bg: #f0fdfa;
+  border-color: #0f766e;
+}
+
+.storefront-foodcourt .storefront-awning {
+  background: repeating-linear-gradient(
+    90deg,
+    #0d9488 0px,
+    #0d9488 18px,
+    #f43f5e 18px,
+    #f43f5e 36px,
+    #f59e0b 36px,
+    #f59e0b 54px
+  );
+}
+
+.storefront-foodcourt .storefront-marquee {
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 65%, #115e59 100%);
+  color: #ffffff;
+  border-bottom: 4px solid #f43f5e;
+}
+
+.storefront-foodcourt .storefront-logo {
+  font-family: "Trebuchet MS", "Arial Black", sans-serif;
+  font-size: 20px;
+  color: #fef08a;
+  text-shadow: 2px 2px 0 #f43f5e;
+}
+
+.storefront-foodcourt .retail-suite-tag {
+  background: #f43f5e;
+  color: #ffffff;
+  border-color: #fde047;
+}
+
+.storefront-foodcourt .storefront-dept,
+.storefront-foodcourt .storefront-slogan {
+  color: #ccfbf1;
 }
 
 .retail-card.shop-highlight {
-  border-color: var(--brass);
-  background: #fffbeb;
-  box-shadow: 0 0 0 3px rgba(200, 162, 75, 0.28), 0 10px 22px rgba(15, 23, 42, 0.09);
+  border-color: var(--brass) !important;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 16px 32px rgba(15, 23, 42, 0.18);
+  transform: translateY(-3px);
 }
 
 /* ==========================================================================
@@ -2083,13 +2940,13 @@ body {
   .trivia-answer.hidden {
     display: block !important;
   }
-  .spp-trivia-card {
+  .live-trivia-card {
     background: #f5f5f5 !important;
     color: #111111 !important;
     border: 2px solid #222222 !important;
   }
-  .spp-trivia-card h3,
-  .spp-trivia-card p {
+  .live-trivia-card h3,
+  .live-trivia-card p {
     color: #111111 !important;
   }
 }

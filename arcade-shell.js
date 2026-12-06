@@ -49,8 +49,90 @@ window.LAZY_ARCADE = (function () {
   let musicEnabled = true;
   let musicStep = 0;
   let musicAccum = 0;
-  const BASS = [110, 110, 130.8, 146.8, 164.8, 146.8, 130.8, 98];
-  const LEAD = [440, 0, 523.25, 587.3, 659.25, 0, 587.3, 523.25];
+
+  // 10 Distinct 16-Bit FM Synth Soundtracks (one unique loop per arcade cabinet)
+  const GAME_TRACKS = {
+    // 01: Funky upbeat 1994 video-store slap-bass groove (E Dorian)
+    tapper: {
+      stepDur: 0.165, minStep: 0.115,
+      bassType: "sawtooth", bassDur: 0.10, bassVol: 0.024, bassDetune: 4,
+      leadType: "square", leadDur: 0.09, leadVol: 0.013, leadDetune: 6,
+      bass: [82.41, 0, 164.81, 98.0, 110.0, 0, 123.47, 146.83, 82.41, 0, 164.81, 146.83, 123.47, 110.0, 98.0, 82.41],
+      lead: [329.63, 0, 392.0, 440.0, 493.88, 0, 440.0, 392.0, 329.63, 0, 293.66, 329.63, 392.0, 0, 493.88, 440.0],
+    },
+    // 02: Bouncy urgent Donkey-Kong-style warehouse rhythm (C blues bounce)
+    stockroom: {
+      stepDur: 0.175, minStep: 0.12,
+      bassType: "triangle", bassDur: 0.12, bassVol: 0.028, bassDetune: 2,
+      leadType: "square", leadDur: 0.09, leadVol: 0.013, leadDetune: 3,
+      bass: [65.41, 98.0, 130.81, 98.0, 87.31, 130.81, 98.0, 146.83, 65.41, 98.0, 77.78, 116.54, 87.31, 98.0, 65.41, 98.0],
+      lead: [261.63, 0, 311.13, 329.63, 392.0, 0, 329.63, 0, 349.23, 440.0, 392.0, 0, 293.66, 349.23, 329.63, 0],
+    },
+    // 03: Driving 1994 synthwave cyberspace arpeggio (A minor driving)
+    dialup: {
+      stepDur: 0.135, minStep: 0.095,
+      bassType: "sawtooth", bassDur: 0.10, bassVol: 0.022, bassDetune: 8,
+      leadType: "sawtooth", leadDur: 0.09, leadVol: 0.011, leadDetune: 12,
+      bass: [110.0, 110.0, 220.0, 110.0, 87.31, 87.31, 174.61, 87.31, 98.0, 98.0, 196.0, 98.0, 82.41, 82.41, 164.81, 98.0],
+      lead: [440.0, 523.25, 659.25, 880.0, 349.23, 440.0, 523.25, 698.46, 392.0, 493.88, 587.33, 783.99, 329.63, 415.3, 493.88, 659.25],
+    },
+    // 04: Cheerful bouncy mall-parking cruising melody (G major cruise)
+    parking: {
+      stepDur: 0.18, minStep: 0.125,
+      bassType: "triangle", bassDur: 0.13, bassVol: 0.026, bassDetune: 3,
+      leadType: "triangle", leadDur: 0.13, leadVol: 0.018, leadDetune: 7,
+      bass: [98.0, 0, 146.83, 0, 82.41, 0, 123.47, 0, 65.41, 0, 98.0, 0, 73.42, 110.0, 146.83, 110.0],
+      lead: [493.88, 587.33, 783.99, 0, 659.25, 587.33, 493.88, 0, 523.25, 659.25, 783.99, 659.25, 587.33, 0, 493.88, 440.0],
+    },
+    // 05: Crisp energetic Arkanoid-style electronic pulse (D minor synth)
+    breaker: {
+      stepDur: 0.145, minStep: 0.10,
+      bassType: "square", bassDur: 0.09, bassVol: 0.018, bassDetune: 4,
+      leadType: "square", leadDur: 0.08, leadVol: 0.012, leadDetune: 9,
+      bass: [73.42, 146.83, 73.42, 110.0, 116.54, 87.31, 116.54, 87.31, 65.41, 130.81, 65.41, 98.0, 110.0, 164.81, 110.0, 130.81],
+      lead: [587.33, 0, 698.46, 880.0, 466.16, 587.33, 698.46, 0, 523.25, 0, 659.25, 783.99, 880.0, 783.99, 698.46, 659.25],
+    },
+    // 06: Fast upbeat 90s skate-punk rock riff (B minor / D major punk)
+    latefee: {
+      stepDur: 0.125, minStep: 0.09,
+      bassType: "sawtooth", bassDur: 0.09, bassVol: 0.022, bassDetune: 11,
+      leadType: "sawtooth", leadDur: 0.08, leadVol: 0.012, leadDetune: 14,
+      bass: [123.47, 123.47, 123.47, 123.47, 98.0, 98.0, 98.0, 98.0, 73.42, 73.42, 73.42, 73.42, 110.0, 110.0, 110.0, 110.0],
+      lead: [493.88, 0, 587.33, 493.88, 392.0, 0, 493.88, 392.0, 587.33, 739.99, 587.33, 493.88, 554.37, 659.25, 554.37, 440.0],
+    },
+    // 07: Heavy stomping monster-bass arcade riff (C Phrygian stomp)
+    rampage: {
+      stepDur: 0.21, minStep: 0.145,
+      bassType: "sawtooth", bassDur: 0.17, bassVol: 0.028, bassDetune: 15,
+      leadType: "square", leadDur: 0.14, leadVol: 0.013, leadDetune: 10,
+      bass: [65.41, 0, 65.41, 77.78, 87.31, 0, 92.5, 87.31, 65.41, 0, 49.0, 58.27, 65.41, 0, 69.3, 49.0],
+      lead: [261.63, 0, 0, 311.13, 349.23, 0, 369.99, 0, 261.63, 0, 196.0, 233.08, 261.63, 0, 0, 0],
+    },
+    // 08: Classic playful high-tempo maze chase tune (C major chase)
+    aislerunner: {
+      stepDur: 0.12, minStep: 0.088,
+      bassType: "triangle", bassDur: 0.08, bassVol: 0.025, bassDetune: 2,
+      leadType: "square", leadDur: 0.07, leadVol: 0.012, leadDetune: 4,
+      bass: [130.81, 98.0, 130.81, 98.0, 146.83, 110.0, 146.83, 110.0, 98.0, 146.83, 98.0, 123.47, 130.81, 98.0, 82.41, 98.0],
+      lead: [523.25, 783.99, 659.25, 523.25, 587.33, 880.0, 739.99, 587.33, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 0],
+    },
+    // 09: Atmospheric sci-fi starry ambient synth pulse (F Lydian space)
+    lander: {
+      stepDur: 0.27, minStep: 0.20,
+      bassType: "sine", bassDur: 0.24, bassVol: 0.030, bassDetune: 6,
+      leadType: "triangle", leadDur: 0.25, leadVol: 0.015, leadDetune: 16,
+      bass: [87.31, 0, 130.81, 0, 98.0, 0, 146.83, 0, 110.0, 0, 164.81, 0, 65.41, 0, 98.0, 0],
+      lead: [440.0, 0, 659.25, 0, 493.88, 0, 783.99, 0, 523.25, 0, 0, 659.25, 587.33, 0, 493.88, 0],
+    },
+    // 10: Tense dramatic Dec 31 1999 countdown synth bass + high radar pings
+    y2k: {
+      stepDur: 0.155, minStep: 0.105,
+      bassType: "sawtooth", bassDur: 0.10, bassVol: 0.023, bassDetune: 9,
+      leadType: "sine", leadDur: 0.13, leadVol: 0.015, leadDetune: 3,
+      bass: [82.41, 82.41, 0, 82.41, 87.31, 82.41, 0, 82.41, 98.0, 98.0, 0, 92.5, 82.41, 73.42, 61.74, 82.41],
+      lead: [1318.51, 0, 0, 0, 1567.98, 0, 0, 0, 1318.51, 0, 1174.66, 0, 1318.51, 0, 1975.53, 0],
+    },
+  };
 
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -208,6 +290,8 @@ window.LAZY_ARCADE = (function () {
     score = 0;
     lives = 3;
     wave = 1;
+    musicStep = 0;
+    musicAccum = 0;
     popups = [];
     particles = [];
     document.querySelectorAll(".cab-pill").forEach((b) => {
@@ -235,6 +319,8 @@ window.LAZY_ARCADE = (function () {
     score = 0;
     lives = 3;
     wave = 1;
+    musicStep = 0;
+    musicAccum = 0;
     popups = [];
     particles = [];
     flashTimer = 0;
@@ -261,14 +347,15 @@ window.LAZY_ARCADE = (function () {
     const g = window.LAZY_GAMES[activeId];
     if (running && g) {
       if (musicEnabled) {
+        const track = GAME_TRACKS[activeId] || GAME_TRACKS.tapper;
         musicAccum += dt;
-        const stepDur = Math.max(0.14, 0.21 - wave * 0.006);
+        const stepDur = Math.max(track.minStep, track.stepDur - (wave - 1) * 0.005);
         if (musicAccum >= stepDur) {
           musicAccum -= stepDur;
-          const b = BASS[musicStep % BASS.length];
-          const l = LEAD[musicStep % LEAD.length];
-          fmTone(b, 0.11, "triangle", 0.022, null, 2);
-          if (l > 0) fmTone(l, 0.09, "square", 0.012, null, 5);
+          const b = track.bass[musicStep % track.bass.length];
+          const l = track.lead[musicStep % track.lead.length];
+          if (b > 0) fmTone(b, track.bassDur, track.bassType, track.bassVol, null, track.bassDetune);
+          if (l > 0) fmTone(l, track.leadDur, track.leadType, track.leadVol, null, track.leadDetune);
           musicStep += 1;
         }
       }

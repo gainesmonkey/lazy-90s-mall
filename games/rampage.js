@@ -1,7 +1,8 @@
 // CABINET #07: FOOD COURT RAMPAGE - JOLT COLA EDITION (32-Bit Midway Rampage Tribute)
 // Giant muscular flannel-chimp Timber climbs & demolishes 3 multi-story 1994 Sunrise Plaza
-// Food Court storefronts (PRETZEL KING, ORANGE SPLASH, CORN DOG HUT), grabs Jolt Cola cans
-// & Giant Soft Pretzels, and swats Mall Security toy helicopters firing foam darts!
+// Food Court storefronts (PRETZEL KING, ORANGE SPLASH, CORN DOG HUT), snacks ONLY on
+// Giant Soft Pretzels & 1994 Soda Cans, scares panicking mall shoppers with a goofy roar,
+// and swats Mall Security toy helicopters firing foam darts!
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -16,6 +17,8 @@ window.LAZY_GAMES.rampage = (function () {
   const CELL_H = Math.floor((BLDG_H - 36) / ROWS); // 59
 
   const IMPACT_WORDS = ["SMASH!", "CRUNCH!", "BAM!", "POW!", "KRASH!"];
+  const ROAR_WORDS = ["ROAAR!", "BOO!", "RAWR!"];
+  const SCARE_WORDS = ["EEK!", "WHOA!", "YIKES!", "RUN!"];
 
   const STORE_DEFS = [
     {
@@ -75,9 +78,17 @@ window.LAZY_GAMES.rampage = (function () {
     climbing: false,
     moving: false,
     punchTimer: 0,
-    punchDur: 0.22,
+    punchDur: 0.26,
     punchCooldown: 0,
     punchWord: "SMASH!",
+    punchArm: 1,
+    punchTargetX: 430,
+    punchTargetY: FLOOR_Y - 52,
+    punchHit: false,
+    roarTimer: 0,
+    roarWord: "ROAAR!",
+    snackTimer: 0,
+    snackKind: null,
     joltTimer: 0,
     invulnTimer: 0,
     health: 100,
@@ -142,9 +153,9 @@ window.LAZY_GAMES.rampage = (function () {
         for (let c = 0; c < COLS; c++) {
           const itemRoll = Math.random();
           let item = null;
-          if (itemRoll < 0.22) item = "jolt";
-          else if (itemRoll < 0.48) item = "pretzel";
-          else if (itemRoll < 0.62) item = "vhs";
+          // Timber ONLY snacks on 1994 Soda Cans (Jolt Cola) and Giant Soft Pretzels!
+          if (itemRoll < 0.26) item = "jolt";
+          else if (itemRoll < 0.56) item = "pretzel";
 
           const maxHp = wave >= 2 && (r === 0 || (r + c + idx) % 3 === 0) ? 2 : 1;
           cells.push({
@@ -179,11 +190,16 @@ window.LAZY_GAMES.rampage = (function () {
     patrons = [];
     const kinds = ["teen", "dad", "grunge"];
     for (let i = 0; i < 6; i++) {
+      const spd = 42 + Math.random() * 48;
       patrons.push({
         x: 60 + Math.random() * 640,
-        vx: (Math.random() < 0.5 ? -1 : 1) * (42 + Math.random() * 48),
+        vx: (Math.random() < 0.5 ? -1 : 1) * spd,
+        baseSpeed: spd,
         kind: kinds[i % kinds.length],
         phase: Math.random() * Math.PI * 2,
+        scaredTimer: 0,
+        scareCooldown: 0,
+        scareWord: "EEK!",
       });
     }
   }
@@ -196,9 +212,17 @@ window.LAZY_GAMES.rampage = (function () {
       climbing: false,
       moving: false,
       punchTimer: 0,
-      punchDur: 0.22,
+      punchDur: 0.26,
       punchCooldown: 0,
       punchWord: "SMASH!",
+      punchArm: 1,
+      punchTargetX: 430,
+      punchTargetY: FLOOR_Y - 52,
+      punchHit: false,
+      roarTimer: 0,
+      roarWord: "ROAAR!",
+      snackTimer: 0,
+      snackKind: null,
       joltTimer: 0,
       invulnTimer: 0,
       health: 100,
@@ -239,6 +263,8 @@ window.LAZY_GAMES.rampage = (function () {
   function collectItem(cell, rx, ry, api) {
     if (!cell.item || cell.itemTaken) return;
     cell.itemTaken = true;
+    player.snackTimer = 0.46;
+    player.snackKind = cell.item;
     if (cell.item === "jolt") {
       player.joltTimer = 7.5;
       player.health = Math.min(100, player.health + 20);
@@ -246,19 +272,43 @@ window.LAZY_GAMES.rampage = (function () {
       api.sfx.bonus();
       api.spawnParticles(rx, ry, "#ffe600", 16);
       api.spawnParticles(rx, ry, "#18e0c8", 10);
-      api.addPopup(rx, ry - 14, "JOLT RUSH! +150", "#ffe600");
+      api.addPopup(rx, ry - 14, "1994 SODA CAN! +150 JOLT!", "#ffe600");
     } else if (cell.item === "pretzel") {
       player.health = Math.min(100, player.health + 24);
       api.addScore(120);
       api.sfx.bonus();
-      api.spawnParticles(rx, ry, "#ffb84d", 12);
-      api.addPopup(rx, ry - 14, "+120 PRETZEL +HP!", "#ffd24c");
-    } else if (cell.item === "vhs") {
-      api.addScore(100);
-      api.sfx.bonus();
-      api.spawnParticles(rx, ry, "#18e0c8", 12);
-      api.addPopup(rx, ry - 14, "+100 BONUS VHS!", "#18e0c8");
+      api.spawnParticles(rx, ry, "#ffb84d", 14);
+      api.spawnParticles(rx, ry, "#fff4d6", 6);
+      api.addPopup(rx, ry - 14, "+120 GIANT PRETZEL +HP!", "#ffd24c");
     }
+  }
+
+  function scareNearbyPatrons(api, radius) {
+    // Strictly comedic! Timber NEVER eats shoppers; he scares them away with a goofy roar/wave for +100 SCARED!
+    if (player.y < FLOOR_Y - 72) return false;
+    let scaredAny = false;
+    for (let i = 0; i < patrons.length; i++) {
+      const p = patrons[i];
+      if (p.scareCooldown > 0) continue;
+      if (Math.abs(p.x - player.x) <= radius) {
+        scaredAny = true;
+        p.scaredTimer = 1.75;
+        p.scareCooldown = 4.2;
+        p.scareWord = SCARE_WORDS[Math.floor(Math.random() * SCARE_WORDS.length)];
+        const fleeDir = p.x >= player.x ? 1 : -1;
+        p.vx = fleeDir * 215;
+        api.addScore(100);
+        api.sfx.bonus();
+        api.spawnParticles(p.x, FLOOR_Y - 22, "#ffd24c", 10);
+        api.spawnParticles(p.x, FLOOR_Y - 14, "#18e0c8", 6);
+        api.addPopup(p.x, FLOOR_Y - 46, "+100 SCARED!", "#ffd24c");
+      }
+    }
+    if (scaredAny) {
+      player.roarTimer = 0.48;
+      player.roarWord = ROAR_WORDS[Math.floor(Math.random() * ROAR_WORDS.length)];
+    }
+    return scaredAny;
   }
 
   function checkBuildingCollapse(b, api) {
@@ -282,13 +332,17 @@ window.LAZY_GAMES.rampage = (function () {
   function doPunch(api) {
     if (player.punchCooldown > 0) return;
     const joltBoost = player.joltTimer > 0;
-    player.punchCooldown = joltBoost ? 0.16 : 0.24;
-    player.punchDur = joltBoost ? 0.2 : 0.23;
+    player.punchCooldown = joltBoost ? 0.17 : 0.25;
+    player.punchDur = joltBoost ? 0.21 : 0.26;
     player.punchTimer = player.punchDur;
+    player.punchArm = -player.punchArm;
     player.punchWord = IMPACT_WORDS[Math.floor(Math.random() * IMPACT_WORDS.length)];
+    player.punchTargetX = player.x + player.facing * 58;
+    player.punchTargetY = player.y - 52;
+    player.punchHit = false;
 
-    const fistX = player.x + player.facing * 32;
-    const fistY = player.y - 50;
+    const fistX = player.x + player.facing * 52;
+    const fistY = player.y - 52;
     smashWaves.push({
       x: fistX,
       y: fistY,
@@ -308,7 +362,11 @@ window.LAZY_GAMES.rampage = (function () {
     let swattedChopper = false;
     for (let i = choppers.length - 1; i >= 0; i--) {
       const ch = choppers[i];
-      if (Math.hypot(ch.x - player.x, ch.y - (player.y - 48)) < 76) {
+      if (Math.hypot(ch.x - player.x, ch.y - (player.y - 48)) < 78) {
+        player.punchTargetX = ch.x;
+        player.punchTargetY = ch.y;
+        player.punchHit = true;
+        if (Math.abs(ch.x - player.x) > 6) player.facing = ch.x >= player.x ? 1 : -1;
         api.addScore(200);
         api.sfx.bonus();
         api.spawnParticles(ch.x, ch.y, "#ff4d6d", 16);
@@ -318,16 +376,18 @@ window.LAZY_GAMES.rampage = (function () {
         api.addPopup(ch.x, ch.y - 16, "+200 CHOPPER SWATTED!", "#18e0c8");
         choppers.splice(i, 1);
         swattedChopper = true;
+        smashWaves[smashWaves.length - 1].x = ch.x;
+        smashWaves[smashWaves.length - 1].y = ch.y;
         smashWaves[smashWaves.length - 1].hitBurst = true;
       }
     }
 
-    // 2. Find closest reachable building cell to punch or grab item from
+    // 2. Find closest reachable building cell to punch or grab snack from
     let bestB = null;
     let bestCell = null;
-    let bestDist = 78;
-    const reachX = player.x + player.facing * 14;
-    const reachY = player.y - 46;
+    let bestDist = 82;
+    const reachX = player.x + player.facing * 18;
+    const reachY = player.y - 48;
 
     for (let bi = 0; bi < buildings.length; bi++) {
       const b = buildings[bi];
@@ -351,6 +411,10 @@ window.LAZY_GAMES.rampage = (function () {
       const rect = getCellRect(bestB, bestCell);
       const cx = rect.x + rect.w / 2;
       const cy = rect.y + rect.h / 2;
+      player.punchTargetX = cx;
+      player.punchTargetY = cy;
+      player.punchHit = true;
+      if (Math.abs(cx - player.x) > 8) player.facing = cx >= player.x ? 1 : -1;
       const latestWave = smashWaves[smashWaves.length - 1];
       latestWave.x = cx;
       latestWave.y = cy;
@@ -381,7 +445,11 @@ window.LAZY_GAMES.rampage = (function () {
         }
       }
     } else if (!swattedChopper) {
-      api.sfx.step();
+      // Goofy roar/wave to scare nearby panicking mall shoppers (strictly comedic, no eating!)
+      const scared = scareNearbyPatrons(api, 96);
+      if (!scared) api.sfx.step();
+    } else {
+      scareNearbyPatrons(api, 82);
     }
   }
 
@@ -423,12 +491,19 @@ window.LAZY_GAMES.rampage = (function () {
   }
 
   function update(dt, api) {
-    if (player.punchTimer > 0) player.punchTimer -= dt;
-    if (player.punchCooldown > 0) player.punchCooldown -= dt;
-    if (player.joltTimer > 0) player.joltTimer -= dt;
-    if (player.invulnTimer > 0) player.invulnTimer -= dt;
-    if (player.climbDustTimer > 0) player.climbDustTimer -= dt;
-    if (waveBannerTimer > 0) waveBannerTimer -= dt;
+    if (player.punchTimer > 0) player.punchTimer = Math.max(0, player.punchTimer - dt);
+    if (player.punchCooldown > 0) player.punchCooldown = Math.max(0, player.punchCooldown - dt);
+    if (player.roarTimer > 0) player.roarTimer = Math.max(0, player.roarTimer - dt);
+    if (player.snackTimer > 0) player.snackTimer = Math.max(0, player.snackTimer - dt);
+    if (player.joltTimer > 0) player.joltTimer = Math.max(0, player.joltTimer - dt);
+    if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+    if (player.climbDustTimer > 0) player.climbDustTimer = Math.max(0, player.climbDustTimer - dt);
+    if (waveBannerTimer > 0) waveBannerTimer = Math.max(0, waveBannerTimer - dt);
+
+    // Hold-friendly punch for keyboard Space & mobile/tablet ACTION button
+    if (api.input.action && player.punchCooldown <= 0) {
+      doPunch(api);
+    }
 
     // Movement (Keyboard / D-Pad or Canvas Tap Target)
     const speed = player.joltTimer > 0 ? 275 : 185;
@@ -568,10 +643,25 @@ window.LAZY_GAMES.rampage = (function () {
       if (dc.life <= 0) dustClouds.splice(i, 1);
     }
 
-    // Update Panicking Food Court Patrons
+    // Update Panicking Food Court Patrons (strictly comedic flee when startled by Timber!)
+    if (!player.climbing && player.moving) {
+      scareNearbyPatrons(api, 44);
+    }
     patrons.forEach((p) => {
+      if (p.scareCooldown > 0) p.scareCooldown = Math.max(0, p.scareCooldown - dt);
+      if (p.scaredTimer > 0) {
+        p.scaredTimer = Math.max(0, p.scaredTimer - dt);
+        p.phase += dt * 24;
+        if (Math.random() < 0.25) {
+          spawnDustCloud(p.x, FLOOR_Y + 2, 1, false);
+        }
+        if (p.scaredTimer <= 0) {
+          p.vx = (p.vx >= 0 ? 1 : -1) * p.baseSpeed;
+        }
+      } else {
+        p.phase += dt * 12;
+      }
       p.x += p.vx * dt;
-      p.phase += dt * 12;
       if (p.x < 26) { p.x = 26; p.vx = Math.abs(p.vx); }
       if (p.x > api.W - 26) { p.x = api.W - 26; p.vx = -Math.abs(p.vx); }
     });
@@ -786,8 +876,6 @@ window.LAZY_GAMES.rampage = (function () {
       ctx.fillRect(cx - 8, cy - 5 + bob, 2.5, 2.5);
       ctx.fillRect(cx + 4, cy - 4 + bob, 2.5, 2.5);
       ctx.fillRect(cx - 1, cy + 6 + bob, 2.5, 2.5);
-    } else if (item === "vhs") {
-      api.drawSprite(api.imgs.vhsFresh, cx, cy + 11 + bob, 24);
     }
   }
 
@@ -1128,12 +1216,29 @@ window.LAZY_GAMES.rampage = (function () {
 
   function drawPatrons(ctx, api) {
     patrons.forEach((p) => {
-      const hop = Math.abs(Math.sin(p.phase)) * 4;
+      const scared = p.scaredTimer > 0;
+      const hop = Math.abs(Math.sin(p.phase)) * (scared ? 9.5 : 4);
+      const tilt = scared ? Math.sin(p.phase * 1.4) * 0.22 : 0;
       ctx.fillStyle = "rgba(0,0,0,0.35)";
       ctx.beginPath();
-      ctx.ellipse(p.x, FLOOR_Y + 4, 11, 3.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, FLOOR_Y + 4, scared ? 9 : 11, 3.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      api.drawSprite(api.imgs[p.kind], p.x, FLOOR_Y + 6 - hop, 36, p.vx < 0);
+      api.drawSprite(api.imgs[p.kind], p.x, FLOOR_Y + 6 - hop, 36, p.vx < 0, tilt);
+
+      if (scared) {
+        // Cartoon panic sweat drops + comedic shout bubble (strictly comedic flee!)
+        const dir = p.vx >= 0 ? -1 : 1;
+        ctx.fillStyle = "#67e8f9";
+        ctx.fillRect(p.x + dir * 13, FLOOR_Y - 34 - hop, 3, 5);
+        ctx.fillRect(p.x + dir * 18, FLOOR_Y - 28 - hop, 2.5, 4);
+
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#12091c";
+        ctx.fillText(p.scareWord, p.x + 1, FLOOR_Y - 38 - hop);
+        ctx.fillStyle = "#ffe600";
+        ctx.fillText(p.scareWord, p.x, FLOOR_Y - 39 - hop);
+      }
     });
   }
 
@@ -1281,44 +1386,381 @@ window.LAZY_GAMES.rampage = (function () {
     ctx.closePath();
   }
 
+  function drawTimberScaled(ctx, img, cx, bottomY, drawH, flipX, scaleX, scaleY, tilt) {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const scale = drawH / img.naturalHeight;
+    const drawW = img.naturalWidth * scale;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(cx, bottomY);
+    if (tilt) ctx.rotate(tilt);
+    ctx.scale((flipX ? -1 : 1) * (scaleX || 1), scaleY || 1);
+    ctx.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawPlaidCuff(ctx, x, y, w, h) {
+    // Crisp pixel-art red-and-navy plaid flannel rolled sleeve cuff matching Timber's shirt!
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = "#d91e2a";
+    ctx.fillRect(x, y, w, h);
+
+    // Navy plaid crossbars
+    ctx.fillStyle = "#1a2b56";
+    ctx.fillRect(x, y + Math.floor(h * 0.28), w, Math.max(3, Math.floor(h * 0.24)));
+    ctx.fillRect(x + Math.floor(w * 0.35), y, Math.max(3, Math.floor(w * 0.3)), h);
+
+    // Dark crimson depth & steel-blue plaid highlight thread
+    ctx.fillStyle = "#9e1222";
+    ctx.fillRect(x, y + h - 3, w, 3);
+    ctx.fillStyle = "#46689e";
+    ctx.fillRect(x + Math.floor(w * 0.45), y, 2, h);
+    ctx.fillRect(x, y + Math.floor(h * 0.36), w, 2);
+
+    // Rolled cuff rim highlight
+    ctx.fillStyle = "#ff5c66";
+    ctx.fillRect(x + 1, y + 1, w - 2, 2);
+  }
+
+  function drawClimbingGripAccent(ctx, highHandX, highHandY, lowHandX, lowHandY, moving, t) {
+    // Crisp Midway/Nintendo gripping paw highlight & ledge grab pressure lines on Timber's active climbing hands!
+    ctx.save();
+    // Subtle dark ledge grip shadow under high gripping fingers
+    ctx.fillStyle = "rgba(12, 8, 22, 0.45)";
+    ctx.fillRect(highHandX - 9, highHandY + 4, 18, 4);
+
+    // Animated curled pixel fingertips gripping onto the window sill/brick ledge
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(highHandX - 7, highHandY - 3, 14, 7);
+    ctx.fillStyle = "#f6be8e";
+    ctx.fillRect(highHandX - 5, highHandY - 2, 3, 4);
+    ctx.fillRect(highHandX - 1, highHandY - 2, 3, 4);
+    ctx.fillRect(highHandX + 3, highHandY - 2, 3, 4);
+
+    // Bracing lower hand grip accent
+    ctx.fillStyle = "rgba(255, 244, 190, 0.55)";
+    ctx.fillRect(lowHandX - 4, lowHandY - 1, 8, 2);
+
+    // Crisp Nintendo-style pixel grip sparkles & kinetic motion ticks when actively climbing!
+    if (moving) {
+      const pulse = Math.floor(t * 18) % 2 === 0;
+      ctx.fillStyle = pulse ? "#fff7b0" : "#5ef7ff";
+      ctx.fillRect(highHandX - 1, highHandY - 11, 2, 6);
+      ctx.fillRect(highHandX - 4, highHandY - 9, 8, 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(highHandX + 9, highHandY - 5, 3, 2);
+      ctx.fillRect(highHandX - 12, highHandY - 5, 3, 2);
+    }
+    ctx.restore();
+  }
+
+  function drawSwingingPunchArm(ctx, shoulderX, shoulderY, targetX, targetY, prog, facing, jolt, hitBurst) {
+    // 4-Stage Midway Punch Cycle:
+    // 0.00-0.20: Wind-up pullback
+    // 0.20-0.52: Explosive forward extension shooting out toward the storefront window
+    // 0.52-0.64: Full-extension impact hold + comic fist pop
+    // 0.64-1.00: Elastic recoil back into stance
+    let ext = 0;
+    let fistScale = 1;
+    let showSwoosh = false;
+
+    if (prog < 0.20) {
+      const w = prog / 0.20;
+      ext = -0.28 * Math.sin(w * (Math.PI / 2));
+      fistScale = 0.94;
+    } else if (prog < 0.52) {
+      const s = (prog - 0.20) / 0.32;
+      ext = -0.28 + 1.28 * (1 - Math.pow(1 - s, 3));
+      fistScale = 1.0 + 0.26 * s;
+      showSwoosh = true;
+    } else if (prog < 0.64) {
+      const h = (prog - 0.52) / 0.12;
+      ext = 1.0 + Math.sin(h * Math.PI) * 0.08;
+      fistScale = 1.26 - 0.06 * h;
+      showSwoosh = true;
+    } else {
+      const r = (prog - 0.64) / 0.36;
+      ext = (1 - r * r) * 1.0;
+      fistScale = 1.2 - 0.24 * r;
+    }
+
+    // Direction toward target window/chopper (clamped cleanly to facing hemisphere)
+    let dx = targetX - shoulderX;
+    let dy = targetY - shoulderY;
+    if (dx * facing < 18) dx = facing * 48;
+    const rawDist = Math.hypot(dx, dy);
+    const maxReach = Math.max(52, Math.min(78, rawDist));
+    const ang = Math.atan2(dy, dx);
+    const curReach = Math.max(14, 20 + ext * (maxReach - 20));
+
+    ctx.save();
+    ctx.translate(shoulderX, shoulderY);
+    ctx.rotate(ang);
+
+    // Comic punch-swing motion swoosh arcs behind the flying fist!
+    if (showSwoosh && ext > 0.22) {
+      const swAlpha = Math.max(0.2, 1 - Math.abs(prog - 0.44) * 3.0);
+      ctx.save();
+      ctx.globalAlpha = swAlpha;
+      ctx.strokeStyle = jolt ? "#ffe600" : "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(6, -15);
+      ctx.quadraticCurveTo(curReach * 0.55, -20, curReach - 4, -10);
+      ctx.moveTo(8, 15);
+      ctx.quadraticCurveTo(curReach * 0.55, 20, curReach - 4, 10);
+      ctx.stroke();
+
+      ctx.strokeStyle = jolt ? "#18f0d8" : "#ff4dc4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(4, -20);
+      ctx.lineTo(curReach - 12, -16);
+      ctx.moveTo(4, 20);
+      ctx.lineTo(curReach - 12, 16);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 1) Red-and-navy plaid flannel rolled cuff anchored right on Timber's shoulder
+    const cuffX = ext < 0 ? ext * 14 - 5 : -5;
+    drawPlaidCuff(ctx, cuffX, -8, 14, 16);
+
+    // 2) Extending muscular tapered furry chimpanzee forearm (curved bicep -> wrist)!
+    const armX = cuffX + 12;
+    const armLen = Math.max(10, curReach - armX - 5);
+    ctx.fillStyle = "#140a05";
+    ctx.beginPath();
+    ctx.moveTo(armX - 1, -9);
+    ctx.lineTo(armX + armLen * 0.55, -10);
+    ctx.lineTo(armX + armLen + 2, -7);
+    ctx.lineTo(armX + armLen + 2, 7);
+    ctx.lineTo(armX + armLen * 0.55, 10);
+    ctx.lineTo(armX - 1, 9);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#763c14";
+    ctx.beginPath();
+    ctx.moveTo(armX, -7);
+    ctx.lineTo(armX + armLen * 0.55, -8);
+    ctx.lineTo(armX + armLen + 1, -5);
+    ctx.lineTo(armX + armLen + 1, 5);
+    ctx.lineTo(armX + armLen * 0.55, 8);
+    ctx.lineTo(armX, 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm fur top highlight & deep underside shadow
+    ctx.fillStyle = "#9e5822";
+    ctx.fillRect(armX + 1, -6, armLen - 1, 3);
+    ctx.fillStyle = "#4b240c";
+    ctx.fillRect(armX + 1, 3, armLen - 1, 3);
+
+    // Jagged pixel fur tufts sticking off forearm
+    ctx.fillStyle = "#763c14";
+    ctx.fillRect(armX + Math.floor(armLen * 0.35), -10, 4, 3);
+    ctx.fillRect(armX + Math.floor(armLen * 0.62), 7, 4, 3);
+
+    // 3) Giant Clenched Pixel Fist smashing outward!
+    ctx.save();
+    ctx.translate(armX + armLen + 4, 0);
+    ctx.scale(fistScale, fistScale);
+
+    // Impact glow flash behind knuckles on peak smash!
+    if (prog >= 0.32 && prog <= 0.66) {
+      const fHalo = ctx.createRadialGradient(4, 0, 2, 4, 0, hitBurst ? 24 : 16);
+      fHalo.addColorStop(0, "rgba(255, 255, 230, 0.94)");
+      fHalo.addColorStop(0.55, jolt ? "rgba(255, 230, 0, 0.58)" : "rgba(255, 77, 196, 0.48)");
+      fHalo.addColorStop(1, "rgba(255, 230, 0, 0)");
+      ctx.fillStyle = fHalo;
+      ctx.beginPath();
+      ctx.arc(4, 0, hitBurst ? 24 : 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer black pixel fist outline (chunky rounded-corner arcade silhouette)
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(-5, -11, 20, 22);
+    ctx.fillRect(-3, -13, 16, 26);
+    // Main warm peach-tan clenched chimp fist body
+    ctx.fillStyle = "#df9766";
+    ctx.fillRect(-3, -10, 16, 20);
+    // Top knuckle highlight
+    ctx.fillStyle = "#f6be8e";
+    ctx.fillRect(-2, -10, 14, 5);
+    // Bottom palm shadow
+    ctx.fillStyle = "#a65f39";
+    ctx.fillRect(-2, 5, 14, 5);
+
+    // 4 distinct clenched pixel knuckle blocks along the striking front edge
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(6, -10, 2, 20);
+    ctx.fillRect(6, -5, 7, 2);
+    ctx.fillRect(6, 0, 7, 2);
+    ctx.fillRect(6, 5, 7, 2);
+    ctx.fillStyle = "#ffe0bd";
+    ctx.fillRect(9, -9, 3, 3);
+    ctx.fillRect(9, -3, 3, 2);
+    ctx.fillRect(9, 2, 3, 2);
+
+    // Tucked clenched thumb across side of fist
+    ctx.fillStyle = "#140a05";
+    ctx.fillRect(-3, 6, 12, 7);
+    ctx.fillStyle = "#df9766";
+    ctx.fillRect(-1, 7, 8, 4);
+    ctx.fillStyle = "#f6be8e";
+    ctx.fillRect(0, 7, 5, 2);
+
+    // Crackling electric lightning sparks on fist during Jolt Rush!
+    if (jolt) {
+      ctx.strokeStyle = "#ffe600";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(13, -10);
+      ctx.lineTo(19, -4);
+      ctx.lineTo(14, 2);
+      ctx.lineTo(20, 9);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawGoofyRoarEffect(ctx, headX, headY, facing, prog, word) {
+    const a = Math.max(0, 1 - prog);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a * 1.4);
+
+    // Expanding goofy comic soundwave arcs from Timber's mouth
+    for (let i = 0; i < 3; i++) {
+      const r = 12 + prog * 34 + i * 9;
+      ctx.strokeStyle = i % 2 === 0 ? "#ffe600" : "#18f0d8";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      if (facing > 0) {
+        ctx.arc(headX + 10, headY, r, -0.55, 0.55);
+      } else {
+        ctx.arc(headX - 10, headY, r, Math.PI - 0.55, Math.PI + 0.55);
+      }
+      ctx.stroke();
+    }
+
+    // Playful comic shout caption
+    ctx.font = "bold 12px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#14081c";
+    ctx.fillText(word, headX + facing * 34 + 1.5, headY - 14 - prog * 10 + 1.5);
+    ctx.fillStyle = "#ffe600";
+    ctx.fillText(word, headX + facing * 34, headY - 14 - prog * 10);
+    ctx.restore();
+  }
+
+  function drawSnackEffect(ctx, headX, headY, prog, kind) {
+    const a = Math.max(0, 1 - prog);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a * 1.3);
+    const label = kind === "jolt" ? "GULP! FIZZ!" : "CRUNCH! YUM!";
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#14081c";
+    ctx.fillText(label, headX + 1.5, headY - 22 - prog * 16 + 1.5);
+    ctx.fillStyle = kind === "jolt" ? "#5ef7ff" : "#ffd24c";
+    ctx.fillText(label, headX, headY - 22 - prog * 16);
+
+    // Tiny flying snack crumbs or 1994 soda fizz bubbles
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI * 0.85 + i * 0.42;
+      const dist = 10 + prog * 26;
+      const sx = headX + Math.cos(ang) * dist;
+      const sy = headY - 6 + Math.sin(ang) * dist;
+      ctx.fillStyle = kind === "jolt" ? (i % 2 === 0 ? "#ffe600" : "#5ef7ff") : (i % 2 === 0 ? "#e68e2e" : "#ffffff");
+      ctx.fillRect(sx - 2, sy - 2, 4, 4);
+    }
+    ctx.restore();
+  }
+
   function drawPlayer(ctx, api, t) {
     if (player.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0) return;
 
     const jolt = player.joltTimer > 0;
 
-    // Procedural 32-bit animation:
-    // 1) Alternating left/right climbing shimmy when climbing walls
-    const climbShimmyX = player.climbing && player.moving ? Math.sin(player.climbPhase) * 4.5 : 0;
+    // 1) Crisp Nintendo/Midway 2-Frame Climbing & Stomp Squash/Stretch Animation!
+    const climbFrame = Math.floor(player.climbPhase / 1.75) % 2; // 0 or 1 alternating grab!
+    const climbDir = climbFrame === 0 ? -1 : 1;
+    const climbShimmyX = player.climbing
+      ? (player.moving ? climbDir * 4.5 + Math.sin(player.climbPhase) * 2.2 : Math.sin(t * 3.4) * 1.2)
+      : 0;
     const climbBobY = player.climbing
-      ? Math.abs(Math.cos(player.climbPhase)) * (player.moving ? 4.2 : 1.2)
-      : Math.abs(Math.sin(player.climbPhase)) * (player.moving ? 3.5 : 1.0);
+      ? (player.moving ? (climbFrame === 0 ? 4.5 : 1.0) : Math.sin(t * 4) * 1.4)
+      : (player.moving ? Math.abs(Math.sin(player.climbPhase)) * 5.0 : Math.sin(t * 4.2) * 1.2);
     const climbTilt = player.climbing
-      ? Math.sin(player.climbPhase) * (player.moving ? 0.09 : 0.025)
-      : Math.sin(player.climbPhase) * (player.moving ? 0.05 : 0.012);
+      ? (player.moving ? climbDir * 0.085 : Math.sin(t * 3) * 0.025)
+      : (player.moving ? Math.sin(player.climbPhase) * 0.065 : Math.sin(t * 2.8) * 0.015);
 
-    // 2) Big windup-and-impact punch lunge!
+    // Distinct 2-frame squash & stretch while climbing or stomping
+    let bodyScaleX = 1;
+    let bodyScaleY = 1;
+    if (player.climbing) {
+      if (player.moving) {
+        bodyScaleX = climbFrame === 0 ? 0.94 : 1.06;
+        bodyScaleY = climbFrame === 0 ? 1.06 : 0.94;
+      } else {
+        bodyScaleX = 1 + Math.sin(t * 4) * 0.025;
+        bodyScaleY = 1 - Math.sin(t * 4) * 0.025;
+      }
+    } else if (player.moving) {
+      const stepPop = Math.sin(player.climbPhase * 2);
+      bodyScaleX = 1 - stepPop * 0.045;
+      bodyScaleY = 1 + stepPop * 0.045;
+    }
+
+    // 2) Real Swinging Punch Lunge + Torso Twist (Wind-up -> Extension -> Recoil!)
     let punchLungeX = 0;
     let punchTilt = 0;
     let punchScale = 1;
-    if (player.punchTimer > 0) {
-      const prog = 1 - player.punchTimer / player.punchDur; // 0 -> 1
-      if (prog < 0.22) {
-        // Quick explosive windup pullback
-        const w = prog / 0.22;
-        punchLungeX = -player.facing * 7 * w;
-        punchTilt = -player.facing * 0.14 * w;
+    let punchProg = 0;
+    const isPunching = player.punchTimer > 0;
+    if (isPunching) {
+      punchProg = Math.max(0, Math.min(1, 1 - player.punchTimer / player.punchDur));
+      if (punchProg < 0.20) {
+        // Quick explosive wind-up pullback
+        const w = punchProg / 0.20;
+        punchLungeX = -player.facing * 8 * w;
+        punchTilt = -player.facing * 0.16 * w;
         punchScale = 1 + 0.03 * w;
+        bodyScaleX *= 1 - 0.05 * w;
+        bodyScaleY *= 1 + 0.04 * w;
+      } else if (punchProg < 0.64) {
+        // Full punch forward thrust & impact squash
+        const impactPhase = Math.sin(((punchProg - 0.20) / 0.44) * Math.PI);
+        punchLungeX = player.facing * 14 * (0.45 + 0.55 * impactPhase);
+        punchTilt = player.facing * 0.2 * (0.45 + 0.55 * impactPhase);
+        punchScale = 1 + 0.07 * impactPhase;
+        bodyScaleX *= 1 + 0.07 * impactPhase;
+        bodyScaleY *= 1 - 0.05 * impactPhase;
       } else {
-        // Massive forward impact smash lunge & recovery
-        const impactPhase = Math.sin(((prog - 0.22) / 0.78) * Math.PI);
-        punchLungeX = player.facing * 15 * impactPhase;
-        punchTilt = player.facing * 0.22 * impactPhase;
-        punchScale = 1 + 0.08 * impactPhase;
+        // Elastic recoil back to stance
+        const rec = 1 - (punchProg - 0.64) / 0.36;
+        punchLungeX = player.facing * 6 * rec;
+        punchTilt = player.facing * 0.09 * rec;
+        punchScale = 1 + 0.02 * rec;
       }
     }
 
+    // Goofy roar/wave comedic bounce when scaring mall shoppers
+    let roarBounce = 0;
+    if (player.roarTimer > 0) {
+      const rp = 1 - player.roarTimer / 0.48;
+      roarBounce = Math.sin(rp * Math.PI) * 5;
+      bodyScaleX *= 1 + Math.sin(rp * Math.PI) * 0.06;
+      bodyScaleY *= 1 + Math.sin(rp * Math.PI) * 0.06;
+    }
+
     const drawX = player.x + climbShimmyX + punchLungeX;
-    const drawBottomY = player.y + 6 - climbBobY;
+    const drawBottomY = player.y + 6 - climbBobY - roarBounce;
     const totalTilt = climbTilt + punchTilt;
 
     // 3) Crackling Electric Jolt Cola Power-Up Aura!
@@ -1368,17 +1810,64 @@ window.LAZY_GAMES.rampage = (function () {
       ctx.fill();
     }
 
-    // Giant 32-bit Muscular Timber (~96px tall!)
-    // Note: timber_rampage.png naturally faces LEFT, so flipX = player.facing > 0
+    // 4) Giant 32-bit Muscular Timber Body (~96px tall with Nintendo 2-frame climbing flip & squash/stretch!)
+    // Note: timber_rampage.png naturally faces LEFT with its left paw reaching HIGH up!
+    // When climbing up/down walls, alternating flipX on climbFrame makes his real left & right paws
+    // alternate gripping higher & higher up the storefront ledges!
     const rampSprite =
       api.imgs.timberRampage && api.imgs.timberRampage.complete && api.imgs.timberRampage.naturalWidth
         ? api.imgs.timberRampage
         : api.imgs.timber;
     const drawH = 96 * punchScale;
-    const flipX = rampSprite === api.imgs.timberRampage ? player.facing > 0 : player.facing < 0;
-    api.drawSprite(rampSprite, drawX, drawBottomY, drawH, flipX, totalTilt);
+    let flipX;
+    if (player.climbing && !isPunching) {
+      flipX = climbFrame === 1;
+    } else {
+      flipX = rampSprite === api.imgs.timberRampage ? player.facing > 0 : player.facing < 0;
+    }
+    drawTimberScaled(ctx, rampSprite, drawX, drawBottomY, drawH, flipX, bodyScaleX, bodyScaleY, totalTilt);
 
-    // Radial Neon Comic Impact Star & Shockwaves!
+    // 5) Gripping Ledge Paw Accents & Sparkles during 2-frame wall climbing
+    if (player.climbing && !isPunching) {
+      const highSide = flipX ? 1 : -1;
+      const highHandX = drawX + highSide * 29;
+      const highHandY = drawBottomY - 87;
+      const lowHandX = drawX - highSide * 26;
+      const lowHandY = drawBottomY - 56;
+      drawClimbingGripAccent(ctx, highHandX, highHandY, lowHandX, lowHandY, player.moving, t);
+    }
+
+    // 6) Real Swinging Punch Arm (extending furry forearm + red-and-navy plaid flannel cuff + giant pixel fist!)
+    if (isPunching) {
+      const shoulderOffsetY = player.punchArm > 0 ? -60 : -54;
+      const shoulderX = drawX + player.facing * 12;
+      const shoulderY = drawBottomY + shoulderOffsetY;
+      drawSwingingPunchArm(
+        ctx,
+        shoulderX,
+        shoulderY,
+        player.punchTargetX,
+        player.punchTargetY,
+        punchProg,
+        player.facing,
+        jolt,
+        player.punchHit
+      );
+    }
+
+    // 7) Goofy Roar/Wave effect when scaring mall shoppers (+100 SCARED!)
+    if (player.roarTimer > 0) {
+      const rp = 1 - player.roarTimer / 0.48;
+      drawGoofyRoarEffect(ctx, drawX, drawBottomY - 76, player.facing, rp, player.roarWord);
+    }
+
+    // 8) Happy Pretzel / 1994 Soda Can snack effect!
+    if (player.snackTimer > 0) {
+      const sp = 1 - player.snackTimer / 0.46;
+      drawSnackEffect(ctx, drawX, drawBottomY - 78, sp, player.snackKind);
+    }
+
+    // 9) Radial Neon Comic Impact Star & Shockwaves!
     smashWaves.forEach((sw) => {
       const ratio = Math.max(0, sw.life / sw.maxLife);
       ctx.save();
