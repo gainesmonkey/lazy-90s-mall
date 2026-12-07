@@ -1,6 +1,7 @@
-// SUNRISE PLAZA 1994 ARCADE SHELL - Shared 10-Cabinet Engine
-// Handles: 10-game cabinet selector, 3 Free Quarters + $1/$5/$20 Change Machine,
-// 16-bit FM Synth SFX/Music, Shared High Scores, Desktop Keyboard + Mobile/Tablet D-Pad & Touch.
+// SUNRISE PLAZA 1994 ARCADE SHELL - Shared 12-Cabinet Engine
+// Handles: 12-game cabinet selector, 3 Free Quarters + $1/$5/$20 Change Machine,
+// 16-bit FM Synth SFX/Music + Custom Cart Audio Handoff, Three.js 3D Pinball Stage,
+// Shared High Scores, Desktop Keyboard + Mobile/Tablet D-Pad & Touch.
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 window.LAZY_POSTER_CHECKOUT_URL = "https://buy.stripe.com/bJe7sLfLd2W92iVa6l6g80M";
@@ -22,7 +23,13 @@ window.LAZY_ARCADE = (function () {
     { id: "aislerunner", num: "08", name: "Aisle Runner 1994", spoof: "Pac-Man", tag: "Chomp Popcorn in Aisles" },
     { id: "lander", num: "09", name: "VCR Drop-Box Lander", spoof: "Lunar Lander", tag: "Soft-Land the Rented VCR" },
     { id: "y2k", num: "10", name: "Y2K Bug Defense", spoof: "Missile Command", tag: "Save the 6 Mall CRTs" },
+    { id: "pinball", num: "11", name: "Sunrise Plaza Pinball '94", spoof: "3D Pinball", tag: "3D Ramps, Multiball & Kickback" },
+    { id: "mallfighter", num: "12", name: "Mall Fighter II", spoof: "Street Fighter II", tag: "Flannel Whip & Boss Mall Security" },
   ];
+
+  function isCustomAudioCart(id) {
+    return id === "pinball" || id === "mallfighter";
+  }
 
   // Shared 16-bit Sprites preloaded once for every cartridge
   const SHARED_IMG_SRC = {
@@ -200,6 +207,14 @@ window.LAZY_ARCADE = (function () {
 
   // State
   let canvas, ctx;
+  let pinballStage = null;
+  let pinballGlCanvas = null;
+  let pinballHudCanvas = null;
+  let pinballHudCtx = null;
+  let pinballMounted = false;
+  let pinballViewW = 760;
+  let pinballViewH = 540;
+  let pinballPopups = [];
   const W = 760, H = 460;
   let activeId = "tapper";
   let running = false;
@@ -606,17 +621,131 @@ window.LAZY_ARCADE = (function () {
   function syncHud() {
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
     set("tap-score", score);
-    set("tap-wave", wave);
+    set("tap-wave", activeId === "pinball" ? `${wave}x` : wave);
     set("tap-lives", lives);
     set("tap-best", getBest(activeId));
     set("tap-quarters", quarters);
+    set("hud-wave-lbl", activeId === "pinball" ? "MULT" : activeId === "mallfighter" ? "STAGE" : "WAVE");
+    set("hud-lives-lbl", activeId === "pinball" ? "BALLS" : "LIVES");
     const meta = CABINET_LIST.find((c) => c.id === activeId);
     set("active-cab-title", meta ? `#${meta.num} ${meta.name}` : activeId);
     const g = window.LAZY_GAMES[activeId];
     set("tapper-hint-text", (g && g.hint) || "Desktop: Arrow Keys / WASD + Space | Mobile/Tablet: D-Pad + ACTION or Tap Screen");
   }
 
-  function addPopup(x, y, text, color = "#ffd24c") {
+  function syncCartAudio(id) {
+    const cart = window.LAZY_GAMES[id || activeId];
+    if (!cart) return;
+    if (typeof cart.setMuted === "function") cart.setMuted(!musicEnabled);
+    if (typeof cart.setSoundEnabled === "function") cart.setSoundEnabled(musicEnabled);
+    if (typeof cart.setMusicEnabled === "function") cart.setMusicEnabled(musicEnabled);
+  }
+
+  function cleanupActiveCart() {
+    const prev = window.LAZY_GAMES[activeId];
+    if (prev && typeof prev.cleanup === "function") {
+      try { prev.cleanup(); } catch (_) {}
+    }
+    pinballPopups = [];
+  }
+
+  function syncPinballCameraUI(cam) {
+    const g = window.LAZY_GAMES.pinball;
+    const mode = cam || (g && g.getCameraMode ? g.getCameraMode() : { label: "CLASSIC 3D" });
+    const label = (mode && mode.label) || "CLASSIC 3D";
+    const topBtn = document.getElementById("btn-pinball-cam");
+    if (topBtn) topBtn.textContent = `CAM VIEW: ${label}`;
+    const deckBtn = document.getElementById("btn-pin-cam-deck");
+    if (deckBtn) deckBtn.textContent = `CAM: ${label}`;
+  }
+
+  function syncCabinetControlsUI(id) {
+    const isPinball = id === "pinball";
+    const isFighter = id === "mallfighter";
+    const dpad = document.getElementById("arcade-dpad-cluster");
+    const slideBtn = document.getElementById("btn-tap-slide");
+    const pinDeck = document.getElementById("pinball-deck");
+    const fightDeck = document.getElementById("fighter-deck");
+    const camBtn = document.getElementById("btn-pinball-cam");
+    if (dpad) dpad.classList.toggle("hidden", isPinball);
+    if (slideBtn) slideBtn.classList.toggle("hidden", isPinball || isFighter);
+    if (pinDeck) pinDeck.classList.toggle("hidden", !isPinball);
+    if (fightDeck) fightDeck.classList.toggle("hidden", !isFighter);
+    if (camBtn) camBtn.classList.toggle("hidden", !isPinball);
+    if (isPinball) syncPinballCameraUI();
+  }
+
+  function resizePinballStage() {
+    if (!pinballStage || !pinballGlCanvas || !pinballHudCanvas || !arcadeModalOpen || activeId !== "pinball") return;
+    const rect = pinballStage.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || 760));
+    const h = Math.max(260, Math.round(rect.height || 540));
+    pinballViewW = w;
+    pinballViewH = h;
+    pinballGlCanvas.width = w;
+    pinballGlCanvas.height = h;
+    pinballHudCanvas.width = w;
+    pinballHudCanvas.height = h;
+    const g = window.LAZY_GAMES.pinball;
+    if (pinballMounted && g && g.resize3D) g.resize3D(w, h);
+  }
+
+  function ensurePinballStage() {
+    if (!pinballStage || !pinballGlCanvas || !pinballHudCanvas) return false;
+    const g = window.LAZY_GAMES.pinball;
+    if (typeof window.THREE === "undefined" || !g || !g.mount3D) {
+      hidePinballStage();
+      return false;
+    }
+    const shell = document.getElementById("arcade-modal-shell");
+    if (shell) shell.classList.add("is-pinball-mode");
+    if (canvas) canvas.classList.add("hidden");
+    pinballStage.classList.remove("hidden");
+
+    const rect = pinballStage.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || 760));
+    const h = Math.max(260, Math.round(rect.height || 540));
+    pinballViewW = w;
+    pinballViewH = h;
+    pinballGlCanvas.width = w;
+    pinballGlCanvas.height = h;
+    pinballHudCanvas.width = w;
+    pinballHudCanvas.height = h;
+
+    if (!pinballMounted) {
+      pinballMounted = Boolean(g.mount3D(pinballGlCanvas, { width: w, height: h }));
+      if (!pinballMounted) {
+        hidePinballStage();
+        return false;
+      }
+    } else if (g.resize3D) {
+      g.resize3D(w, h);
+    }
+    syncPinballCameraUI();
+    return pinballMounted;
+  }
+
+  function hidePinballStage() {
+    const shell = document.getElementById("arcade-modal-shell");
+    if (shell) shell.classList.remove("is-pinball-mode");
+    if (pinballStage) pinballStage.classList.add("hidden");
+    if (canvas) canvas.classList.remove("hidden");
+  }
+
+  function addPopup(x, y, text, color = "#ffd24c", zElev = 0.8) {
+    if (activeId === "pinball" && pinballMounted) {
+      pinballPopups.push({
+        px: x,
+        py: y,
+        zElev: zElev !== undefined ? zElev : 0.8,
+        dy: 0,
+        text: String(text || ""),
+        color: color || "#ffd24c",
+        life: 1.15,
+        maxLife: 1.15,
+      });
+      return;
+    }
     popups.push({ x, y, text, color, life: 0.95 });
   }
 
@@ -657,22 +786,33 @@ window.LAZY_ARCADE = (function () {
       m.classList.remove("hidden");
       arcadeModalOpen = true;
       document.body.style.overflow = "hidden";
+      syncCabinetControlsUI(activeId);
+      if (activeId === "pinball") {
+        ensurePinballStage();
+      } else {
+        hidePinballStage();
+      }
+      syncCartAudio(activeId);
     }
   }
   function closeArcadeModal() {
     running = false;
+    cleanupActiveCart();
+    hidePinballStage();
     closeInitialsModal();
     closeChangeMachine();
     const m = document.getElementById("arcade-modal");
     if (m) m.classList.add("hidden");
     arcadeModalOpen = false;
     document.body.style.overflow = "";
-    input.up = input.down = input.left = input.right = input.action = false;
+    clearInputs();
   }
 
   const api = {
     W, H, imgs, sfx, input,
     isSpritesReady: () => loadedCount >= totalImgs,
+    isMuted: () => !musicEnabled,
+    onCameraChange: (cam) => syncPinballCameraUI(cam),
     getScore: () => score,
     getWave: () => wave,
     getLives: () => lives,
@@ -688,8 +828,8 @@ window.LAZY_ARCADE = (function () {
       lives -= 1;
       flashTimer = 0.38;
       shakeTimer = 0.3;
-      sfx.miss();
-      addPopup(W / 2, 160, reason || "OUCH!", "#ff4d6d");
+      if (!isCustomAudioCart(activeId)) sfx.miss();
+      addPopup(activeId === "pinball" ? 364 : W / 2, activeId === "pinball" ? 240 : 160, reason || "OUCH!", "#ff4d6d", 1.8);
       if (lives <= 0) {
         lives = 0;
         handleRunEnded();
@@ -700,12 +840,13 @@ window.LAZY_ARCADE = (function () {
     },
     gameOver: (msg) => {
       lives = 0;
-      if (msg) addPopup(W / 2, 160, msg, "#ff4d6d");
+      if (msg) addPopup(activeId === "pinball" ? 364 : W / 2, activeId === "pinball" ? 240 : 160, msg, "#ff4d6d", 1.8);
       handleRunEnded();
     },
   };
 
   function selectCabinet(id) {
+    cleanupActiveCart();
     activeId = id;
     running = false;
     score = 0;
@@ -714,6 +855,7 @@ window.LAZY_ARCADE = (function () {
     musicStep = 0;
     musicAccum = 0;
     popups = [];
+    pinballPopups = [];
     particles = [];
     highScorePrompted = false;
     clearInputs();
@@ -726,8 +868,15 @@ window.LAZY_ARCADE = (function () {
     });
     const btnStart = document.getElementById("btn-tap-start");
     if (btnStart) btnStart.textContent = quarters > 0 ? "Start Game (1 Quarter)" : "Open Change Machine";
+    syncCabinetControlsUI(id);
+    if (id !== "pinball") {
+      hidePinballStage();
+    } else if (arcadeModalOpen) {
+      ensurePinballStage();
+    }
     const g = window.LAZY_GAMES[activeId];
     if (g && g.init) g.init(api);
+    syncCartAudio(id);
     syncHud();
     fetchLeaderboard(id);
   }
@@ -750,6 +899,7 @@ window.LAZY_ARCADE = (function () {
     musicStep = 0;
     musicAccum = 0;
     popups = [];
+    pinballPopups = [];
     particles = [];
     flashTimer = 0;
     shakeTimer = 0;
@@ -757,6 +907,10 @@ window.LAZY_ARCADE = (function () {
     clearInputs();
     sfx.coin();
     if (g.init) g.init(api);
+    syncCartAudio(activeId);
+    if (activeId === "pinball" && arcadeModalOpen) {
+      ensurePinballStage();
+    }
     const btnStart = document.getElementById("btn-tap-start");
     if (btnStart) btnStart.textContent = "Restart (1 Quarter)";
     syncHud();
@@ -773,10 +927,12 @@ window.LAZY_ARCADE = (function () {
     particles = particles.filter((p) => p.life > 0);
     popups.forEach((p) => { p.y -= 28 * dt; p.life -= dt; });
     popups = popups.filter((p) => p.life > 0);
+    pinballPopups.forEach((p) => { p.dy -= 44 * dt; p.life -= dt; });
+    pinballPopups = pinballPopups.filter((p) => p.life > 0);
 
     const g = window.LAZY_GAMES[activeId];
     if (running && g) {
-      if (musicEnabled) {
+      if (musicEnabled && !isCustomAudioCart(activeId)) {
         const track = GAME_TRACKS[activeId] || GAME_TRACKS.tapper;
         musicAccum += dt;
         const stepDur = Math.max(track.minStep, track.stepDur - (wave - 1) * 0.005);
@@ -792,7 +948,144 @@ window.LAZY_ARCADE = (function () {
       if (g.update) g.update(dt, api);
     }
 
-    // Draw Frame
+    // Dedicated Three.js WebGL 3D + 2D HUD Overlay path for Cabinet #11 Pinball
+    if (activeId === "pinball" && pinballMounted && arcadeModalOpen && pinballHudCtx && g && g.render3D) {
+      g.render3D(running);
+
+      const hCtx = pinballHudCtx;
+      const vw = pinballViewW;
+      const vh = pinballViewH;
+      hCtx.clearRect(0, 0, vw, vh);
+
+      const st = g.getState ? g.getState() : null;
+
+      // Plunger Pull Gauge (bottom-right)
+      if (st && st.plungerPull > 0.02) {
+        const bw = 18;
+        const bh = 112;
+        const bx = vw - 34;
+        const by = vh - 138;
+        hCtx.fillStyle = "rgba(8, 10, 24, 0.82)";
+        hCtx.fillRect(bx - 4, by - 22, bw + 8, bh + 30);
+        hCtx.strokeStyle = "#18e0c8";
+        hCtx.lineWidth = 1.5;
+        hCtx.strokeRect(bx - 4, by - 22, bw + 8, bh + 30);
+
+        const fillH = Math.round(bh * st.plungerPull);
+        const grad = hCtx.createLinearGradient(bx, by + bh, bx, by);
+        grad.addColorStop(0, "#18e0c8");
+        grad.addColorStop(0.55, "#ffd24c");
+        grad.addColorStop(1, "#ff3b9a");
+        hCtx.fillStyle = grad;
+        hCtx.fillRect(bx, by + bh - fillH, bw, fillH);
+
+        hCtx.fillStyle = "#ffd24c";
+        hCtx.font = "bold 10px Consolas, monospace";
+        hCtx.textAlign = "center";
+        hCtx.fillText(`${Math.round(st.plungerPull * 100)}%`, bx + bw / 2, by - 7);
+      }
+
+      // Ball Save & Left Outlane Kickback badges (bottom-left)
+      let badgeBottomY = vh - 40;
+      if (st && st.ballSaveTimer > 0 && !st.tilted) {
+        const blink = st.ballSaveTimer > 2.5 || Math.sin(clockTime * 18) > 0;
+        if (blink) {
+          hCtx.fillStyle = "rgba(6, 22, 26, 0.78)";
+          hCtx.fillRect(14, badgeBottomY, 162, 26);
+          hCtx.strokeStyle = "#4ef2b8";
+          hCtx.lineWidth = 1.5;
+          hCtx.strokeRect(14, badgeBottomY, 162, 26);
+          hCtx.fillStyle = "#4ef2b8";
+          hCtx.font = "bold 11px Consolas, monospace";
+          hCtx.textAlign = "left";
+          hCtx.fillText(`BALL SAVE: ${st.ballSaveTimer.toFixed(1)}s`, 22, badgeBottomY + 17);
+        }
+        badgeBottomY -= 32;
+      }
+      if (st && st.kickbackLit && !st.tilted) {
+        const kbAlt = Math.sin(clockTime * 6.5) > 0;
+        hCtx.fillStyle = "rgba(12, 10, 28, 0.80)";
+        hCtx.fillRect(14, badgeBottomY, 162, 26);
+        hCtx.strokeStyle = kbAlt ? "#18e0c8" : "#ff3b9a";
+        hCtx.lineWidth = 1.5;
+        hCtx.strokeRect(14, badgeBottomY, 162, 26);
+        hCtx.fillStyle = kbAlt ? "#18e0c8" : "#ff7ab8";
+        hCtx.font = "bold 11px Consolas, monospace";
+        hCtx.textAlign = "left";
+        hCtx.fillText("L-KICKBACK: LIT", 22, badgeBottomY + 17);
+      }
+
+      // 3D-Projected Floating Score Popups
+      pinballPopups.forEach((p) => {
+        const proj = g.projectToScreen
+          ? g.projectToScreen(p.px, p.py, p.zElev, vw, vh)
+          : { x: vw / 2, y: vh / 2, visible: true };
+        if (!proj.visible) return;
+        const sx = proj.x;
+        const sy = proj.y + p.dy;
+        hCtx.save();
+        hCtx.globalAlpha = Math.min(1, (p.life / p.maxLife) * 1.6);
+        hCtx.font = "900 15px Consolas, monospace";
+        hCtx.textAlign = "center";
+        hCtx.fillStyle = "rgba(0, 0, 0, 0.85)";
+        hCtx.fillText(p.text, sx + 2, sy + 2);
+        hCtx.fillStyle = p.color;
+        hCtx.fillText(p.text, sx, sy);
+        hCtx.restore();
+      });
+
+      // TILT Overlay
+      if (st && st.tilted) {
+        hCtx.fillStyle = "rgba(255, 32, 72, 0.16)";
+        hCtx.fillRect(0, 0, vw, vh);
+        hCtx.textAlign = "center";
+        hCtx.font = "900 48px Impact, Consolas, sans-serif";
+        hCtx.fillStyle = "rgba(0,0,0,0.7)";
+        hCtx.fillText("TILT", vw / 2 + 3, vh * 0.54 + 3);
+        hCtx.fillStyle = "#ff4d6d";
+        hCtx.fillText("TILT", vw / 2, vh * 0.54);
+      }
+
+      if (flashTimer > 0) {
+        hCtx.fillStyle = "rgba(255, 59, 154, 0.20)";
+        hCtx.fillRect(0, 0, vw, vh);
+      }
+
+      if (!running) {
+        const meta = CABINET_LIST.find((c) => c.id === activeId);
+        const mw = Math.min(540, vw - 32);
+        const mh = 216;
+        const mx = (vw - mw) / 2;
+        const my = (vh - mh) / 2;
+        hCtx.fillStyle = "rgba(8, 10, 22, 0.84)";
+        hCtx.fillRect(mx, my, mw, mh);
+        hCtx.strokeStyle = "#ffd24c";
+        hCtx.lineWidth = 2.5;
+        hCtx.strokeRect(mx, my, mw, mh);
+
+        hCtx.textAlign = "center";
+        hCtx.fillStyle = "#ffd24c";
+        hCtx.font = "bold 24px Consolas, monospace";
+        hCtx.fillText(lives <= 0 ? `GAME OVER - ${score} PTS` : (meta ? meta.name.toUpperCase() : "PINBALL"), vw / 2, my + 56);
+        hCtx.fillStyle = "#f6f1e3";
+        hCtx.font = "bold 13px Consolas, monospace";
+        hCtx.fillText(meta ? `${meta.tag} (Williams / Bally 3D Tribute)` : "", vw / 2, my + 92);
+        hCtx.fillStyle = "#18e0c8";
+        hCtx.font = "12px Consolas, monospace";
+        hCtx.fillText("Flippers: Z / Slash or Left / Right | Plunger: Space | Camera: C", vw / 2, my + 128);
+        hCtx.fillStyle = "#ff9f1c";
+        hCtx.font = "bold 15px Consolas, monospace";
+        hCtx.fillText(
+          quarters > 0 ? `TAP TABLE OR START GAME (1 QUARTER - ${quarters} LEFT)` : "OUT OF QUARTERS - OPEN CHANGE MACHINE",
+          vw / 2,
+          my + 174
+        );
+      }
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    // Draw Frame (2D Canvas for #01-#10, #12, and fallback)
     ctx.save();
     if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     ctx.fillStyle = "#121524";
@@ -846,7 +1139,13 @@ window.LAZY_ARCADE = (function () {
     if (!canvas) return;
     ctx = canvas.getContext("2d");
 
-    // Render 10-Cabinet Floor Selector
+    pinballStage = document.getElementById("pinball-3d-stage");
+    pinballGlCanvas = document.getElementById("pinball-gl-canvas");
+    pinballHudCanvas = document.getElementById("pinball-hud-canvas");
+    if (pinballHudCanvas) pinballHudCtx = pinballHudCanvas.getContext("2d");
+    window.addEventListener("resize", resizePinballStage);
+
+    // Render 12-Cabinet Floor Selector
     const shelf = document.getElementById("cabinet-selector");
     if (shelf) {
       shelf.innerHTML = CABINET_LIST.map((c) => {
@@ -973,7 +1272,16 @@ window.LAZY_ARCADE = (function () {
         if (!running) { startGame(); return; }
       }
       const g = window.LAZY_GAMES[activeId];
-      if (running && g && g.onKeyDown) g.onKeyDown(e.key, api);
+      if (!running && activeId === "pinball" && (e.key === "c" || e.key === "C") && g && g.cycleCamera) {
+        const cam = g.cycleCamera();
+        syncPinballCameraUI(cam);
+        return;
+      }
+      if (running && g && g.onKeyDown) {
+        if (activeId !== "mallfighter" || !e.repeat) {
+          g.onKeyDown(e.key, api, e.code);
+        }
+      }
     });
     window.addEventListener("keyup", (e) => {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") input.up = false;
@@ -981,18 +1289,67 @@ window.LAZY_ARCADE = (function () {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") input.left = false;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") input.right = false;
       if (e.key === " " || e.key === "Enter") input.action = false;
+      const g = window.LAZY_GAMES[activeId];
+      if (g && g.onKeyUp) g.onKeyUp(e.key, api, e.code);
+    });
+    window.addEventListener("blur", () => {
+      clearInputs();
+      const g = window.LAZY_GAMES[activeId];
+      if (g && g.onKeyUp) {
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Shift", "z", "/"].forEach((k) => {
+          g.onKeyUp(k, api);
+        });
+      }
     });
 
-    // Direct Canvas Touch / Click
+    // Direct 2D Canvas Touch / Click
     canvas.addEventListener("pointerdown", (e) => {
       if (initialsModalOpen) return;
       const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * W;
-      const y = ((e.clientY - rect.top) / rect.height) * H;
+      const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+      const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
       if (!running) { startGame(); return; }
       const g = window.LAZY_GAMES[activeId];
-      if (g && g.onPointerDown) g.onPointerDown(x, y, api);
+      if (g && g.onPointerDown) g.onPointerDown(x, y, api, e.pointerId);
     });
+    function handle2DPointerUp(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+      const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * H;
+      const g = window.LAZY_GAMES[activeId];
+      if (g && g.onPointerUp) g.onPointerUp(x, y, api, e.pointerId);
+    }
+    canvas.addEventListener("pointerup", handle2DPointerUp);
+    canvas.addEventListener("pointercancel", handle2DPointerUp);
+
+    // Direct 3D Pinball Stage Touch / Multi-Touch
+    if (pinballGlCanvas) {
+      const getPinCoords = (e) => {
+        const rect = pinballGlCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * W,
+          y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * H,
+        };
+      };
+      pinballGlCanvas.addEventListener("pointerdown", (e) => {
+        if (initialsModalOpen) return;
+        e.preventDefault();
+        if (pinballGlCanvas.setPointerCapture) {
+          try { pinballGlCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!running) { startGame(); return; }
+        const pt = getPinCoords(e);
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onPointerDown) g.onPointerDown(pt.x, pt.y, api, e.pointerId);
+      });
+      const endPinPointer = (e) => {
+        const pt = getPinCoords(e);
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onPointerUp) g.onPointerUp(pt.x, pt.y, api, e.pointerId);
+      };
+      pinballGlCanvas.addEventListener("pointerup", endPinPointer);
+      pinballGlCanvas.addEventListener("pointercancel", endPinPointer);
+    }
 
     // Touch D-Pad + Action Buttons (hold-friendly for mobile/tablet + supports Initials Modal!)
     function bindHold(id, key, synthKey) {
@@ -1012,7 +1369,12 @@ window.LAZY_ARCADE = (function () {
         const g = window.LAZY_GAMES[activeId];
         if (running && g && g.onKeyDown && synthKey) g.onKeyDown(synthKey, api);
       };
-      const up = (e) => { e.preventDefault(); input[key] = false; };
+      const up = (e) => {
+        e.preventDefault();
+        input[key] = false;
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onKeyUp && synthKey) g.onKeyUp(synthKey, api);
+      };
       el.addEventListener("pointerdown", down);
       el.addEventListener("pointerup", up);
       el.addEventListener("pointerleave", up);
@@ -1023,6 +1385,80 @@ window.LAZY_ARCADE = (function () {
     bindHold("btn-dpad-left", "left", "ArrowLeft");
     bindHold("btn-dpad-right", "right", "ArrowRight");
     bindHold("btn-tap-slide", "action", " ");
+
+    // Dedicated Pinball Tactile Deck Buttons (Multi-Touch Safe)
+    function bindPinballButton(id, keyName, codeName) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const activePtrs = new Set();
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (initialsModalOpen) return;
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!running) { startGame(); return; }
+        activePtrs.add(e.pointerId);
+        el.classList.add("pressed");
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onKeyDown) g.onKeyDown(keyName, api, codeName);
+      });
+      const release = (e) => {
+        if (!activePtrs.has(e.pointerId)) return;
+        activePtrs.delete(e.pointerId);
+        if (activePtrs.size === 0) {
+          el.classList.remove("pressed");
+          const g = window.LAZY_GAMES[activeId];
+          if (g && g.onKeyUp) g.onKeyUp(keyName, api, codeName);
+        }
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+    }
+    bindPinballButton("btn-pin-left", "z", "KeyZ");
+    bindPinballButton("btn-pin-nudge", "ArrowUp", "ArrowUp");
+    bindPinballButton("btn-pin-plunge", " ", "Space");
+    bindPinballButton("btn-pin-right", "/", "Slash");
+
+    const handleCamCycle = (e) => {
+      const g = window.LAZY_GAMES.pinball;
+      if (g && g.cycleCamera) {
+        const cam = g.cycleCamera();
+        syncPinballCameraUI(cam);
+      }
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    };
+    const btnPinCamTop = document.getElementById("btn-pinball-cam");
+    if (btnPinCamTop) btnPinCamTop.addEventListener("click", handleCamCycle);
+    const btnPinCamDeck = document.getElementById("btn-pin-cam-deck");
+    if (btnPinCamDeck) btnPinCamDeck.addEventListener("click", handleCamCycle);
+
+    // Dedicated Mall Fighter Attack Buttons
+    function bindFighterButton(id, keyName) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (initialsModalOpen) return;
+        el.classList.add("pressed");
+        if (!running) { startGame(); return; }
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onKeyDown) g.onKeyDown(keyName, api);
+      });
+      const release = (e) => {
+        e.preventDefault();
+        el.classList.remove("pressed");
+        const g = window.LAZY_GAMES[activeId];
+        if (g && g.onKeyUp) g.onKeyUp(keyName, api);
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointerleave", release);
+      el.addEventListener("pointercancel", release);
+    }
+    bindFighterButton("btn-mf-punch", "j");
+    bindFighterButton("btn-mf-kick", "k");
+    bindFighterButton("btn-mf-whip", "f");
+    bindFighterButton("btn-mf-special", " ");
 
     // Initials Modal Controls (Up/Down Arrows, Slot Tap, Lock In, Skip)
     document.querySelectorAll(".init-arrow").forEach((btn) => {
@@ -1044,11 +1480,13 @@ window.LAZY_ARCADE = (function () {
     if (btnInitialsSkip) btnInitialsSkip.addEventListener("click", closeInitialsModal);
 
     const btnStart = document.getElementById("btn-tap-start");
-    if (btnStart) btnStart.addEventListener("click", startGame);
+    if (btnStart) btnStart.addEventListener("click", () => { startGame(); btnStart.blur(); });
     const btnMute = document.getElementById("btn-tap-mute");
     if (btnMute) btnMute.addEventListener("click", () => {
       musicEnabled = !musicEnabled;
       btnMute.textContent = musicEnabled ? "Music: ON" : "Music: OFF";
+      syncCartAudio(activeId);
+      btnMute.blur();
     });
     const btnOpenChange = document.getElementById("btn-open-change");
     if (btnOpenChange) btnOpenChange.addEventListener("click", openChangeMachine);

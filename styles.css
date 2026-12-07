@@ -4218,6 +4218,162 @@ body.in-store .store-exit-bar {
   transform: translateY(-1px);
 }
 
+
+/* ============================================================================
+   CABINET #11 (3D PINBALL) & CABINET #12 (MALL FIGHTER II) MODAL VIEWPORT & DECKS
+   ============================================================================ */
+.arcade-modal-shell.is-pinball-mode {
+  max-width: 920px;
+}
+
+.pinball-3d-stage {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  height: min(64vh, 560px);
+  min-height: 440px;
+  background: #05040c;
+  border: 3px solid #323a68;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    0 0 22px rgba(24, 224, 200, 0.16),
+    0 0 36px rgba(255, 59, 154, 0.12);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#pinball-gl-canvas,
+#pinball-hud-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#pinball-hud-canvas {
+  pointer-events: none;
+}
+
+.btn-cam-view {
+  background: #2b1d12;
+  color: #fff3c4;
+  border: 2px solid #ffd24c;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn-cam-view:hover {
+  background: #3f2918;
+  box-shadow: 0 0 12px rgba(255, 210, 76, 0.35);
+  transform: translateY(-1px);
+}
+
+.pinball-deck,
+.fighter-deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pin-btn,
+.mf-btn {
+  cursor: pointer;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 2px solid #3c4b85;
+  color: #f8fafc;
+  background: #17213e;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  transition: transform 0.06s ease, filter 0.1s ease;
+  touch-action: none;
+}
+
+.pin-btn:active,
+.pin-btn.pressed,
+.mf-btn:active,
+.mf-btn.pressed {
+  transform: translateY(2px);
+  filter: brightness(1.2);
+}
+
+.pin-btn-flip {
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+  border-color: #60a5fa;
+  color: #eff6ff;
+}
+
+.pin-btn-nudge {
+  background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.pin-btn-plunge {
+  background: linear-gradient(180deg, #be185d 0%, #831843 100%);
+  border-color: #f472b6;
+  color: #fdf2f8;
+}
+
+.pin-btn-cam {
+  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
+  border-color: #2dd4bf;
+  color: #f0fdfa;
+}
+
+.mf-btn-punch {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #93c5fd;
+}
+
+.mf-btn-kick {
+  background: linear-gradient(180deg, #059669 0%, #047857 100%);
+  border-color: #6ee7b7;
+}
+
+.mf-btn-whip {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #ffd24c;
+  color: #fff7d6;
+}
+
+.mf-btn-special {
+  background: linear-gradient(180deg, #9333ea 0%, #6b21a8 100%);
+  border-color: #18e0c8;
+  color: #e0f2fe;
+}
+
+@media (max-width: 640px) {
+  .pinball-3d-stage {
+    height: min(56vh, 440px);
+    min-height: 360px;
+  }
+  .pin-btn,
+  .mf-btn {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+}
+
+
 .store-exit-hint {
   font-size: 12px;
   font-weight: 600;
