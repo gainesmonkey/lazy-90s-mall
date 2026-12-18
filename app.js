@@ -30,13 +30,28 @@ function highlightRetailShop(shopSlug) {
 function openStore(target, shopSlug = null, focusTop = true) {
   if (!target) return;
   mapStores.forEach((s) => {
-    if (target === "retail" && shopSlug) {
-      s.classList.toggle("active", s.dataset.store === "retail" && s.dataset.shop === shopSlug);
+    const isActive =
+      target === "retail" && shopSlug
+        ? s.dataset.store === "retail" && s.dataset.shop === shopSlug
+        : s.dataset.store === target;
+    s.classList.toggle("active", isActive);
+    s.setAttribute("aria-pressed", isActive ? "true" : "false");
+    if (isActive) {
+      s.setAttribute("aria-current", "true");
     } else {
-      s.classList.toggle("active", s.dataset.store === target);
+      s.removeAttribute("aria-current");
     }
   });
-  legendRows.forEach((r) => r.classList.toggle("active", r.dataset.store === target));
+  legendRows.forEach((r) => {
+    const isActive = r.dataset.store === target;
+    r.classList.toggle("active", isActive);
+    r.setAttribute("aria-pressed", isActive ? "true" : "false");
+    if (isActive) {
+      r.setAttribute("aria-current", "true");
+    } else {
+      r.removeAttribute("aria-current");
+    }
+  });
   panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
 
   if (focusTop) {
@@ -50,6 +65,61 @@ function openStore(target, shopSlug = null, focusTop = true) {
     requestAnimationFrame(() => highlightRetailShop(shopSlug));
   }
 }
+
+window.openStore = openStore;
+
+// First-Visit Visitor's Guide (persisted via localStorage) + Arcade Bridge Links
+const GUIDE_STORAGE_KEY = "lazy_mall_guide_dismissed";
+const visitorGuideBanner = document.getElementById("visitor-guide-banner");
+const btnGuideToggle = document.getElementById("btn-guide-toggle");
+const btnGuideDismiss = document.getElementById("btn-guide-dismiss");
+
+function setVisitorGuideOpen(isOpen, persist = false) {
+  if (!visitorGuideBanner) return;
+  visitorGuideBanner.classList.toggle("hidden", !isOpen);
+  if (btnGuideToggle) {
+    btnGuideToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    btnGuideToggle.classList.toggle("is-open", isOpen);
+  }
+  if (persist) {
+    try {
+      if (isOpen) {
+        localStorage.removeItem(GUIDE_STORAGE_KEY);
+      } else {
+        localStorage.setItem(GUIDE_STORAGE_KEY, "1");
+      }
+    } catch (_) {}
+  }
+}
+
+try {
+  const dismissed = localStorage.getItem(GUIDE_STORAGE_KEY) === "1";
+  setVisitorGuideOpen(!dismissed, false);
+} catch (_) {
+  setVisitorGuideOpen(true, false);
+}
+
+if (btnGuideToggle) {
+  btnGuideToggle.addEventListener("click", () => {
+    const currentlyOpen = visitorGuideBanner && !visitorGuideBanner.classList.contains("hidden");
+    setVisitorGuideOpen(!currentlyOpen, true);
+  });
+}
+
+if (btnGuideDismiss) {
+  btnGuideDismiss.addEventListener("click", () => {
+    setVisitorGuideOpen(false, true);
+    if (btnGuideToggle) btnGuideToggle.focus();
+  });
+}
+
+document.querySelectorAll("[data-guide-store]").forEach((btn) => {
+  btn.addEventListener("click", () => openStore(btn.dataset.guideStore));
+});
+
+document.querySelectorAll("[data-bridge-store]").forEach((btn) => {
+  btn.addEventListener("click", () => openStore(btn.dataset.bridgeStore));
+});
 
 const btnExitToMap = document.getElementById("btn-exit-to-map");
 if (btnExitToMap) {
@@ -1905,10 +1975,11 @@ document.getElementById("retail-grid").innerHTML = PARODY_STORES.map(
           ${s.items
             .map(
               ([label, q]) =>
-                `<a href="${amzUrl(q)}" target="_blank" rel="noopener"><span class="retail-item-label">${label}</span><span class="retail-shop-pill">Shop &rarr;</span></a>`
+                `<a href="${amzUrl(q)}" target="_blank" rel="noopener" aria-label="${label} (Opens on Amazon, affiliate link)"><span class="retail-item-label">${label}</span><span class="retail-shop-pill">Shop &rarr;</span></a>`
             )
             .join("")}
         </div>
+        <span class="retail-outbound-note">Opens on Amazon &bull; Affiliate link</span>
       </div>
     </article>
   `
@@ -2058,6 +2129,12 @@ function bindPayphoneElement(id, wing) {
 
 bindPayphoneElement("mall-payphone-west", "west");
 bindPayphoneElement("mall-payphone-east", "east");
+bindPayphoneElement("btn-legend-payphone-west", "west");
+bindPayphoneElement("btn-legend-payphone-east", "east");
+
+document.querySelectorAll("[data-guide-payphone]").forEach((btn) => {
+  btn.addEventListener("click", () => openPayphoneModal(btn.dataset.guidePayphone));
+});
 
 if (btnPayphoneNext) {
   btnPayphoneNext.addEventListener("click", () => openPayphoneModal(activePayphoneWing));

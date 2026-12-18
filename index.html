@@ -88,9 +88,48 @@
       </div>
       <div class="marquee-right">
         <span class="here-pill"><span class="here-star">&#9733;</span> YOU ARE HERE: CENTER COURT</span>
-        <span class="mall-hours">OPEN 24/7 ONLINE &bull; FREE ADMISSION</span>
+        <div class="marquee-meta-row">
+          <span class="mall-hours">OPEN 24/7 ONLINE &bull; FREE ADMISSION</span>
+          <button type="button" class="btn-mall-guide-toggle" id="btn-guide-toggle" aria-expanded="false" aria-controls="visitor-guide-banner" aria-label="Toggle Sunrise Plaza Visitor's Guide">Mall Guide (?)</button>
+        </div>
       </div>
     </header>
+
+    <!-- First-Visit 1994 Visitor's Guide (Dismissible, Persisted via localStorage) -->
+    <section class="visitor-guide-banner hidden" id="visitor-guide-banner" aria-label="Start Here: Sunrise Plaza Visitor's Guide">
+      <div class="visitor-guide-inner">
+        <div class="visitor-guide-head">
+          <div class="visitor-guide-title-wrap">
+            <span class="visitor-guide-badge">START HERE &bull; 1994 CONCOURSE BRIEFING</span>
+            <h2>Sunrise Plaza Visitor's Guide</h2>
+          </div>
+          <button type="button" class="btn-guide-dismiss" id="btn-guide-dismiss" aria-label="Dismiss Sunrise Plaza Visitor's Guide">&times; Hide Guide</button>
+        </div>
+        <p class="visitor-guide-intro">Welcome to Sunrise Plaza Mall. Tap any wing on the backlit floorplan or pick a stop below to explore:</p>
+        <div class="visitor-guide-stops">
+          <button type="button" class="guide-stop-btn" data-guide-store="video" aria-label="Visit Suite 101 Timber's Video Palace Arcade">
+            <span class="guide-stop-num">SUITE 101</span>
+            <strong>12-Cabinet 16-Bit Arcade</strong>
+            <small>3 free plays on Timber, shared Quarter Wallet &amp; live global boards.</small>
+          </button>
+          <button type="button" class="guide-stop-btn" data-guide-store="kiosk" aria-label="Visit Suite 104 Time-Capsule Kiosk">
+            <span class="guide-stop-num">SUITE 104</span>
+            <strong>$15 Time-Capsule Poster</strong>
+            <small>Preview any 1970-1999 birth year or month front page free.</small>
+          </button>
+          <button type="button" class="guide-stop-btn" data-guide-store="retail" aria-label="Visit Suite 105 The Concourse Shops">
+            <span class="guide-stop-num">SUITE 105</span>
+            <strong>The Concourse Shops</strong>
+            <small>6 parody storefronts stocked with 24 retro Amazon finds.</small>
+          </button>
+          <button type="button" class="guide-stop-btn" data-guide-payphone="west" aria-label="Pick up West Wing Wall Payphone for 25 cents">
+            <span class="guide-stop-num">PAYPHONES</span>
+            <strong>Free 25&cent; Wall Calls</strong>
+            <small>Pick up the West or East concourse line for 30 1994 calls.</small>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- Authentic Backlit Mall Directory Kiosk: SVG Floorplan + Numbered Legend -->
     <section class="directory-kiosk" aria-label="1994 Mall Floorplan and Directory">
@@ -309,6 +348,7 @@
 
           <!-- 2 Clickable 1994 Mini Wall Payphones -->
           <g id="mall-payphone-west" class="map-payphone" tabindex="0" role="button" aria-label="West Wing Wall Payphone (25 cents)">
+            <rect x="76" y="196" width="112" height="58" rx="8" fill="transparent" class="payphone-hitbox" />
             <circle cx="102" cy="224" r="21" class="payphone-pulse-ring"/>
             <use href="#svg-payphone-unit" x="84" y="202"/>
             <rect x="122" y="210" width="58" height="29" rx="5" fill="#1e3a8a" stroke="#ffd24c" stroke-width="1.6"/>
@@ -317,6 +357,7 @@
           </g>
 
           <g id="mall-payphone-east" class="map-payphone" tabindex="0" role="button" aria-label="East Wing Wall Payphone (25 cents)">
+            <rect x="636" y="196" width="112" height="58" rx="8" fill="transparent" class="payphone-hitbox" />
             <circle cx="662" cy="224" r="21" class="payphone-pulse-ring"/>
             <use href="#svg-payphone-unit" x="644" y="202"/>
             <rect x="682" y="210" width="58" height="29" rx="5" fill="#8c2438" stroke="#ffd24c" stroke-width="1.6"/>
@@ -325,7 +366,7 @@
           </g>
 
           <!-- STORE 101: TIMBER'S VIDEO PALACE & 12-CABINET ARCADE (NW Anchor) -->
-          <g class="map-store active" data-store="video" tabindex="0" role="button" aria-label="Suite 101 Timber's Video Palace and 12-Cabinet Arcade">
+          <g class="map-store active" data-store="video" tabindex="0" role="button" aria-pressed="true" aria-current="true" aria-label="Suite 101 Timber's Video Palace and 12-Cabinet Arcade">
             <polygon points="70,42 362,42 362,182 344,198 44,198 44,66" class="store-shape shape-video"/>
             <!-- Architectural Storefront Double Doors -->
             <rect x="176" y="193" width="44" height="7" fill="#ffd24c"/>
@@ -337,7 +378,7 @@
           </g>
 
           <!-- STORE 102: FIRST NATIONAL INFLATION BANK (NE Wing) -->
-          <g class="map-store" data-store="bank" tabindex="0" role="button" aria-label="Suite 102 First National Inflation Bank">
+          <g class="map-store" data-store="bank" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 102 First National Inflation Bank">
             <polygon points="638,42 930,42 956,66 956,198 656,198 638,182" class="store-shape shape-bank"/>
             <rect x="780" y="193" width="44" height="7" fill="#ffd24c"/>
             <rect x="636" y="98" width="7" height="36" fill="#ffd24c"/>
@@ -348,7 +389,7 @@
           </g>
 
           <!-- STORE 103: 199X HOUSE PARTY DESK (SW Wing) -->
-          <g class="map-store" data-store="party" tabindex="0" role="button" aria-label="Suite 103 199X House Party Desk">
+          <g class="map-store" data-store="party" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 103 199X House Party Desk">
             <polygon points="44,362 344,362 362,378 362,518 70,518 44,494" class="store-shape shape-party"/>
             <rect x="176" y="360" width="44" height="7" fill="#ffd24c"/>
             <rect x="357" y="424" width="7" height="36" fill="#ffd24c"/>
@@ -359,7 +400,7 @@
           </g>
 
           <!-- STORE 104: THE TIME-CAPSULE KIOSK (Center Concourse Island Kiosk) -->
-          <g class="map-store" data-store="kiosk" tabindex="0" role="button" aria-label="Suite 104 The Time-Capsule Kiosk">
+          <g class="map-store" data-store="kiosk" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 104 The Time-Capsule Kiosk">
             <polygon points="424,394 576,394 588,406 588,468 576,480 424,480 412,468 412,406" class="store-shape shape-kiosk"/>
             <text x="500" y="418" text-anchor="middle" class="map-num-dark">104 &bull; ISLAND KIOSK</text>
             <text x="500" y="442" text-anchor="middle" class="map-title-sm">TIME-CAPSULE</text>
@@ -372,7 +413,8 @@
             <polygon points="638,362 956,362 956,494 930,518 638,518" fill="#135957" stroke="#23201c" stroke-width="2.5"/>
 
             <!-- 105A: Broke-Buster -->
-            <g class="map-store map-inline-shop" data-store="retail" data-shop="brokebuster" tabindex="0" role="button" aria-label="Suite 105A Broke-Buster Retro Media">
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="brokebuster" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105A Broke-Buster Retro Media">
+              <rect x="641" y="364" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
               <rect x="644" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
               <rect x="702" y="365" width="32" height="5" fill="#ffd24c"/>
               <text x="654" y="387" class="map-num-xs">105A &bull; MEDIA</text>
@@ -381,7 +423,8 @@
             </g>
 
             <!-- 105B: RadioShackled -->
-            <g class="map-store map-inline-shop" data-store="retail" data-shop="radioshackled" tabindex="0" role="button" aria-label="Suite 105B RadioShackled Electronics">
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="radioshackled" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105B RadioShackled Electronics">
+              <rect x="797" y="364" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
               <rect x="800" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
               <rect x="858" y="365" width="32" height="5" fill="#ffd24c"/>
               <text x="810" y="387" class="map-num-xs">105B &bull; TECH</text>
@@ -390,7 +433,8 @@
             </g>
 
             <!-- 105C: KB-ish Toys -->
-            <g class="map-store map-inline-shop" data-store="retail" data-shop="kbish" tabindex="0" role="button" aria-label="Suite 105C KB-ish Toys">
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="kbish" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105C KB-ish Toys">
+              <rect x="641" y="439" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
               <rect x="644" y="442" width="150" height="68" rx="4" class="store-shape shape-retail"/>
               <rect x="641" y="462" width="5" height="28" fill="#ffd24c"/>
               <text x="654" y="461" class="map-num-xs">105C &bull; TOYS</text>
@@ -399,7 +443,8 @@
             </g>
 
             <!-- 105D: Food Court Snacks -->
-            <g class="map-store map-inline-shop" data-store="retail" data-shop="foodcourt" tabindex="0" role="button" aria-label="Suite 105D Food Court Snacks">
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="foodcourt" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105D Food Court Snacks">
+              <rect x="797" y="439" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
               <polygon points="800,442 950,442 950,490 928,510 800,510" class="store-shape shape-retail"/>
               <rect x="858" y="439" width="32" height="5" fill="#ffd24c"/>
               <text x="810" y="461" class="map-num-xs">105D &bull; SNACKS</text>
@@ -422,29 +467,39 @@
       <!-- Classic Side Directory Index -->
       <aside class="directory-legend" aria-label="Store Index">
         <div class="legend-title">STORE DIRECTORY</div>
-        <button class="legend-row active" data-store="video">
+        <button type="button" class="legend-row active" data-store="video" aria-pressed="true" aria-current="true">
           <span class="leg-code c-video">101</span>
           <span class="leg-text"><strong>Timber's Video Palace</strong><small>12-Cabinet 16-Bit Arcade</small></span>
         </button>
-        <button class="legend-row" data-store="bank">
+        <button type="button" class="legend-row" data-store="bank" aria-pressed="false">
           <span class="leg-code c-bank">102</span>
           <span class="leg-text"><strong>First National Inflation Bank</strong><small>1990-1999 vs. 2026 Receipt</small></span>
         </button>
-        <button class="legend-row" data-store="party">
+        <button type="button" class="legend-row" data-store="party" aria-pressed="false">
           <span class="leg-code c-party">103</span>
           <span class="leg-text"><strong>199X House Party Desk</strong><small>Playlists, VHS &amp; 5-Q Trivia</small></span>
         </button>
-        <button class="legend-row" data-store="kiosk">
+        <button type="button" class="legend-row" data-store="kiosk" aria-pressed="false">
           <span class="leg-code c-kiosk">104</span>
           <span class="leg-text"><strong>The Time-Capsule Kiosk</strong><small>1970-1999 Broadsheet Poster ($15)</small></span>
         </button>
-        <button class="legend-row" data-store="retail">
+        <button type="button" class="legend-row" data-store="retail" aria-pressed="false">
           <span class="leg-code c-retail">105</span>
           <span class="leg-text"><strong>The Concourse Shops</strong><small>90s Nostalgia Storefronts &amp; Retro Finds</small></span>
         </button>
+        <div class="legend-payphones" role="group" aria-label="1994 Concourse Wall Payphones">
+          <button type="button" class="legend-payphone-btn legend-payphone-west" id="btn-legend-payphone-west" aria-label="Call West Wall Payphone (25 cents)">
+            <span class="leg-phone-icon" aria-hidden="true">&#9742;</span>
+            <span><strong>West Payphone</strong><small>25&cent; Call</small></span>
+          </button>
+          <button type="button" class="legend-payphone-btn legend-payphone-east" id="btn-legend-payphone-east" aria-label="Call East Wall Payphone (25 cents)">
+            <span class="leg-phone-icon" aria-hidden="true">&#9742;</span>
+            <span><strong>East Payphone</strong><small>25&cent; Call</small></span>
+          </button>
+        </div>
         <div class="legend-note">
           <strong>MALL SECURITY NOTICE:</strong><br />
-          No rollerblades in Center Court. Click either concourse payphone (25&cent;) for local 1994 calls.
+          No rollerblades in Center Court. Tap either wall payphone (25&cent;) for local 1994 calls.
         </div>
       </aside>
     </section>
@@ -452,7 +507,7 @@
     <!-- ACTIVE STORE INTERIOR -->
     <main class="mall-interior">
       <div class="store-exit-bar" id="store-exit-bar">
-        <button type="button" class="btn-exit-to-map" id="btn-exit-to-map">&larr; EXIT TO MALL MAP</button>
+        <button type="button" class="btn-exit-to-map" id="btn-exit-to-map" aria-label="Exit active suite and return to Sunrise Plaza Mall map">&larr; EXIT TO MALL MAP</button>
         <span class="store-exit-hint">Or scroll down anytime to browse the 1994 Mall Directory</span>
       </div>
       <!-- STORE 101: TIMBER'S VIDEO PALACE & 12-CABINET ARCADE -->
@@ -469,15 +524,34 @@
         <!-- 12-Cabinet Arcade Floor Selector -->
         <div class="cabinet-selector" id="cabinet-selector" role="tablist" aria-label="12 Arcade Cabinets"></div>
 
+        <!-- Smooth Arcade-to-Merch/Amazon Bridge Card -->
+        <aside class="arcade-mall-bridge" aria-label="Walk Across Center Court to Suite 104 and Suite 105">
+          <div class="bridge-copy">
+            <span class="bridge-kicker">WALK ACROSS CENTER COURT &bull; NEXT STOP IN THE MALL</span>
+            <h3>Finished Your Game? Step Out Into the Concourse</h3>
+            <p>Walk straight from Timber's arcade floor to build a custom 1970-1999 front-page keepsake or browse 24 retro 90s finds.</p>
+          </div>
+          <div class="bridge-actions">
+            <button type="button" class="btn-gold bridge-btn" id="btn-bridge-kiosk" data-bridge-store="kiosk" aria-label="Walk to Suite 104 Time-Capsule Poster ($15)">
+              <span class="bridge-btn-suite">SUITE 104</span>
+              <span>$15 Time-Capsule Poster &rarr;</span>
+            </button>
+            <button type="button" class="btn-primary bridge-btn" id="btn-bridge-retail" data-bridge-store="retail" aria-label="Walk to Suite 105 The Concourse Shops">
+              <span class="bridge-btn-suite">SUITE 105</span>
+              <span>Concourse Shops (24 Retro Finds) &rarr;</span>
+            </button>
+          </div>
+        </aside>
+
         <!-- Centered Full-Focus Playable Arcade Cabinet Modal -->
         <div class="arcade-modal-backdrop hidden" id="arcade-modal" role="dialog" aria-modal="true" aria-labelledby="active-cab-title">
         <div class="arcade-box arcade-modal-shell" id="arcade-modal-shell">
           <div class="cab-marquee-bar">
             <strong id="active-cab-title">#01 Timber's Video Tapper</strong>
             <div class="cab-marquee-actions">
-              <button type="button" class="btn-cam-view hidden" id="btn-pinball-cam">CAM VIEW: CLASSIC 3D</button>
+              <button type="button" class="btn-cam-view hidden" id="btn-pinball-cam" aria-label="Switch 3D pinball camera view">CAM VIEW: CLASSIC 3D</button>
               <span class="cab-live-badge">16-BIT / 32-BIT EDITION</span>
-              <button type="button" class="btn-exit-arcade" id="btn-exit-arcade">&times; EXIT TO ARCADE FLOOR</button>
+              <button type="button" class="btn-exit-arcade" id="btn-exit-arcade" aria-label="Exit arcade cabinet and return to arcade floor">&times; EXIT TO ARCADE FLOOR</button>
             </div>
           </div>
 
@@ -490,9 +564,9 @@
           </div>
 
           <div class="tapper-wrap">
-            <canvas id="tapper-canvas" width="760" height="460"></canvas>
+            <canvas id="tapper-canvas" width="760" height="460" aria-label="Playable 1994 Arcade Game Screen"></canvas>
             <div class="pinball-3d-stage hidden" id="pinball-3d-stage" aria-label="3D Pinball Table Viewport">
-              <canvas id="pinball-gl-canvas" width="760" height="540"></canvas>
+              <canvas id="pinball-gl-canvas" width="760" height="540" aria-label="3D Pinball Playfield"></canvas>
               <canvas id="pinball-hud-canvas" width="760" height="540"></canvas>
             </div>
           </div>
@@ -500,36 +574,36 @@
           <!-- Responsive Desktop + Mobile/Tablet Control Deck -->
           <div class="arcade-deck">
             <div class="dpad-cluster" id="arcade-dpad-cluster" aria-label="Directional Pad">
-              <button class="dpad-btn" id="btn-dpad-left" aria-label="Left">&larr;</button>
+              <button type="button" class="dpad-btn" id="btn-dpad-left" aria-label="Move Left">&larr;</button>
               <div class="dpad-vert">
-                <button class="dpad-btn" id="btn-dpad-up" aria-label="Up">&uarr;</button>
-                <button class="dpad-btn" id="btn-dpad-down" aria-label="Down">&darr;</button>
+                <button type="button" class="dpad-btn" id="btn-dpad-up" aria-label="Move Up">&uarr;</button>
+                <button type="button" class="dpad-btn" id="btn-dpad-down" aria-label="Move Down">&darr;</button>
               </div>
-              <button class="dpad-btn" id="btn-dpad-right" aria-label="Right">&rarr;</button>
+              <button type="button" class="dpad-btn" id="btn-dpad-right" aria-label="Move Right">&rarr;</button>
             </div>
 
             <!-- Dedicated Cabinet #11 Pinball Controls -->
             <div class="pinball-deck hidden" id="pinball-deck" aria-label="Pinball Controls">
-              <button type="button" class="pin-btn pin-btn-flip" id="btn-pin-left">LEFT FLIP</button>
-              <button type="button" class="pin-btn pin-btn-nudge" id="btn-pin-nudge">NUDGE</button>
-              <button type="button" class="pin-btn pin-btn-plunge" id="btn-pin-plunge">PLUNGE</button>
-              <button type="button" class="pin-btn pin-btn-flip" id="btn-pin-right">RIGHT FLIP</button>
-              <button type="button" class="pin-btn pin-btn-cam" id="btn-pin-cam-deck">CAM VIEW</button>
+              <button type="button" class="pin-btn pin-btn-flip" id="btn-pin-left" aria-label="Left Flipper">LEFT FLIP</button>
+              <button type="button" class="pin-btn pin-btn-nudge" id="btn-pin-nudge" aria-label="Nudge Table">NUDGE</button>
+              <button type="button" class="pin-btn pin-btn-plunge" id="btn-pin-plunge" aria-label="Pull and Release Plunger">PLUNGE</button>
+              <button type="button" class="pin-btn pin-btn-flip" id="btn-pin-right" aria-label="Right Flipper">RIGHT FLIP</button>
+              <button type="button" class="pin-btn pin-btn-cam" id="btn-pin-cam-deck" aria-label="Switch Pinball Camera View">CAM VIEW</button>
             </div>
 
             <!-- Dedicated Cabinet #12 Mall Fighter Attack Buttons -->
             <div class="fighter-deck hidden" id="fighter-deck" aria-label="Mall Fighter Attack Controls">
-              <button type="button" class="mf-btn mf-btn-punch" id="btn-mf-punch">PUNCH (J)</button>
-              <button type="button" class="mf-btn mf-btn-kick" id="btn-mf-kick">KICK (K)</button>
-              <button type="button" class="mf-btn mf-btn-whip" id="btn-mf-whip">FLANNEL WHIP (F)</button>
-              <button type="button" class="mf-btn mf-btn-special" id="btn-mf-special">VHS WAVE (Space)</button>
+              <button type="button" class="mf-btn mf-btn-punch" id="btn-mf-punch" aria-label="Punch Attack">PUNCH (J)</button>
+              <button type="button" class="mf-btn mf-btn-kick" id="btn-mf-kick" aria-label="Kick Attack">KICK (K)</button>
+              <button type="button" class="mf-btn mf-btn-whip" id="btn-mf-whip" aria-label="Flannel Whip Attack">FLANNEL WHIP (F)</button>
+              <button type="button" class="mf-btn mf-btn-special" id="btn-mf-special" aria-label="VHS Wave Special Attack">VHS WAVE (Space)</button>
             </div>
 
             <div class="action-cluster">
-              <button class="btn-gold btn-big-action" id="btn-tap-slide">ACTION / FIRE</button>
-              <button class="btn-primary" id="btn-tap-start">Start Game (1 Quarter)</button>
-              <button class="btn-outline" id="btn-open-change">Change Machine</button>
-              <button class="btn-outline" id="btn-tap-mute">Music: ON</button>
+              <button type="button" class="btn-gold btn-big-action" id="btn-tap-slide" aria-label="Action or Fire">ACTION / FIRE</button>
+              <button type="button" class="btn-primary" id="btn-tap-start" aria-label="Start Game with 1 Quarter">Start Game (1 Quarter)</button>
+              <button type="button" class="btn-outline" id="btn-open-change" aria-label="Open 1994 Arcade Change Machine">Change Machine</button>
+              <button type="button" class="btn-outline" id="btn-tap-mute" aria-label="Toggle Arcade Music">Music: ON</button>
             </div>
           </div>
           <p class="tapper-hint" id="tapper-hint-text">Desktop: Arrow Keys / WASD + Space | Mobile/Tablet: D-Pad + ACTION or Tap Screen</p>
@@ -877,8 +951,9 @@
           <div>
             <span class="panel-kicker">SUITE 105 &bull; 6 RETRO STOREFRONTS &bull; 24 CURATED FINDS</span>
             <h2>The Concourse Shops</h2>
-            <p>90s Nostalgia Storefronts &amp; Retro Finds. Browse six classic mall storefronts stocked with 24 retro gadgets, movies, CDs, apparel, board games, and snacks on Amazon.</p>
+            <p>90s Nostalgia Storefronts &amp; Retro Finds. Browse six classic mall storefronts stocked with 24 retro gadgets, movies, CDs, apparel, board games, and snacks.</p>
           </div>
+          <span class="retail-outbound-pill">Opens on Amazon &bull; Affiliate link</span>
         </div>
         <div class="retail-grid" id="retail-grid"></div>
       </section>

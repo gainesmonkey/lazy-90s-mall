@@ -1,5 +1,5 @@
 // CABINET #11: SUNRISE PLAZA PINBALL '94 (Realistic Three.js WebGL 3D Williams/Bally Pinball Table)
-// Staging Prototype — isolated cartridge compatible with window.LAZY_GAMES arcade-shell contract
+// Staging Prototype: isolated cartridge compatible with window.LAZY_GAMES arcade-shell contract
 // AND direct full-DPI WebGL 3D mounting via mount3D(canvas, opts).
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
@@ -8,7 +8,7 @@ window.LAZY_GAMES.pinball = (function () {
   "use strict";
 
   // ---------------------------------------------------------------------------
-  // 1. TABLE DIMENSIONS & PHYSICS CONSTANTS (Logical 760 x 480 space — PRESERVED!)
+  // 1. TABLE DIMENSIONS & PHYSICS CONSTANTS (Logical 760 x 480 space, PRESERVED!)
   // ---------------------------------------------------------------------------
   const BASE_W = 760;
   const BASE_H = 480;
@@ -4184,7 +4184,7 @@ window.LAZY_GAMES.pinball = (function () {
       ctx.fillStyle = "#ffd24c";
       ctx.font = "bold 18px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("SUNRISE PLAZA PINBALL '94 — LOADING 3D ENGINE...", W / 2, H / 2);
+      ctx.fillText("SUNRISE PLAZA PINBALL '94: LOADING 3D ENGINE...", W / 2, H / 2);
     }
   }
 

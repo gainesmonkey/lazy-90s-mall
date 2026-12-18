@@ -865,6 +865,7 @@ window.LAZY_ARCADE = (function () {
       const isSelected = b.dataset.cab === id;
       b.classList.toggle("active", isSelected);
       b.setAttribute("aria-selected", isSelected ? "true" : "false");
+      b.setAttribute("aria-pressed", isSelected ? "true" : "false");
     });
     const btnStart = document.getElementById("btn-tap-start");
     if (btnStart) btnStart.textContent = quarters > 0 ? "Start Game (1 Quarter)" : "Open Change Machine";
@@ -1151,7 +1152,7 @@ window.LAZY_ARCADE = (function () {
       shelf.innerHTML = CABINET_LIST.map((c) => {
         const isActive = c.id === activeId;
         return `
-          <button type="button" class="cab-pill arcade-cabinet ${isActive ? "active" : ""}" data-cab="${c.id}" role="tab" aria-selected="${isActive ? "true" : "false"}">
+          <button type="button" class="cab-pill arcade-cabinet ${isActive ? "active" : ""}" data-cab="${c.id}" role="tab" aria-selected="${isActive ? "true" : "false"}" aria-pressed="${isActive ? "true" : "false"}" aria-label="Play Cabinet #${c.num} ${c.name}: ${c.tag}">
             <span class="cab-now-playing" aria-hidden="true">NOW PLAYING</span>
             <span class="cab-marquee-art-box">
               <img class="cab-marquee-img" src="./assets/marquees/${c.id}.jpg" alt="${c.name}" loading="lazy" />
@@ -1216,9 +1217,17 @@ window.LAZY_ARCADE = (function () {
       const panel = document.getElementById("panel-video");
       if (!panel || !panel.classList.contains("active")) return;
 
-      if (!initialsModalOpen && e.key === "Escape") {
+      const changeModal = document.getElementById("change-machine-modal");
+      const changeModalOpen = changeModal && !changeModal.classList.contains("hidden");
+      if (e.key === "Escape") {
         e.preventDefault();
-        closeArcadeModal();
+        if (changeModalOpen) {
+          closeChangeMachine();
+        } else if (initialsModalOpen) {
+          closeInitialsModal();
+        } else {
+          closeArcadeModal();
+        }
         return;
       }
 

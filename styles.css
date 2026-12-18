@@ -117,11 +117,41 @@ body {
   box-shadow: 0 0 18px rgba(242, 66, 90, 0.55), 0 3px 10px rgba(0, 0, 0, 0.22);
 }
 
+.marquee-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .mall-hours {
   font-size: 11px;
   letter-spacing: 1.5px;
   color: #e6d3a3;
   font-weight: 700;
+}
+
+.btn-mall-guide-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fde68a;
+  border: 1.5px solid rgba(227, 193, 109, 0.65);
+  border-radius: 999px;
+  padding: 5px 12px;
+  min-height: 32px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.btn-mall-guide-toggle:hover,
+.btn-mall-guide-toggle.is-open {
+  background: #e3c16d;
+  border-color: #fff3c4;
+  color: #13202a;
 }
 
 /* Backlit Architectural Directory Kiosk */
@@ -170,7 +200,13 @@ body {
 
 .map-store {
   cursor: pointer;
+  pointer-events: all;
   transition: filter 0.16s ease, opacity 0.16s ease;
+}
+
+.payphone-hitbox,
+.inline-shop-hitbox {
+  pointer-events: all;
 }
 
 .map-store:hover {
@@ -392,12 +428,14 @@ body {
   display: flex;
   align-items: center;
   gap: 11px;
+  min-height: 48px;
   text-align: left;
   background: var(--surface-soft);
   border: 1.5px solid var(--border-soft);
   border-radius: 8px;
   padding: 9px 10px;
   cursor: pointer;
+  touch-action: manipulation;
   color: var(--ink);
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
@@ -446,6 +484,72 @@ body {
 .leg-text small {
   font-size: 11px;
   color: var(--muted);
+}
+
+.legend-payphones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.legend-payphone-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1.5px solid #1e3a8a;
+  background: #eff6ff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.legend-payphone-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+}
+
+.legend-payphone-east {
+  border-color: #8c2438;
+  background: #fff1f2;
+}
+
+.leg-phone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #1e3a8a;
+  color: #ffd24c;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.legend-payphone-east .leg-phone-icon {
+  background: #8c2438;
+}
+
+.legend-payphone-btn span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.legend-payphone-btn strong {
+  font-size: 11.5px;
+  color: #0f172a;
+}
+
+.legend-payphone-btn small {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .legend-note {
@@ -1314,7 +1418,7 @@ body {
   border-radius: 10px;
   background: #121524;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  touch-action: manipulation;
+  touch-action: none;
   cursor: pointer;
 }
 
@@ -1359,8 +1463,10 @@ body {
 }
 
 .dpad-btn {
+  min-width: 48px;
+  min-height: 48px;
   width: 48px;
-  height: 44px;
+  height: 48px;
   border-radius: 8px;
   border: 2px solid #ffd24c;
   background: #1d2742;
@@ -1368,8 +1474,9 @@ body {
   font-size: 20px;
   font-weight: 900;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
   transition: background-color 0.1s ease, color 0.1s ease;
 }
 
@@ -1385,12 +1492,20 @@ body {
   align-items: center;
 }
 
+.action-cluster button {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
 .btn-big-action {
+  min-width: 48px;
+  min-height: 48px;
   padding: 13px 24px;
   font-size: 15px;
   letter-spacing: 1px;
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 /* 1994 Arcade Change Machine Bottom Slide-Up Drawer */
@@ -4169,9 +4284,10 @@ body {
   flex-direction: column;
 }
 .mall-marquee { order: 1; }
-.directory-kiosk { order: 2; }
-.mall-interior { order: 3; }
-.mall-footer { order: 4; }
+.visitor-guide-banner { order: 2; }
+.directory-kiosk { order: 3; }
+.mall-interior { order: 4; }
+.mall-footer { order: 5; }
 
 .store-exit-bar {
   display: none;
@@ -4187,11 +4303,11 @@ body {
 }
 
 body.in-store .mall-interior {
-  order: 2;
+  order: 3;
 }
 
 body.in-store .directory-kiosk {
-  order: 3;
+  order: 4;
   border-top: 3px solid #cbd5e1;
   border-bottom: none;
 }
@@ -4293,6 +4409,8 @@ body.in-store .store-exit-bar {
 .pin-btn,
 .mf-btn {
   cursor: pointer;
+  min-width: 48px;
+  min-height: 48px;
   font-family: Consolas, monospace;
   font-size: 12px;
   font-weight: 900;
@@ -4362,20 +4480,348 @@ body.in-store .store-exit-bar {
 }
 
 @media (max-width: 640px) {
+  .marquee-meta-row {
+    justify-content: flex-start;
+  }
+  .arcade-modal-backdrop {
+    padding: 8px;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .arcade-modal-shell {
+    padding: 10px;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    margin: 0;
+  }
+  .cab-marquee-bar {
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .cab-marquee-bar strong {
+    font-size: 13px;
+  }
+  .btn-exit-arcade,
+  .btn-cam-view {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .arcade-hud.hud-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .hud-stat {
+    padding: 5px 2px;
+  }
+  .hud-stat span {
+    font-size: 9px;
+    letter-spacing: 0.4px;
+  }
+  .hud-stat strong {
+    font-size: 15px;
+  }
+  .tapper-wrap {
+    margin: 6px 0;
+  }
+  #tapper-canvas {
+    max-height: 34dvh;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
   .pinball-3d-stage {
-    height: min(56vh, 440px);
-    min-height: 360px;
+    height: min(36dvh, 340px);
+    min-height: 220px;
+  }
+  .arcade-deck {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 10px;
+  }
+  .dpad-cluster {
+    justify-content: center;
+  }
+  .pinball-deck,
+  .fighter-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .pin-btn-cam {
+    grid-column: 1 / -1;
+  }
+  .action-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .btn-big-action {
+    grid-column: 1 / -1;
+    width: 100%;
   }
   .pin-btn,
   .mf-btn {
-    padding: 9px 10px;
+    padding: 10px 8px;
+    font-size: 11px;
+    width: 100%;
+  }
+  .tapper-hint {
+    margin-top: 6px;
     font-size: 11px;
   }
 }
-
 
 .store-exit-hint {
   font-size: 12px;
   font-weight: 600;
   color: #475569;
+}
+
+/* ==========================================================================
+   FIRST-VISIT 1994 VISITOR'S GUIDE BANNER
+   ========================================================================== */
+.visitor-guide-banner {
+  background: linear-gradient(135deg, #fffdf6 0%, #f5efe0 100%);
+  border-bottom: 2px solid var(--brass);
+  padding: 14px 24px 16px;
+}
+
+.visitor-guide-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.visitor-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.visitor-guide-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.visitor-guide-badge {
+  display: inline-block;
+  background: #0f3d42;
+  color: #fde68a;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--brass);
+}
+
+.visitor-guide-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--midnight);
+}
+
+.btn-guide-dismiss {
+  background: #ffffff;
+  color: var(--pacific);
+  border: 1.5px solid var(--pacific);
+  border-radius: 7px;
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-guide-dismiss:hover {
+  background: #0f3d42;
+  color: #ffffff;
+}
+
+.visitor-guide-intro {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.visitor-guide-stops {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 920px) {
+  .visitor-guide-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .visitor-guide-banner {
+    padding: 12px 14px 14px;
+  }
+  .visitor-guide-stops {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-stop-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-left: 4px solid var(--brass);
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.guide-stop-btn:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.guide-stop-num {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--teal);
+}
+
+.guide-stop-btn strong {
+  font-size: 13px;
+  color: var(--midnight);
+}
+
+.guide-stop-btn small {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   WALK ACROSS CENTER COURT: ARCADE-TO-MERCH/AMAZON BRIDGE & OUTBOUND CLARITY
+   ========================================================================== */
+.arcade-mall-bridge {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--brass);
+  background: linear-gradient(135deg, #0f3d42 0%, #16243b 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+.bridge-copy {
+  flex: 1 1 320px;
+}
+
+.bridge-kicker {
+  display: inline-block;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #fde68a;
+  margin-bottom: 5px;
+}
+
+.arcade-mall-bridge h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.arcade-mall-bridge p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.bridge-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 48px;
+  padding: 10px 15px;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.bridge-btn-suite {
+  font-family: Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  opacity: 0.85;
+}
+
+.retail-outbound-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #334155;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.retail-outbound-note {
+  display: block;
+  margin-top: 6px;
+  text-align: right;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+@media print {
+  .visitor-guide-banner,
+  .arcade-mall-bridge {
+    display: none !important;
+  }
 }

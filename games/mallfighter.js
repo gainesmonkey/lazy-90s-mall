@@ -1321,7 +1321,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     id: "timber",
     name: "TIMBER",
     subtitle: "VIDEO STORE CLERK • FLANNEL WHIP MASTER",
-    quote: "BE KIND, REWIND — OR TASTE THE BUFFALO PLAID!",
+    quote: "BE KIND, REWIND, OR TASTE THE BUFFALO PLAID!",
     portraitBg: "#0d3556",
     accent: "#18e0c8",
   };
