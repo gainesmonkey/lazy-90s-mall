@@ -95,6 +95,15 @@
       </div>
     </header>
 
+    <!-- Post-Stripe Confirmation Banner -->
+    <div id="stripe-confirm-banner" class="stripe-confirm-banner hidden" role="status" aria-live="polite">
+      <div class="stripe-confirm-copy">
+        <strong id="stripe-confirm-title">Payment Confirmed</strong>
+        <span id="stripe-confirm-detail"></span>
+      </div>
+      <button type="button" class="btn-outline btn-sm" id="btn-stripe-banner-close" aria-label="Dismiss payment confirmation">Dismiss</button>
+    </div>
+
     <!-- First-Visit 1994 Visitor's Guide (Dismissible, Persisted via localStorage) -->
     <section class="visitor-guide-banner hidden" id="visitor-guide-banner" aria-label="Start Here: Sunrise Plaza Visitor's Guide">
       <div class="visitor-guide-inner">
@@ -407,49 +416,69 @@
             <text x="500" y="462" text-anchor="middle" class="map-sub-sm">1970-1999 Broadsheet</text>
           </g>
 
-          <!-- STORE 105: THE CONCOURSE SHOPS (4 Clickable Inline Storefronts on SE/East Concourse) -->
+          <!-- STORE 105: THE CONCOURSE SHOPS (6 Clickable Inline Storefronts 105A-105F on SE/East Concourse) -->
           <g aria-label="Suite 105 The Concourse Shops Inline Storefronts">
             <!-- Outer Wing Frame -->
             <polygon points="638,362 956,362 956,494 930,518 638,518" fill="#135957" stroke="#23201c" stroke-width="2.5"/>
 
             <!-- 105A: Broke-Buster -->
             <g class="map-store map-inline-shop" data-store="retail" data-shop="brokebuster" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105A Broke-Buster Retro Media">
-              <rect x="641" y="364" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
-              <rect x="644" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
-              <rect x="702" y="365" width="32" height="5" fill="#ffd24c"/>
-              <text x="654" y="387" class="map-num-xs">105A &bull; MEDIA</text>
-              <text x="654" y="407" class="map-title-xs">BROKE-BUSTER</text>
-              <text x="654" y="424" class="map-sub-xs">VHS &amp; Movie Gear</text>
+              <rect x="642" y="365" width="104" height="73" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <rect x="644" y="368" width="100" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="678" y="365" width="32" height="5" fill="#ffd24c"/>
+              <text x="650" y="387" class="map-num-xs">105A &bull; MEDIA</text>
+              <text x="650" y="407" class="map-title-xs">BROKE-BUSTER</text>
+              <text x="650" y="424" class="map-sub-xs">VHS &amp; Movies</text>
             </g>
 
             <!-- 105B: RadioShackled -->
             <g class="map-store map-inline-shop" data-store="retail" data-shop="radioshackled" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105B RadioShackled Electronics">
-              <rect x="797" y="364" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
-              <rect x="800" y="368" width="150" height="68" rx="4" class="store-shape shape-retail"/>
-              <rect x="858" y="365" width="32" height="5" fill="#ffd24c"/>
-              <text x="810" y="387" class="map-num-xs">105B &bull; TECH</text>
-              <text x="810" y="407" class="map-title-xs">RADIOSHACKLED</text>
-              <text x="810" y="424" class="map-sub-xs">Handhelds &amp; Audio</text>
+              <rect x="746" y="365" width="104" height="73" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <rect x="748" y="368" width="100" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="782" y="365" width="32" height="5" fill="#ffd24c"/>
+              <text x="754" y="387" class="map-num-xs">105B &bull; TECH</text>
+              <text x="754" y="407" class="map-title-xs">RADIOSHACKLED</text>
+              <text x="754" y="424" class="map-sub-xs">Audio &amp; Gear</text>
+            </g>
+
+            <!-- 105E: Sam's Slightly Used CDs -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="samscds" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105E Sam's Slightly Used CDs">
+              <rect x="850" y="365" width="102" height="73" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <rect x="852" y="368" width="98" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="885" y="365" width="32" height="5" fill="#ffd24c"/>
+              <text x="858" y="387" class="map-num-xs">105E &bull; MUSIC</text>
+              <text x="858" y="407" class="map-title-xs">SAM'S CDs</text>
+              <text x="858" y="424" class="map-sub-xs">Vinyl &amp; Booths</text>
             </g>
 
             <!-- 105C: KB-ish Toys -->
             <g class="map-store map-inline-shop" data-store="retail" data-shop="kbish" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105C KB-ish Toys">
-              <rect x="641" y="439" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
-              <rect x="644" y="442" width="150" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="642" y="440" width="104" height="74" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <rect x="644" y="442" width="100" height="68" rx="4" class="store-shape shape-retail"/>
               <rect x="641" y="462" width="5" height="28" fill="#ffd24c"/>
-              <text x="654" y="461" class="map-num-xs">105C &bull; TOYS</text>
-              <text x="654" y="481" class="map-title-xs">KB-ISH TOYS</text>
-              <text x="654" y="498" class="map-sub-xs">Games &amp; Virtual Pets</text>
+              <text x="650" y="461" class="map-num-xs">105C &bull; TOYS</text>
+              <text x="650" y="481" class="map-title-xs">KB-ISH TOYS</text>
+              <text x="650" y="498" class="map-sub-xs">Games &amp; Pets</text>
+            </g>
+
+            <!-- 105F: Hot-ish Topic -->
+            <g class="map-store map-inline-shop" data-store="retail" data-shop="hotishtopic" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105F Hot-ish Topic Apparel">
+              <rect x="746" y="440" width="104" height="74" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <rect x="748" y="442" width="100" height="68" rx="4" class="store-shape shape-retail"/>
+              <rect x="782" y="439" width="32" height="5" fill="#ffd24c"/>
+              <text x="754" y="461" class="map-num-xs">105F &bull; APPAREL</text>
+              <text x="754" y="481" class="map-title-xs">HOT-ISH TOPIC</text>
+              <text x="754" y="498" class="map-sub-xs">90s Flannel</text>
             </g>
 
             <!-- 105D: Food Court Snacks -->
             <g class="map-store map-inline-shop" data-store="retail" data-shop="foodcourt" tabindex="0" role="button" aria-pressed="false" aria-label="Suite 105D Food Court Snacks">
-              <rect x="797" y="439" width="156" height="75" rx="6" fill="transparent" class="inline-shop-hitbox" />
-              <polygon points="800,442 950,442 950,490 928,510 800,510" class="store-shape shape-retail"/>
-              <rect x="858" y="439" width="32" height="5" fill="#ffd24c"/>
-              <text x="810" y="461" class="map-num-xs">105D &bull; SNACKS</text>
-              <text x="810" y="481" class="map-title-xs">FOOD COURT SNACKS</text>
-              <text x="810" y="498" class="map-sub-xs">90s Candy &amp; Treats</text>
+              <rect x="850" y="440" width="102" height="74" rx="6" fill="transparent" class="inline-shop-hitbox" />
+              <polygon points="852,442 950,442 950,490 928,510 852,510" class="store-shape shape-retail"/>
+              <rect x="885" y="439" width="32" height="5" fill="#ffd24c"/>
+              <text x="858" y="461" class="map-num-xs">105D &bull; SNACKS</text>
+              <text x="858" y="481" class="map-title-xs">FOOD COURT</text>
+              <text x="858" y="498" class="map-sub-xs">90s Candy</text>
             </g>
           </g>
 
@@ -628,7 +657,7 @@
             <div class="initials-card">
               <div class="initials-scanlines" aria-hidden="true"></div>
               <div class="initials-kicker" id="initials-rank-badge">TOP-8 QUALIFIER</div>
-              <h3 id="initials-modal-title">NEW TOP-8 HIGH SCORE!</h3>
+              <h3 id="initials-modal-title">NEW TOP-8 HIGH SCORE</h3>
               <div class="initials-meta">
                 <span class="initials-meta-cab" id="initials-cab-name">#01 TIMBER'S VIDEO TAPPER</span>
                 <span class="initials-meta-score" id="initials-score-display">000000 PTS</span>
@@ -796,13 +825,13 @@
                 </div>
                 <div class="receipt-lines" id="receipt-lines"></div>
                 <div class="cross-sell-stack">
-                  <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family" target="_blank" rel="noopener">
+                  <a class="cross-card" href="https://join.flannelfinanceclub.com/founding-family?utm_source=lazyent&amp;utm_medium=mall_bank&amp;utm_campaign=suite_102" target="_blank" rel="noopener">
                     <strong>Parents: Prep Your Kids for 2035 Prices</strong>
                     <span>Flannel Finance Club teaches kids real money smarts with zero subscriptions ($29 one-time). &rarr;</span>
                   </a>
-                  <a class="cross-card" href="https://suite.gainescapitalbooks.com" target="_blank" rel="noopener">
+                  <a class="cross-card" href="https://suite.gainescapitalbooks.com/?utm_source=lazyent&amp;utm_medium=mall_bank&amp;utm_campaign=suite_102" target="_blank" rel="noopener">
                     <strong>Business Owners: See Your Real 13-Week Cash Flow</strong>
-                    <span>Run free financial tools in the Gaines Fin Suite from Gaines Capital Books. &rarr;</span>
+                    <span>Run the $49/mo Gaines Financial Suite from Gaines Capital Books. &rarr;</span>
                   </a>
                 </div>
               </div>
@@ -829,6 +858,12 @@
               <span class="live-trivia-badge">NATIONAL LIVE GROUP TRIVIA &bull; COMING SOON</span>
               <h3>Host a Live 90s Group Trivia Night: Coming Soon</h3>
               <p>1 Host unlocks the game ($10 flat), up to 10 friends scan a QR code on their phones and play live together with zero app download.</p>
+              <form id="trivia-waitlist-form" class="trivia-waitlist-form no-print">
+                <input type="email" id="trivia-waitlist-email" placeholder="Enter your email for launch alert" autocomplete="email" inputmode="email" required aria-label="Email for Live Group Trivia waitlist" />
+                <button type="submit" class="btn-gold" id="trivia-waitlist-submit">Notify Me at Launch</button>
+              </form>
+              <div id="trivia-waitlist-feedback" class="trivia-waitlist-feedback" role="alert"></div>
+              <div id="trivia-waitlist-confirmed" class="trivia-waitlist-confirmed hidden" role="status" aria-live="polite"></div>
             </div>
             <div class="live-trivia-meta" aria-label="Live Group Trivia Details">
               <div class="live-trivia-specs">
@@ -861,12 +896,12 @@
             <div class="card-form kiosk-press-console">
               <div class="kiosk-console-banner">
                 <span>PRESS ORDER TICKET</span>
-                <span>900 &times; 1160 PRINT PNG</span>
+                <span>2700 &times; 3480 PRINT PNG</span>
               </div>
 
               <label>
                 Name on Headline
-                <input type="text" id="kiosk-name" value="MATT" maxlength="28" />
+                <input type="text" id="kiosk-name" value="" placeholder="YOUR NAME" maxlength="28" />
               </label>
 
               <div class="kiosk-date-row">
@@ -914,12 +949,12 @@
                   <span class="kiosk-price-tag" id="kiosk-price-tag">$15</span>
                   <div class="kiosk-price-copy">
                     <strong id="kiosk-price-title">$15 Instant High-Res Download</strong>
-                    <span id="kiosk-price-sub">One-time unlock &bull; Full 900&times;1160 print-ready PNG with zero watermark</span>
+                    <span id="kiosk-price-sub">One-time unlock &bull; Full 2700&times;3480 print-ready PNG with zero watermark</span>
                   </div>
                 </div>
                 <div class="kiosk-price-specs">
                   <span>1970-1999 ARCHIVE</span>
-                  <span>FRAME-READY 900&times;1160</span>
+                  <span>FRAME-READY 2700&times;3480</span>
                   <span>INSTANT PNG</span>
                 </div>
               </div>
@@ -937,7 +972,7 @@
                 <span id="kiosk-preview-status">LIVE PRESS PREVIEW &bull; WATERMARKED PROOF</span>
               </div>
               <div class="canvas-wrap kiosk-frame-mat">
-                <canvas id="kiosk-canvas" width="900" height="1160"></canvas>
+                <canvas id="kiosk-canvas" width="2700" height="3480"></canvas>
               </div>
               <p class="kiosk-stage-caption">Sized for 8&times;10 or 11&times;14 home framing &bull; Printed at Sunrise Plaza Press, Suite 104</p>
             </div>
@@ -955,12 +990,21 @@
           </div>
           <span class="retail-outbound-pill">Opens on Amazon &bull; Affiliate link</span>
         </div>
+        <div class="retail-disclosure" role="note">
+          <strong>Amazon Associates Disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. Product links below open on Amazon.com with affiliate tag <code>lazyent-20</code>.
+        </div>
         <div class="retail-grid" id="retail-grid"></div>
       </section>
     </main>
 
     <footer class="mall-footer">
-      <p>&copy; 2026 Gaines Capital LLC. L.A.Z.Y. Entertainment is a brand of Gaines Capital LLC. All rights reserved. As an Amazon Associate, we earn from qualifying purchases.</p>
+      <p>&copy; 2026 Gaines Capital LLC. L.A.Z.Y. Entertainment is a brand of Gaines Capital LLC. 522 W Riverside Ave Ste 7688, Spokane, WA 99201. All rights reserved.</p>
+      <p style="margin-top:6px;">As an Amazon Associate I earn from qualifying purchases.</p>
+      <p style="margin-top:6px;">
+        <a href="./privacy.html">Privacy Policy</a> &middot;
+        <a href="./terms.html">Terms of Service</a> &middot;
+        <a href="mailto:support@lazyent.com">support@lazyent.com</a>
+      </p>
     </footer>
   </div>
 

@@ -8,7 +8,7 @@ window.LAZY_GAMES.pinball = (function () {
   "use strict";
 
   // ---------------------------------------------------------------------------
-  // 1. TABLE DIMENSIONS & PHYSICS CONSTANTS (Logical 760 x 480 space, PRESERVED!)
+  // 1. TABLE DIMENSIONS & PHYSICS CONSTANTS (Logical 760 x 480 space, PRESERVED)
   // ---------------------------------------------------------------------------
   const BASE_W = 760;
   const BASE_H = 480;
@@ -82,13 +82,13 @@ window.LAZY_GAMES.pinball = (function () {
     [545, 160, 1.85],             // t=0.20: Rising past right bumper bank
     [526, 104, 2.75],             // t=0.30: Sweeping high over upper-right arch
     [474,  62, 3.35],             // t=0.40: Upper curve overlooking M-A-L-L
-    [392,  46, 3.55],             // t=0.50: Apex transition into Chrome Wire Habitrail!
+    [392,  46, 3.55],             // t=0.50: Apex transition into Chrome Wire Habitrail
     [296,  54, 3.35],             // t=0.60: Gliding across upper-left on twin chrome wires
     [224,  92, 2.95],             // t=0.70: Banking over left VHS spinner
     [194, 158, 2.35],             // t=0.80: Descending gracefully over Food Court targets
     [198, 244, 1.55],             // t=0.90: Dropping along left wall toward inlane
     [201, 308, 0.85],             // t=0.96: Final curve above left inlane
-    [201, 336, BALL_R_3D + 0.04], // t=1.00: Smooth drop onto left inlane -> Left Flipper!
+    [201, 336, BALL_R_3D + 0.04], // t=1.00: Smooth drop onto left inlane -> Left Flipper
   ];
 
   // ---------------------------------------------------------------------------
@@ -141,7 +141,7 @@ window.LAZY_GAMES.pinball = (function () {
     addSeg(PF_RIGHT, 126, PF_RIGHT, 468, 0.35, "plunger_wall");
     addSeg(PLUNGER_DIV_X, 468, PF_RIGHT, 468, 0.25, "plunger_floor");
 
-    // 3) Plunger inner divider wall (stops at y=118 so ball exits smoothly over arch!)
+    // 3) Plunger inner divider wall (stops at y=118 so ball exits smoothly over arch)
     addSeg(PLUNGER_DIV_X, 118, PLUNGER_DIV_X, 468, 0.42, "divider");
     addPost(PLUNGER_DIV_X, 118, 4.5, "#18e0c8", 0.55, "post");
 
@@ -162,7 +162,7 @@ window.LAZY_GAMES.pinball = (function () {
 
     // Protective Rubberized Outlane Guard Posts at top-outer corners of L/R outlane entrances
     // Narrows outlane mouth to ~20.7px (vs 17px ball) so glancing side-balls deflect into safe inlanes
-    // while genuine bad-angle shots still drain cleanly and Kickback launches cleanly into playfield!
+    // while genuine bad-angle shots still drain cleanly and Kickback launches cleanly into playfield
     addPost(160.5, 290, 5.5, "#ff3b9a", 0.86, "outlane_guard");
     addPost(567.5, 290, 5.5, "#18e0c8", 0.86, "outlane_guard");
 
@@ -445,7 +445,7 @@ window.LAZY_GAMES.pinball = (function () {
     } catch (_) {}
   }
 
-  // Classic 2-operator FM voice (sparkling 1994 Williams DCS bells, chimes & brass stabs!)
+  // Classic 2-operator FM voice (sparkling 1994 Williams DCS bells, chimes & brass stabs)
   function playFM(carrierHz, modRatio, modIndex, dur, vol, delay, opts) {
     try {
       const ctxA = ensureAudio();
@@ -510,7 +510,7 @@ window.LAZY_GAMES.pinball = (function () {
       playTone(320, 0.014, "triangle", 0.035, 180, 0.006);
     },
 
-    // Deep wooden-deck solenoid THUMP + sparkling arcade bell chimes stepping up musically during rapid combos!
+    // Deep wooden-deck solenoid THUMP + sparkling arcade bell chimes stepping up musically during rapid combos
     bumper(api, idx) {
       if (isMuted(api)) return;
       const now = gameTime;
@@ -571,7 +571,7 @@ window.LAZY_GAMES.pinball = (function () {
       playFM(f, 2.0, 0.9, 0.16, 0.095, 0.012);
     },
 
-    // Ascending chord fanfare when clearing PRETZEL -> SODA -> PIZZA!
+    // Ascending chord fanfare when clearing PRETZEL -> SODA -> PIZZA
     targetsCleared(api) {
       if (isMuted(api)) return;
       const chord = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51];
@@ -584,7 +584,7 @@ window.LAZY_GAMES.pinball = (function () {
       pinSfx.targetsCleared(api);
     },
 
-    // Exciting ascending synth WHOOSH up the translucent acrylic ramp!
+    // Exciting ascending synth WHOOSH up the translucent acrylic ramp
     rampEnter(api, combo) {
       if (isMuted(api)) return;
       const c = Math.min(5, Math.max(1, combo || 1));
@@ -608,7 +608,7 @@ window.LAZY_GAMES.pinball = (function () {
       pinSfx.rampEnter(api, combo);
     },
 
-    // Soft rhythmic metallic steel-on-wire rolling ticks along the 4-wire chrome habitrail!
+    // Soft rhythmic metallic steel-on-wire rolling ticks along the 4-wire chrome habitrail
     habitrailRoll(api, progress) {
       if (isMuted(api)) return;
       const p = Math.max(0, Math.min(1, progress || 0.5));
@@ -617,7 +617,7 @@ window.LAZY_GAMES.pinball = (function () {
       playNoise(0.012, 0.032, 4200, 0, { buf: "metallic", filterType: "bandpass", Q: 4.5 });
     },
 
-    // Crisp metallic steel CLINK when ball drops off wire habitrail onto left inlane!
+    // Crisp metallic steel CLINK when ball drops off wire habitrail onto left inlane
     habitrailDrop(api) {
       if (isMuted(api)) return;
       // Steel-on-steel crisp CLINK (inharmonic metallic partials)
@@ -641,7 +641,7 @@ window.LAZY_GAMES.pinball = (function () {
       pinSfx.plungerTick(api, pullNorm);
     },
 
-    // Authentic coiled spring BOING-THWACK release!
+    // Authentic coiled spring BOING-THWACK release
     plungerLaunch(api, power) {
       if (isMuted(api)) return;
       const pw = Math.max(0.2, Math.min(1, power || 0.7));
@@ -659,14 +659,14 @@ window.LAZY_GAMES.pinball = (function () {
       pinSfx.plungerLaunch(api, power);
     },
 
-    // Punchy Williams left-outlane KICKBACK solenoid fire + rising sci-fi save chime!
+    // Punchy Williams left-outlane KICKBACK solenoid fire + rising sci-fi save chime
     kickback(api) {
       if (isMuted(api)) return;
       // Heavy high-power kickback solenoid slam
       playTone(118, 0.11, "triangle", 0.28, 36, 0, { filterHz: 340 });
       playNoise(0.048, 0.18, 1350, 0, { buf: "pink", filterType: "bandpass", Q: 1.2 });
       playNoise(0.032, 0.14, 3200, 0.012, { buf: "metallic", filterType: "bandpass", Q: 2.2 });
-      // Dramatic rising laser-solenoid + sci-fi save chord!
+      // Dramatic rising laser-solenoid + sci-fi save chord
       playTone(260, 0.28, "sawtooth", 0.11, 1280, 0.012, { filterHz: 1400, filterEndHz: 4800 });
       [659.25, 830.61, 987.77, 1318.51].forEach((f, i) => {
         playFM(f, 2.0, 1.15, 0.22, 0.095, 0.04 + i * 0.048);
@@ -682,14 +682,14 @@ window.LAZY_GAMES.pinball = (function () {
       });
     },
 
-    // Classic 1994 Williams SIREN SWEEP + triumphant FM arcade MULTIBALL fanfare!
+    // Classic 1994 Williams SIREN SWEEP + triumphant FM arcade MULTIBALL fanfare
     multiball(api) {
       if (isMuted(api)) return;
       // 1) Classic 1994 Williams dual-oscillator rising/falling siren sweep
       playTone(420, 0.24, "sawtooth", 0.10, 1180, 0, { filterHz: 2400 });
       playTone(1180, 0.22, "sawtooth", 0.09, 540, 0.24, { filterHz: 2400 });
       playTone(540, 0.24, "sawtooth", 0.10, 1480, 0.46, { filterHz: 2800 });
-      // 2) Triumphant FM Arcade Brass/Bell Fanfare!
+      // 2) Triumphant FM Arcade Brass/Bell Fanfare
       const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51, 1567.98];
       fanfare.forEach((f, i) => {
         const d = 0.18 + i * 0.072;
@@ -758,7 +758,7 @@ window.LAZY_GAMES.pinball = (function () {
     },
   };
 
-  // Subtle 1994 Williams/Bally Synth-Funk Background Groove (switches to high-energy tempo during MULTIBALL!)
+  // Subtle 1994 Williams/Bally Synth-Funk Background Groove (switches to high-energy tempo during MULTIBALL)
   const GROOVE_BASS_NORMAL = [
     73.42, 0, 73.42, 87.31,  0, 110.0, 98.0, 0,
     73.42, 0, 110.0, 130.81, 0, 110.0, 98.0, 87.31,
@@ -770,7 +770,7 @@ window.LAZY_GAMES.pinball = (function () {
   const GROOVE_BASS_MB = [
     73.42, 146.83, 73.42, 146.83,  87.31, 174.61, 98.0, 196.0,
     110.0, 220.0,  98.0,  196.0,   87.31, 174.61, 130.81, 146.83,
-  ]; // High-energy driving octave synth-bass for MULTIBALL!
+  ]; // High-energy driving octave synth-bass for MULTIBALL
   const GROOVE_ARP_MB = [
     587.33, 698.46, 880.0, 1046.5,  880.0, 698.46, 587.33, 523.25,
     659.25, 783.99, 987.77, 1174.66, 987.77, 880.0, 783.99, 698.46,
@@ -795,7 +795,7 @@ window.LAZY_GAMES.pinball = (function () {
     const bus = audioBus.musicBus;
 
     if (isMultiball) {
-      // High-energy Multiball driving octave synth bass + FM arcade arp + punchy drums!
+      // High-energy Multiball driving octave synth bass + FM arcade arp + punchy drums
       const bNote = GROOVE_BASS_MB[step];
       if (bNote) {
         playTone(bNote, stepDur * 0.88, "sawtooth", 0.20, null, 0, {
@@ -886,7 +886,7 @@ window.LAZY_GAMES.pinball = (function () {
   let spinnerAngle = 0;
   let spinnerVel = 0;
 
-  // Left Outlane Williams KICKBACK Saver state (starts LIT on every ball!)
+  // Left Outlane Williams KICKBACK Saver state (starts LIT on every ball)
   let kickbackLit = true;
   let kickbackFireAnim = 0;
   let kickbackCooldown = 0;
@@ -914,7 +914,7 @@ window.LAZY_GAMES.pinball = (function () {
   // Stats
   let stats = { bumpers: 0, targets: 0, orbits: 0, multiballs: 0 };
 
-  // DMD State (rendered onto live 3D Backbox Amber Plasma DMD!)
+  // DMD State (rendered onto live 3D Backbox Amber Plasma DMD)
   let dmdText = "SUNRISE PLAZA '94";
   let dmdSub = "HOLD SPACE / DOWN TO LAUNCH";
   let dmdColor = "#ff9f1c";
@@ -1199,9 +1199,9 @@ window.LAZY_GAMES.pinball = (function () {
       ballSaveTimer = 0;
       ballBonus = 0;
       pinSfx.tilt(api);
-      setDMD("TILT!!", "FLIPPERS LOCKED - BONUS LOST", "#ff4d6d", 5.0);
+      setDMD("TILT", "FLIPPERS LOCKED - BONUS LOST", "#ff4d6d", 5.0);
       if (api && api.triggerFlash) api.triggerFlash(0.32);
-      if (api && api.addPopup) api.addPopup(CENTER_X, 260, "TILT!!", "#ff4d6d", 1.2);
+      if (api && api.addPopup) api.addPopup(CENTER_X, 260, "TILT", "#ff4d6d", 1.2);
       return;
     }
 
@@ -1213,10 +1213,10 @@ window.LAZY_GAMES.pinball = (function () {
     });
 
     if (nudgeTimestamps.length === 2) {
-      setDMD("DANGER! WARNING!", "1 MORE NUDGE = TILT!", "#ff4d6d", 2.0);
-      if (api && api.addPopup) api.addPopup(CENTER_X, 270, "DANGER!", "#ff9f1c", 1.0);
+      setDMD("DANGER WARNING", "1 MORE NUDGE = TILT", "#ff4d6d", 2.0);
+      if (api && api.addPopup) api.addPopup(CENTER_X, 270, "DANGER", "#ff9f1c", 1.0);
     } else {
-      setDMD("TABLE NUDGE!", "WATCH THE TILT BOB!", "#ffd24c", 1.3);
+      setDMD("TABLE NUDGE", "WATCH THE TILT BOB", "#ffd24c", 1.3);
     }
   }
 
@@ -1238,7 +1238,7 @@ window.LAZY_GAMES.pinball = (function () {
     if (launched) {
       pinSfx.plungerLaunch(api, power);
       spawnSparkBurst(PLUNGER_LANE_X, PLUNGER_REST_Y - 6, "#18e0c8", 8, 120);
-      setDMD("LAUNCHED!", "SHOOT RAMP, TARGETS & FOUNTAIN!", "#18e0c8", 1.8);
+      setDMD("LAUNCHED", "SHOOT RAMP, TARGETS & FOUNTAIN", "#18e0c8", 1.8);
     }
     plungerPull = 0;
   }
@@ -1388,7 +1388,7 @@ window.LAZY_GAMES.pinball = (function () {
 
   function collideBallsPair(a, b) {
     if (a.capturedTimer > 0 || b.capturedTimer > 0) return;
-    if (a.onRamp || b.onRamp) return; // Elevated ramp balls pass safely over playfield balls!
+    if (a.onRamp || b.onRamp) return; // Elevated ramp balls pass safely over playfield balls
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const minDist = BALL_R * 2;
@@ -1498,11 +1498,11 @@ window.LAZY_GAMES.pinball = (function () {
       dmdTimer -= safeDt;
       if (dmdTimer <= 0) {
         if (tilted) {
-          setDMD("TILT!!", "WAIT FOR BALL DRAIN", "#ff4d6d", 99);
+          setDMD("TILT", "WAIT FOR BALL DRAIN", "#ff4d6d", 99);
         } else if (balls.length > 1) {
-          setDMD("MULTIBALL!!", `${balls.length} BALLS ACTIVE - ${multiplier}X!`, "#ff3b9a", 99);
+          setDMD("MULTIBALL", `${balls.length} BALLS ACTIVE - ${multiplier}X`, "#ff3b9a", 99);
         } else if (multiballLit) {
-          setDMD("FOUNTAIN LOCK LIT!", "SHOOT CENTER FOUNTAIN!", "#18e0c8", 99);
+          setDMD("FOUNTAIN LOCK LIT", "SHOOT CENTER FOUNTAIN", "#18e0c8", 99);
         } else if (hasBallInPlunger()) {
           setDMD(`BALL ${ballNumber} READY`, "HOLD SPACE / DOWN TO LAUNCH", "#ffd24c", 99);
         } else {
@@ -1539,7 +1539,7 @@ window.LAZY_GAMES.pinball = (function () {
     if (kickbackCooldown > 0) kickbackCooldown = Math.max(0, kickbackCooldown - safeDt);
     if (fountainGlow > 0) fountainGlow = Math.max(0, fountainGlow - safeDt);
 
-    // Subtle 1994 Arcade Pinball Background Groove (speeds up in Multiball!)
+    // Subtle 1994 Arcade Pinball Background Groove (speeds up in Multiball)
     updateMusic(safeDt, api);
 
     if (spinnerVel > 0) {
@@ -1665,7 +1665,7 @@ window.LAZY_GAMES.pinball = (function () {
           const slopeFactor = b.rampT < 0.46 ? 0.88 : (b.rampT > 0.56 ? 1.24 : 1.0);
           b.rampT += b.rampSpeed * slopeFactor * subDt;
           if (b.rampT >= 1.0) {
-            // Smooth exit drop from Chrome Wire Habitrail into Left Inlane!
+            // Smooth exit drop from Chrome Wire Habitrail into Left Inlane
             b.onRamp = false;
             b.rampT = 0;
             b.zElev = 0;
@@ -1685,7 +1685,7 @@ window.LAZY_GAMES.pinball = (function () {
             b.zElev = Math.max(0, pt.wy - BALL_R_3D);
             b.vx = 0;
             b.vy = 0;
-            // Rhythmic metallic steel-on-wire rolling ticks along the 4-wire chrome habitrail!
+            // Rhythmic metallic steel-on-wire rolling ticks along the 4-wire chrome habitrail
             if (b.rampT >= 0.48 && b.rampT < 0.985) {
               const progress = (b.rampT - 0.48) / 0.505;
               const tickInterval = 0.088 - progress * 0.032; // Accelerates subtly downhill
@@ -1758,7 +1758,7 @@ window.LAZY_GAMES.pinball = (function () {
           }
         }
 
-        // Detect exit from plunger lane into main playfield (triggers 8s BALL SAVE!)
+        // Detect exit from plunger lane into main playfield (triggers 8s BALL SAVE)
         if (b.inPlunger && b.x < PLUNGER_DIV_X - BALL_R - 2) {
           b.inPlunger = false;
           oneWayGateFlash = 0.35;
@@ -1778,7 +1778,7 @@ window.LAZY_GAMES.pinball = (function () {
           }
         }
 
-        // Static Walls & Slingshots (with 12.5° upward-biased kick vectors so slingshots never laser into opposite outlane!)
+        // Static Walls & Slingshots (with 12.5° upward-biased kick vectors so slingshots never laser into opposite outlane)
         for (let si = 0; si < staticSegments.length; si++) {
           const seg = staticSegments[si];
           const isLeftSling = seg.tag === "sling_left";
@@ -1787,7 +1787,7 @@ window.LAZY_GAMES.pinball = (function () {
           if (hit && (isLeftSling || isRightSling)) {
             const onActiveFace = isLeftSling ? hit.nx > 0.2 : hit.nx < -0.2;
             if (onActiveFace) {
-              // Rotate outward normal ~12.5 degrees upward (away from opposite outlane!)
+              // Rotate outward normal ~12.5 degrees upward (away from opposite outlane)
               const biasRad = (isLeftSling ? -12.5 : 12.5) * (Math.PI / 180);
               const cB = Math.cos(biasRad);
               const sB = Math.sin(biasRad);
@@ -1809,7 +1809,7 @@ window.LAZY_GAMES.pinball = (function () {
           }
         }
 
-        // Static Posts (including Protective Rubberized Outlane Guard Posts!)
+        // Static Posts (including Protective Rubberized Outlane Guard Posts)
         for (let pi = 0; pi < staticPosts.length; pi++) {
           const p = staticPosts[pi];
           const isGuard = p.tag === "outlane_guard";
@@ -1837,7 +1837,7 @@ window.LAZY_GAMES.pinball = (function () {
             if (!tilted) {
               const pts = addTableScore(api, 250, bmp.x, bmp.y - 26, `${bmp.label} +${250 * multiplier}`, bmp.color, 1.3);
               if (dmdTimer <= 0.6) {
-                setDMD(`${bmp.label} BUMPER!`, `+${pts} PTS (${multiplier}X)`, bmp.color, 1.3);
+                setDMD(`${bmp.label} BUMPER`, `+${pts} PTS (${multiplier}X)`, bmp.color, 1.3);
               }
             }
             spawnShockwave(bmp.x, bmp.y, bmp.color, 48);
@@ -1861,7 +1861,7 @@ window.LAZY_GAMES.pinball = (function () {
             pinSfx.dropTarget(api, downCount);
 
             if (!tilted) {
-              const pts = addTableScore(api, 400, hit.cx + 22, hit.cy - 8, `${t.label}! +${400 * multiplier}`, t.color, 0.9);
+              const pts = addTableScore(api, 400, hit.cx + 22, hit.cy - 8, `${t.label} +${400 * multiplier}`, t.color, 0.9);
               if (downCount >= 3) {
                 pinSfx.targetsCleared(api);
                 const relitKickback = !kickbackLit;
@@ -1869,25 +1869,25 @@ window.LAZY_GAMES.pinball = (function () {
                 if (relitKickback) {
                   leftOutlaneFlash = 0.9;
                   spawnSparkBurst(172, 344, "#18e0c8", 14, 155, 0.7);
-                  if (api && api.addPopup) api.addPopup(182, 322, "KICKBACK RELIT!", "#18e0c8", 1.1);
+                  if (api && api.addPopup) api.addPopup(182, 322, "KICKBACK RELIT", "#18e0c8", 1.1);
                 }
                 if (balls.length > 1) {
                   const jp = addTableScore(api, 2500, CENTER_X, 220, `FOOD COURT JACKPOT +${2500 * multiplier}`, "#ffd24c", 1.5);
-                  setDMD("FOOD COURT JACKPOT!", relitKickback ? `KICKBACK RELIT! +${jp} PTS!` : `+${jp} PTS! TARGETS RESET!`, "#ffd24c", 2.4);
+                  setDMD("FOOD COURT JACKPOT", relitKickback ? `KICKBACK RELIT +${jp} PTS` : `+${jp} PTS TARGETS RESET`, "#ffd24c", 2.4);
                   resetDropTargets();
                 } else {
                   multiballLit = true;
-                  const bonus = addTableScore(api, 1000, CENTER_X, 170, `FOUNTAIN LOCK LIT!`, "#18e0c8", 1.4);
+                  const bonus = addTableScore(api, 1000, CENTER_X, 170, `FOUNTAIN LOCK LIT`, "#18e0c8", 1.4);
                   setDMD(
-                    "FOUNTAIN MULTIBALL LIT!",
-                    relitKickback ? `KICKBACK RELIT! SHOOT FOUNTAIN (+${bonus})` : `SHOOT CENTER FOUNTAIN (+${bonus})`,
+                    "FOUNTAIN MULTIBALL LIT",
+                    relitKickback ? `KICKBACK RELIT SHOOT FOUNTAIN (+${bonus})` : `SHOOT CENTER FOUNTAIN (+${bonus})`,
                     "#18e0c8",
                     3.2
                   );
                   spawnShockwave(FOUNTAIN.x, FOUNTAIN.y, "#18e0c8", 68);
                 }
               } else {
-                setDMD(`${t.label} HIT!`, `${downCount}/3 FOOD COURT TARGETS (+${pts})`, t.color, 1.7);
+                setDMD(`${t.label} HIT`, `${downCount}/3 FOOD COURT TARGETS (+${pts})`, t.color, 1.7);
               }
             }
           }
@@ -1910,18 +1910,18 @@ window.LAZY_GAMES.pinball = (function () {
             spawnSparkBurst(lane.x, lane.y, "#ffd24c", 7, 110, 0.5);
 
             if (!tilted) {
-              addTableScore(api, wasLit ? 100 : 200, lane.x, lane.y - 10, `${lane.letter}!`, "#ffd24c", 0.8);
+              addTableScore(api, wasLit ? 100 : 200, lane.x, lane.y - 10, `${lane.letter}`, "#ffd24c", 0.8);
               if (mallLanes.every((ml) => ml.lit)) {
                 pinSfx.multUp(api);
                 if (multTierIdx < MULT_TIERS.length - 1) {
                   multTierIdx += 1;
                   multiplier = MULT_TIERS[multTierIdx];
                   if (api && api.setWave) api.setWave(multiplier);
-                  setDMD(`M-A-L-L COMPLETE!`, `TABLE MULTIPLIER NOW ${multiplier}X!!`, "#4ef2b8", 2.6);
-                  if (api && api.addPopup) api.addPopup(CENTER_X, 106, `M-A-L-L ${multiplier}X!`, "#4ef2b8", 1.3);
+                  setDMD(`M-A-L-L COMPLETE`, `TABLE MULTIPLIER NOW ${multiplier}X`, "#4ef2b8", 2.6);
+                  if (api && api.addPopup) api.addPopup(CENTER_X, 106, `M-A-L-L ${multiplier}X`, "#4ef2b8", 1.3);
                 } else {
-                  const mx = addTableScore(api, 500, CENTER_X, 106, `MAX 5X BONUS +2500!`, "#ffd24c", 1.3);
-                  setDMD("MAX 5X MALL BONUS!", `+${mx} SUPER BONUS!`, "#ffd24c", 2.4);
+                  const mx = addTableScore(api, 500, CENTER_X, 106, `MAX 5X BONUS +2500`, "#ffd24c", 1.3);
+                  setDMD("MAX 5X MALL BONUS", `+${mx} SUPER BONUS`, "#ffd24c", 2.4);
                 }
                 mallLanes.forEach((ml) => { ml.lit = false; ml.flash = 0.75; });
               }
@@ -1950,21 +1950,21 @@ window.LAZY_GAMES.pinball = (function () {
               stats.multiballs += 1;
               resetDropTargets();
               pinSfx.multiball(api);
-              const mbPts = addTableScore(api, 1500, FOUNTAIN.x, FOUNTAIN.y - 22, `MULTIBALL!! +${1500 * multiplier}`, "#ff3b9a", 1.6);
-              setDMD("MULTIBALL!!", `3-BALL FOUNTAIN FRENZY! +${mbPts}`, "#ff3b9a", 3.6);
+              const mbPts = addTableScore(api, 1500, FOUNTAIN.x, FOUNTAIN.y - 22, `MULTIBALL +${1500 * multiplier}`, "#ff3b9a", 1.6);
+              setDMD("MULTIBALL", `3-BALL FOUNTAIN FRENZY +${mbPts}`, "#ff3b9a", 3.6);
               if (api && api.triggerFlash) api.triggerFlash(0.26);
             } else {
               pinSfx.fountainCapture(api);
               if (!tilted) {
                 const fPts = addTableScore(api, 500, FOUNTAIN.x, FOUNTAIN.y - 18, `FOUNTAIN +${500 * multiplier}`, "#18e0c8", 1.2);
                 const leftTargets = dropTargets.filter((t) => !t.down).length;
-                setDMD("CENTER FOUNTAIN!", leftTargets > 0 ? `HIT ${leftTargets} MORE FOOD TARGETS (+${fPts})` : `+${fPts} SPLASH BONUS!`, "#18e0c8", 1.9);
+                setDMD("CENTER FOUNTAIN", leftTargets > 0 ? `HIT ${leftTargets} MORE FOOD TARGETS (+${fPts})` : `+${fPts} SPLASH BONUS`, "#18e0c8", 1.9);
               }
             }
           }
         }
 
-        // C) ELEVATED 3D ACRYLIC RAMP GATE (vy < -260 locks onto 3D Ramp + Chrome Habitrail!)
+        // C) ELEVATED 3D ACRYLIC RAMP GATE (vy < -260 locks onto 3D Ramp + Chrome Habitrail)
         if (b.rampCooldown <= 0 && !b.inPlunger && b.x > 526 && b.x < PLUNGER_DIV_X && b.y > 218 && b.y < 262 && b.vy < -260) {
           b.onRamp = true;
           b.rampT = 0.0;
@@ -1985,13 +1985,13 @@ window.LAZY_GAMES.pinball = (function () {
               baseRamp,
               520,
               190,
-              orbitCombo > 1 ? `RAMP COMBO x${orbitCombo}! +${baseRamp * multiplier}` : `SKYLINE RAMP +${baseRamp * multiplier}`,
+              orbitCombo > 1 ? `RAMP COMBO x${orbitCombo} +${baseRamp * multiplier}` : `SKYLINE RAMP +${baseRamp * multiplier}`,
               "#18e0c8",
               2.1
             );
             setDMD(
-              orbitCombo > 1 ? `RAMP COMBO x${orbitCombo}!!` : "SKYLINE ACRYLIC RAMP!",
-              `+${rPts} PTS -> WIRE HABITRAIL!`,
+              orbitCombo > 1 ? `RAMP COMBO x${orbitCombo}` : "SKYLINE ACRYLIC RAMP",
+              `+${rPts} PTS -> WIRE HABITRAIL`,
               "#18e0c8",
               2.4
             );
@@ -2012,7 +2012,7 @@ window.LAZY_GAMES.pinball = (function () {
           if (!tilted) {
             const baseOrbit = 750 * orbitCombo;
             const oPts = addTableScore(api, baseOrbit, 510, 170, `ARCADE ORBIT +${baseOrbit * multiplier}`, "#18e0c8", 1.1);
-            setDMD("ARCADE ORBIT!", `+${oPts} PTS AROUND THE MALL!`, "#18e0c8", 2.0);
+            setDMD("ARCADE ORBIT", `+${oPts} PTS AROUND THE MALL`, "#18e0c8", 2.0);
           }
         }
 
@@ -2043,17 +2043,17 @@ window.LAZY_GAMES.pinball = (function () {
             leftOutlaneFlash = 0.65;
             if (!kickbackLit || tilted) {
               pinSfx.rollover(api, 1);
-              if (!tilted) addTableScore(api, 250, 172, 336, `OUTLANE!`, "#ff4d6d", 0.6);
+              if (!tilted) addTableScore(api, 250, 172, 336, `OUTLANE`, "#ff4d6d", 0.6);
             }
           } else if (b.x > 542 && b.x < MAIN_RIGHT) {
             b.inlaneCooldown = 0.9;
             rightOutlaneFlash = 0.65;
             pinSfx.rollover(api, 1);
-            if (!tilted) addTableScore(api, 250, 556, 336, `OUTLANE!`, "#ff4d6d", 0.6);
+            if (!tilted) addTableScore(api, 250, 556, 336, `OUTLANE`, "#ff4d6d", 0.6);
           }
         }
 
-        // F) Classic Williams Left Outlane KICKBACK Solenoid Saver!
+        // F) Classic Williams Left Outlane KICKBACK Solenoid Saver
         if (
           kickbackLit &&
           !tilted &&
@@ -2082,8 +2082,8 @@ window.LAZY_GAMES.pinball = (function () {
           tableShakeY = -4;
           pinSfx.kickback(api);
           if (api && api.triggerFlash) api.triggerFlash(0.24);
-          const kbPts = addTableScore(api, 500, 184, 332, `KICKBACK! +${500 * multiplier}`, "#18e0c8", 1.25);
-          setDMD("KICKBACK SAVED!", `+${kbPts} BONUS - CLEAR FOOD TARGETS TO RELIGHT`, "#18e0c8", 2.8);
+          const kbPts = addTableScore(api, 500, 184, 332, `KICKBACK +${500 * multiplier}`, "#18e0c8", 1.25);
+          setDMD("KICKBACK SAVED", `+${kbPts} BONUS - CLEAR FOOD TARGETS TO RELIGHT`, "#18e0c8", 2.8);
           spawnSparkBurst(172, 374, "#18e0c8", 18, 225, 0.7);
           spawnSparkBurst(172, 374, "#ff3b9a", 12, 185, 0.6);
           spawnShockwave(172, 374, "#18e0c8", 58);
@@ -2095,7 +2095,7 @@ window.LAZY_GAMES.pinball = (function () {
         if (b.y < 14 + BALL_R) { b.y = 14 + BALL_R; if (b.vy < 0) b.vy = -b.vy * 0.4; }
       }
 
-      // 3) Ball-vs-Ball collisions during Multiball!
+      // 3) Ball-vs-Ball collisions during Multiball
       for (let i = 0; i < balls.length; i++) {
         for (let j = i + 1; j < balls.length; j++) {
           collideBallsPair(balls[i], balls[j]);
@@ -2122,7 +2122,7 @@ window.LAZY_GAMES.pinball = (function () {
             b.vy = -275;
             b.vx = (CENTER_X - b.x) * 1.2 + (Math.random() - 0.5) * 90;
             spawnSparkBurst(b.x, b.y, "#ffd24c", 8, 120, 0.5);
-            setDMD("AUTO BALL FREE!", "BALL RELEASED BACK TO PLAY", "#ffd24c", 1.4);
+            setDMD("AUTO BALL FREE", "BALL RELEASED BACK TO PLAY", "#ffd24c", 1.4);
           }
         } else {
           b.stuckTimer = 0;
@@ -2143,8 +2143,8 @@ window.LAZY_GAMES.pinball = (function () {
         if (ballSaveTimer > 0 && !tilted) {
           ballSaveTimer = 0;
           pinSfx.ballSave(api);
-          setDMD("BALL SAVED!!", "AUTO-RELAUNCHING!", "#4ef2b8", 2.2);
-          if (api && api.addPopup) api.addPopup(CENTER_X, 340, "BALL SAVED!", "#4ef2b8", 1.2);
+          setDMD("BALL SAVED", "AUTO-RELAUNCHING", "#4ef2b8", 2.2);
+          if (api && api.addPopup) api.addPopup(CENTER_X, 340, "BALL SAVED", "#4ef2b8", 1.2);
           spawnPlungerBall(true);
           continue;
         }
@@ -2157,7 +2157,7 @@ window.LAZY_GAMES.pinball = (function () {
           if (api.addPopup) api.addPopup(CENTER_X, 310, `END BONUS +${totalBonus}`, "#ffd24c", 1.1);
         }
 
-        const isOver = api && api.loseLife ? api.loseLife(tilted ? "TILT DRAIN!" : "BALL DRAINED!") : false;
+        const isOver = api && api.loseLife ? api.loseLife(tilted ? "TILT DRAIN" : "BALL DRAINED") : false;
         if (!isOver) {
           ballNumber += 1;
           tilted = false;
@@ -2173,7 +2173,7 @@ window.LAZY_GAMES.pinball = (function () {
           bumperComboStep = 0;
           if (api && api.setWave) api.setWave(1);
           spawnPlungerBall(false);
-          setDMD(`BALL ${ballNumber} READY`, "KICKBACK LIT! HOLD SPACE TO LAUNCH", "#ffd24c", 99);
+          setDMD(`BALL ${ballNumber} READY`, "KICKBACK LIT HOLD SPACE TO LAUNCH", "#ffd24c", 99);
         } else {
           setDMD("GAME OVER", "INSERT QUARTER FOR NEW GAME", "#ff4d6d", 99);
         }
@@ -2380,9 +2380,9 @@ window.LAZY_GAMES.pinball = (function () {
       g.fillStyle = "#18e0c8";
       g.font = "bold 17px Consolas, monospace";
       g.fillText("HIT 3 FOOD TARGETS", 198, 130);
-      g.fillText("LIGHT FOUNTAIN MULTIBALL!", 198, 156);
+      g.fillText("LIGHT FOUNTAIN MULTIBALL", 198, 156);
       g.fillStyle = "#f472b6";
-      g.fillText("SHOOT RIGHT ACRYLIC RAMP!", 198, 184);
+      g.fillText("SHOOT RIGHT ACRYLIC RAMP", 198, 184);
 
       // Right card ("L.A.Z.Y. ENTERTAINMENT")
       g.fillStyle = "rgba(15, 22, 46, 0.92)";
@@ -2430,7 +2430,7 @@ window.LAZY_GAMES.pinball = (function () {
     });
   }
 
-  // Procedural Neon Arcade Studio Environment Map (makes chrome gleam authentically!)
+  // Procedural Neon Arcade Studio Environment Map (makes chrome gleam authentically)
   function createArcadeEnvMap(renderer) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     pmrem.compileEquirectangularShader();
@@ -2682,7 +2682,7 @@ window.LAZY_GAMES.pinball = (function () {
     const camCurLook = new THREE.Vector3(preset.look[0], preset.look[1], preset.look[2]);
     let camCurFov = preset.fov;
 
-    // Root table group (for subtle cabinet nudge shake!)
+    // Root table group (for subtle cabinet nudge shake)
     const tableGroup = new THREE.Group();
     scene.add(tableGroup);
 
@@ -2762,7 +2762,7 @@ window.LAZY_GAMES.pinball = (function () {
     });
 
     // -------------------------------------------------------------------------
-    // B. GLOSSY LACQUERED PLAYFIELD DECK (Mapped with ./playfield_deck_94.jpg!)
+    // B. GLOSSY LACQUERED PLAYFIELD DECK (Mapped with ./playfield_deck_94.jpg)
     // -------------------------------------------------------------------------
     const fallbackDeckTex = createFallbackDeckTexture();
     const deckMat = new THREE.MeshPhysicalMaterial({
@@ -2902,7 +2902,7 @@ window.LAZY_GAMES.pinball = (function () {
     tableGroup.add(glassPane);
 
     // -------------------------------------------------------------------------
-    // D. RAISED GLOWING 3D BACKBOX (Backlit Marquee + Live Amber Plasma DMD!)
+    // D. RAISED GLOWING 3D BACKBOX (Backlit Marquee + Live Amber Plasma DMD)
     // -------------------------------------------------------------------------
     const backboxGroup = new THREE.Group();
     backboxGroup.position.set(0, 3.6, DECK_Z_MIN - 1.15);
@@ -2918,7 +2918,7 @@ window.LAZY_GAMES.pinball = (function () {
     bbTrim.position.set(0, 6.2, 0.12);
     backboxGroup.add(bbTrim);
 
-    // Backlit Marquee Translite (cropped cleanly to central art strip of marquee_pinball.jpg!)
+    // Backlit Marquee Translite (cropped cleanly to central art strip of marquee_pinball.jpg)
     const marqueeFallback = makeCanvasTexture(1024, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, w, h);
       gr.addColorStop(0, "#1c0b3a");
@@ -2943,7 +2943,7 @@ window.LAZY_GAMES.pinball = (function () {
       "./assets/marquees/pinball.jpg",
       (mTex) => {
         if (THREE.SRGBColorSpace) mTex.colorSpace = THREE.SRGBColorSpace;
-        // Crop vertical UV cleanly to avoid blurred top/bottom letterbox bars!
+        // Crop vertical UV cleanly to avoid blurred top/bottom letterbox bars
         mTex.repeat.set(1, 0.56);
         mTex.offset.set(0, 0.22);
         mTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -2958,7 +2958,7 @@ window.LAZY_GAMES.pinball = (function () {
     marqueePlane.position.set(0, 8.2, 0.34);
     backboxGroup.add(marqueePlane);
 
-    // Speaker & DMD Lower Panel (classic 1994 Williams WPC speaker grille + Amber DMD!)
+    // Speaker & DMD Lower Panel (classic 1994 Williams WPC speaker grille + Amber DMD)
     const spkPanel = new THREE.Mesh(
       new THREE.BoxGeometry(DECK_W + 1.2, 3.4, 0.3),
       new THREE.MeshStandardMaterial({ color: 0x0b0a14, roughness: 0.65, metalness: 0.35 })
@@ -2993,7 +2993,7 @@ window.LAZY_GAMES.pinball = (function () {
       backboxGroup.add(spk);
     });
 
-    // Live Dynamic 3D Amber Plasma Dot-Matrix Display (DMD) CanvasTexture!
+    // Live Dynamic 3D Amber Plasma Dot-Matrix Display (DMD) CanvasTexture
     const dmdCanvas = document.createElement("canvas");
     dmdCanvas.width = 512;
     dmdCanvas.height = 128;
@@ -3071,7 +3071,7 @@ window.LAZY_GAMES.pinball = (function () {
     oneWayGateMesh.position.set(toX(ONE_WAY_GATE.x1), 0.72, (toZ(ONE_WAY_GATE.y1) + toZ(ONE_WAY_GATE.y2)) * 0.5);
     tableGroup.add(oneWayGateMesh);
 
-    // 3D Chrome Acorn Posts + Rubber Rings (1:1 aligned with staticPosts physics!)
+    // 3D Chrome Acorn Posts + Rubber Rings (1:1 aligned with staticPosts physics)
     const postCapGeo = new THREE.SphereGeometry(0.16, 12, 10);
     const guardPostVisuals = { left: null, right: null };
     staticPosts.forEach((p) => {
@@ -3089,7 +3089,7 @@ window.LAZY_GAMES.pinball = (function () {
       postGrp.add(shaft);
 
       if (isGuard) {
-        // Chunky dual-ring Williams protective rubber bumper sleeve (exact outer radius = r3!)
+        // Chunky dual-ring Williams protective rubber bumper sleeve (exact outer radius = r3)
         const sleeveMat = new THREE.MeshStandardMaterial({
           color: col,
           emissive: col,
@@ -3215,7 +3215,7 @@ window.LAZY_GAMES.pinball = (function () {
     rampSignMesh.position.set(toX(548), 1.95, toZ(246));
     tableGroup.add(rampSignMesh);
 
-    // Chasing LED Arrows embedded along the Acrylic Ramp!
+    // Chasing LED Arrows embedded along the Acrylic Ramp
     const rampLeds = [];
     for (let i = 0; i < 8; i++) {
       const u = 0.06 + i * 0.056;
@@ -3251,7 +3251,7 @@ window.LAZY_GAMES.pinball = (function () {
       tableGroup.add(wMesh);
     });
 
-    // Chrome U-Yoke Cross-Ribs binding the 4 habitrail wires together!
+    // Chrome U-Yoke Cross-Ribs binding the 4 habitrail wires together
     const upVec = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i <= 10; i++) {
       const t = 0.50 + (i / 10) * 0.48;
@@ -3304,7 +3304,7 @@ window.LAZY_GAMES.pinball = (function () {
       halo.position.y = 0.025;
       grp.add(halo);
 
-      // Chrome trigger ring skirt (bounces on hit!)
+      // Chrome trigger ring skirt (bounces on hit)
       const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r3 * 0.94, r3 * 1.04, 0.22, 24), chromeMat);
       skirt.position.y = 0.24;
       skirt.castShadow = true;
@@ -3324,7 +3324,7 @@ window.LAZY_GAMES.pinball = (function () {
       body.castShadow = true;
       grp.add(body);
 
-      // Beveled domed mushroom cap with cleanly oriented horizontal painted label disc!
+      // Beveled domed mushroom cap with cleanly oriented horizontal painted label disc
       const capTex = createBumperCapTexture(bmp.label, bmp.color, bmp.glow);
       const capMat = new THREE.MeshPhysicalMaterial({
         map: capTex,
@@ -3343,19 +3343,19 @@ window.LAZY_GAMES.pinball = (function () {
       capRim.castShadow = true;
       grp.add(capRim);
 
-      // Dedicated top label face rotated flat horizontally so text reads straight toward the player!
+      // Dedicated top label face rotated flat horizontally so text reads straight toward the player
       const capTopDisc = new THREE.Mesh(new THREE.CircleGeometry(r3 * 1.01, 28), capMat);
       capTopDisc.rotation.x = -Math.PI / 2;
       capTopDisc.position.y = 1.29;
       grp.add(capTopDisc);
 
-      // Chrome center cap screw (offset slightly to top rim so it doesn't cover label center!)
+      // Chrome center cap screw (offset slightly to top rim so it doesn't cover label center)
       const screw = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 8), chromeMat);
       screw.scale.set(1, 0.55, 1);
       screw.position.set(0, 1.31, -r3 * 0.52);
       grp.add(screw);
 
-      // Real dynamic PointLight illuminating surrounding glossy deck on hit!
+      // Real dynamic PointLight illuminating surrounding glossy deck on hit
       const pLight = new THREE.PointLight(col, 0.75, 10.5, 1.5);
       pLight.position.set(0, 1.65, 0);
       grp.add(pLight);
@@ -3398,7 +3398,7 @@ window.LAZY_GAMES.pinball = (function () {
         bevelSegments: 2,
       });
       topGeo.rotateX(-Math.PI / 2);
-      // Normalize ExtrudeGeometry UVs cleanly into 0..1 so slingshot artwork maps crisp & centered!
+      // Normalize ExtrudeGeometry UVs cleanly into 0..1 so slingshot artwork maps crisp & centered
       topGeo.computeBoundingBox();
       const bb = topGeo.boundingBox;
       const posAttr = topGeo.attributes.position;
@@ -3426,7 +3426,7 @@ window.LAZY_GAMES.pinball = (function () {
       topMesh.castShadow = true;
       grp.add(topMesh);
 
-      // Stretched glowing 3D rubber band wrapping the 3 slingshot posts!
+      // Stretched glowing 3D rubber band wrapping the 3 slingshot posts
       const bandPts = [
         new THREE.Vector3(v3[0].x, 0.45, v3[0].z),
         new THREE.Vector3(v3[1].x, 0.45, v3[1].z),
@@ -3532,7 +3532,7 @@ window.LAZY_GAMES.pinball = (function () {
     waterPool.position.y = 0.16;
     fountainGrp.add(waterPool);
 
-    // Sculpted upper fountain tier (elevated slightly on rear rim so ball enters scoop cleanly!)
+    // Sculpted upper fountain tier (elevated slightly on rear rim so ball enters scoop cleanly)
     const upperTier = new THREE.Mesh(new THREE.TorusGeometry(fRad * 0.45, 0.09, 10, 20), goldMetalMat);
     upperTier.rotation.x = Math.PI / 2;
     upperTier.position.set(0, 0.55, -0.35);
@@ -3585,7 +3585,7 @@ window.LAZY_GAMES.pinball = (function () {
     );
     spinnerGrp.add(spinnerBlade);
 
-    // Real 3D Coiled Chrome Spring Plunger in Shooter Lane!
+    // Real 3D Coiled Chrome Spring Plunger in Shooter Lane
     const plungerGrp = new THREE.Group();
     tableGroup.add(plungerGrp);
 
@@ -3604,7 +3604,7 @@ window.LAZY_GAMES.pinball = (function () {
     plungerTip.castShadow = true;
     plungerGrp.add(plungerTip);
 
-    // Helical 3D Chrome Coil Spring (scales dynamically along Z when pulled!)
+    // Helical 3D Chrome Coil Spring (scales dynamically along Z when pulled)
     const helixPts = [];
     const turns = 8;
     const hSteps = 80;
@@ -3662,7 +3662,7 @@ window.LAZY_GAMES.pinball = (function () {
       rOut: makeDeckInsert(556, 344, 0.34, "OUT",  "#ff4d6d", "#ffffff"),
     };
 
-    // 3D Left Outlane KICKBACK Solenoid Plunger + Red/Cyan Status Beacon!
+    // 3D Left Outlane KICKBACK Solenoid Plunger + Red/Cyan Status Beacon
     const kickbackGroup = new THREE.Group();
     const kbX = toX(172);
     const kbRestZ = toZ(392);
@@ -3709,7 +3709,7 @@ window.LAZY_GAMES.pinball = (function () {
     );
     kbPlungerGrp.add(kbSpring);
 
-    // Dedicated glowing red/cyan PointLight over the Left Outlane KICKBACK insert!
+    // Dedicated glowing red/cyan PointLight over the Left Outlane KICKBACK insert
     const kickbackLight = new THREE.PointLight(0x18e0c8, 1.2, 7.5, 1.6);
     kickbackLight.position.set(kbX, 1.25, toZ(356));
     tableGroup.add(kickbackLight);
@@ -3743,7 +3743,7 @@ window.LAZY_GAMES.pinball = (function () {
       ballPool.push({ mesh: m, trailHalo });
     }
 
-    // 3D Spark Particle Pool (up to 90 bright glowing sparks flying off hard impacts!)
+    // 3D Spark Particle Pool (up to 90 bright glowing sparks flying off hard impacts)
     const sparkGeo = new THREE.OctahedronGeometry(0.11, 0);
     const sparkPool = [];
     for (let i = 0; i < 90; i++) {
@@ -3934,7 +3934,7 @@ window.LAZY_GAMES.pinball = (function () {
       acrylicMat.emissiveIntensity = rampChaseTimer > 0 ? 1.15 : 0.45;
       rampEdgeMat.emissiveIntensity = rampChaseTimer > 0 ? 3.0 : 1.5;
 
-      // 4) Sync 3D Mechanical Bat Flippers (exact 1:1 physics angle!)
+      // 4) Sync 3D Mechanical Bat Flippers (exact 1:1 physics angle)
       function syncFlipperMesh(vis, flipAngle) {
         const dx3 = Math.cos(flipAngle) * FLIP_LEN * SX;
         const dz3 = Math.sin(flipAngle) * FLIP_LEN * SZ;
@@ -3947,7 +3947,7 @@ window.LAZY_GAMES.pinball = (function () {
       syncFlipperMesh(leftFlipVis, leftFlip.angle);
       syncFlipperMesh(rightFlipVis, rightFlip.angle);
 
-      // 5) Sync 3D Pop Bumpers (physical bounce + real PointLight flash!)
+      // 5) Sync 3D Pop Bumpers (physical bounce + real PointLight flash)
       bumpers.forEach((bmp, i) => {
         const v = bumperVisuals[i];
         const hitNorm = bmp.hit / 0.26; // 0..1
@@ -4027,7 +4027,7 @@ window.LAZY_GAMES.pinball = (function () {
       multiballInsert.mat.emissiveIntensity = !tilted && multiballLit && Math.sin(gameTime * 14) > 0 ? 3.0 : 0.25;
       jackpotInsert.mat.emissiveIntensity = !tilted && balls.length > 1 ? (1.4 + Math.sin(gameTime * 16) * 1.2) : 0.3;
 
-      // Sync Left Outlane KICKBACK LED Insert (glowing red/cyan alternating pulse when LIT!) & 3D Solenoid Plunger!
+      // Sync Left Outlane KICKBACK LED Insert (glowing red/cyan alternating pulse when LIT) & 3D Solenoid Plunger
       if (kickbackFireAnim > 0) {
         const kickPct = Math.sin((kickbackFireAnim / 0.45) * Math.PI);
         kbPlungerGrp.position.z = -kickPct * 1.45;
@@ -4101,7 +4101,7 @@ window.LAZY_GAMES.pinball = (function () {
       // 12) Update Live 3D Amber DMD
       updateDMDTexture();
 
-      // 13) Render WebGL Frame!
+      // 13) Render WebGL Frame
       renderer.render(scene, camera);
     }
 
@@ -4156,7 +4156,7 @@ window.LAZY_GAMES.pinball = (function () {
     return { x: (px / BASE_W) * viewW, y: (py / BASE_H) * viewH, visible: true };
   }
 
-  // Fallback / arcade-shell 2D draw() compatibility: lazily boots an offscreen WebGL canvas and blits it!
+  // Fallback / arcade-shell 2D draw() compatibility: lazily boots an offscreen WebGL canvas and blits it
   let offscreenGLCanvas = null;
   function draw(ctx, api, running) {
     const W = (api && api.W) || BASE_W;

@@ -601,7 +601,7 @@ window.LAZY_ARCADE = (function () {
     const entry = pendingScoreEntry;
     sfx.wave();
     closeInitialsModal();
-    addPopup(W / 2, 160, `HIGH SCORE LOCKED: ${initials}!`, "#ffd24c");
+    addPopup(W / 2, 160, `HIGH SCORE LOCKED: ${initials}`, "#ffd24c");
     await submitLeaderboardScore(entry.gameId, initials, entry.score, entry.wave);
   }
 
@@ -829,7 +829,7 @@ window.LAZY_ARCADE = (function () {
       flashTimer = 0.38;
       shakeTimer = 0.3;
       if (!isCustomAudioCart(activeId)) sfx.miss();
-      addPopup(activeId === "pinball" ? 364 : W / 2, activeId === "pinball" ? 240 : 160, reason || "OUCH!", "#ff4d6d", 1.8);
+      addPopup(activeId === "pinball" ? 364 : W / 2, activeId === "pinball" ? 240 : 160, reason || "OUCH", "#ff4d6d", 1.8);
       if (lives <= 0) {
         lives = 0;
         handleRunEnded();
@@ -893,6 +893,9 @@ window.LAZY_ARCADE = (function () {
     closeChangeMachine();
     quarters -= 1;
     localStorage.setItem("lazy_arcade_quarters", String(quarters));
+    if (typeof window.LAZY_TRACK_EVENT === "function") {
+      window.LAZY_TRACK_EVENT("arcade_game_start", { cabinet: activeId });
+    }
     running = true;
     score = 0;
     lives = 3;
@@ -1126,7 +1129,7 @@ window.LAZY_ARCADE = (function () {
       ctx.fillStyle = "#ff9f1c";
       ctx.font = "bold 16px Consolas, monospace";
       ctx.fillText(
-        quarters > 0 ? `TAP SCREEN OR START GAME (1 QUARTER - ${quarters} LEFT)` : "OUT OF QUARTERS! OPEN CHANGE MACHINE",
+        quarters > 0 ? `TAP SCREEN OR START GAME (1 QUARTER - ${quarters} LEFT)` : "OUT OF QUARTERS OPEN CHANGE MACHINE",
         W / 2,
         352
       );
@@ -1231,7 +1234,7 @@ window.LAZY_ARCADE = (function () {
         return;
       }
 
-      // Classic 1984 Up/Down Initials Modal keyboard controls (no direct letter typing!)
+      // Classic 1984 Up/Down Initials Modal keyboard controls (no direct letter typing)
       if (initialsModalOpen) {
         if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
           e.preventDefault();
@@ -1360,7 +1363,7 @@ window.LAZY_ARCADE = (function () {
       pinballGlCanvas.addEventListener("pointercancel", endPinPointer);
     }
 
-    // Touch D-Pad + Action Buttons (hold-friendly for mobile/tablet + supports Initials Modal!)
+    // Touch D-Pad + Action Buttons (hold-friendly for mobile/tablet + supports Initials Modal)
     function bindHold(id, key, synthKey) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1504,6 +1507,9 @@ window.LAZY_ARCADE = (function () {
     document.querySelectorAll("[data-add-quarters]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const add = Number(btn.dataset.addQuarters) || 4;
+        if (typeof window.LAZY_TRACK_EVENT === "function") {
+          window.LAZY_TRACK_EVENT("arcade_change_machine_click", { quarters: add });
+        }
         const link = STRIPE_QUARTER_LINKS[add];
         if (link) {
           window.location.href = link;
@@ -1520,8 +1526,15 @@ window.LAZY_ARCADE = (function () {
           quarters = Math.max(quarters, 125);
           localStorage.setItem("lazy_arcade_quarters", String(quarters));
           localStorage.setItem("lazy_poster_unlocked", "1");
-          window.history.replaceState({}, "", window.location.pathname);
+          window.history.replaceState({}, "", `${window.location.pathname}${window.location.hash || ""}`);
           syncHud();
+          if (typeof window.LAZY_SHOW_STRIPE_BANNER === "function") {
+            window.LAZY_SHOW_STRIPE_BANNER(
+              "Founder Season Pass Active",
+              "125 Arcade Quarters and 2700x3480 Time-Capsule Poster downloads are unlocked on this browser."
+            );
+          }
+          if (typeof window.LAZY_KIOSK_REFRESH === "function") window.LAZY_KIOSK_REFRESH();
           return;
         }
         const paid = (params.get("paid") || "").trim().toLowerCase();
@@ -1529,7 +1542,7 @@ window.LAZY_ARCADE = (function () {
         if (!paid || !sid || sid === "{CHECKOUT_SESSION_ID}") return;
         const redeemed = JSON.parse(localStorage.getItem("lazy_redeemed_sids") || "[]");
         if (redeemed.includes(sid)) {
-          window.history.replaceState({}, "", window.location.pathname);
+          window.history.replaceState({}, "", `${window.location.pathname}${window.location.hash || ""}`);
           return;
         }
         const qMap = { "4q": 4, "25q": 25, "125q": 125 };
@@ -1540,14 +1553,27 @@ window.LAZY_ARCADE = (function () {
           localStorage.setItem("lazy_redeemed_sids", JSON.stringify(redeemed.slice(-50)));
           sfx.coin();
           syncHud();
-          addPopup(W / 2, 160, `+${qMap[paid]} QUARTERS LOADED!`, "#4ef2b8");
+          addPopup(W / 2, 160, `+${qMap[paid]} QUARTERS LOADED`, "#4ef2b8");
+          if (typeof window.LAZY_SHOW_STRIPE_BANNER === "function") {
+            window.LAZY_SHOW_STRIPE_BANNER(
+              "Payment Confirmed: Arcade Quarters Credited",
+              `Added ${qMap[paid]} quarters to your Arcade Wallet. Current balance: ${quarters} quarters.`
+            );
+          }
         } else if (paid === "poster") {
           localStorage.setItem("lazy_poster_unlocked", "1");
           redeemed.push(sid);
           localStorage.setItem("lazy_redeemed_sids", JSON.stringify(redeemed.slice(-50)));
           window.dispatchEvent(new CustomEvent("lazy:poster-unlocked"));
+          if (typeof window.LAZY_SHOW_STRIPE_BANNER === "function") {
+            window.LAZY_SHOW_STRIPE_BANNER(
+              "Payment Confirmed: Time-Capsule Poster Unlocked",
+              "Watermark removed. Download your 2700x3480 print-ready PNG below."
+            );
+          }
+          if (typeof window.LAZY_KIOSK_REFRESH === "function") window.LAZY_KIOSK_REFRESH();
         }
-        window.history.replaceState({}, "", window.location.pathname);
+        window.history.replaceState({}, "", `${window.location.pathname}${window.location.hash || ""}`);
       } catch (_) {}
     })();
 

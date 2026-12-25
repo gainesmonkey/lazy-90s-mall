@@ -1,6 +1,6 @@
 // CABINET #12: MALL FIGHTER II: LATE FEE EDITION (CAPCOM SF2 16-BIT PIXEL ART EDITION)
 // Sunrise Plaza Mall Center Court - Authentic 1991 Capcom Street Fighter II CPS-1 Arcade Fighter
-// Playable Hero: TIMBER (Video Store Clerk) with Signature FLANNEL WHIP! vs 4 1994 Mall Challengers
+// Playable Hero: TIMBER (Video Store Clerk) with Signature FLANNEL WHIP vs 4 1994 Mall Challengers
 // Registers on window.LAZY_GAMES.mallfighter following the exact arcade-shell.js cartridge contract.
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
@@ -39,7 +39,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     timber_punch:    { heightPx: 179, anchorX: 0.36 },
     timber_kick:     { heightPx: 192, anchorX: 0.37 },
     timber_hadouken: { heightPx: 168, anchorX: 0.40 },
-    timber_whip:     { heightPx: 180, anchorX: 0.21 }, // Back/stance anchor -> flannel snaps ~220px forward!
+    timber_whip:     { heightPx: 180, anchorX: 0.21 }, // Back/stance anchor -> flannel snaps ~220px forward
     opp_beanie:      { heightPx: 180, anchorX: 0.41 },
     opp_security:    { heightPx: 186, anchorX: 0.44 },
     opp_goth:        { heightPx: 186, anchorX: 0.48 },
@@ -461,7 +461,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxHeavyHit = () => {
-    // Huge chest-slamming sub drop (150Hz -> 34Hz through overdrive) + wide crack (900Hz-2.5kHz) + body resonance!
+    // Huge chest-slamming sub drop (150Hz -> 34Hz through overdrive) + wide crack (900Hz-2.5kHz) + body resonance
     playTone(150, 0.19, "sine", 0.48, 34, 0, 0, { shaper: "heavy", room: 0.42 });
     playTone(160, 0.14, "sawtooth", 0.22, 38, 0, 0, { filterFreq: 540, shaper: "heavy" });
     playFM({
@@ -508,7 +508,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     // Part 1 (0..62ms): Rapid fabric air-rip sweep (500Hz -> 2800Hz bandpass noise)
     playNoise(0.068, 0.22, 500, "bandpass", 0, 1.5, { endFilterFreq: 2800, attack: 0.012, room: 0.18 });
     playTone(250, 0.058, "sawtooth", 0.07, 680, 0, 0, { filterFreq: 1400, filterType: "bandpass" });
-    // Part 2 (60ms): Razor-sharp supersonic CRACK (20ms HPF white noise + 3.6kHz transient pop + mid slap!)
+    // Part 2 (60ms): Razor-sharp supersonic CRACK (20ms HPF white noise + 3.6kHz transient pop + mid slap)
     playNoise(0.022, 0.50, 3400, "highpass", 0.058, 0.85, { attack: 0.001, shaper: "soft", room: 0.45 });
     playTone(3600, 0.020, "sine", 0.30, 820, 0.058, 0, { attack: 0.001, shaper: "soft", room: 0.38 });
     playNoise(0.052, 0.34, 1450, "bandpass", 0.060, 1.25, { endFilterFreq: 760, shaper: "heavy", room: 0.35 });
@@ -516,7 +516,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxWhipCrack = () => {
-    // Clean Flannel Whip impact crack: razor-sharp 20ms supersonic HPF snap + 3.6kHz pop + stinging welt slap!
+    // Clean Flannel Whip impact crack: razor-sharp 20ms supersonic HPF snap + 3.6kHz pop + stinging welt slap
     playNoise(0.022, 0.54, 3500, "highpass", 0, 0.8, { attack: 0.001, shaper: "soft", room: 0.52 });
     playTone(3600, 0.022, "square", 0.24, 680, 0, 0, { attack: 0.001, shaper: "soft", room: 0.42 });
     playNoise(0.078, 0.40, 1280, "bandpass", 0.004, 1.1, { endFilterFreq: 580, shaper: "heavy", room: 0.40 });
@@ -524,7 +524,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxHadouken = () => {
-    // VHS REWIND WAVE: Dual-detuned FM synth energy charge + high-speed VCR rewind whir + plasma release whoosh!
+    // VHS REWIND WAVE: Dual-detuned FM synth energy charge + high-speed VCR rewind whir + plasma release whoosh
     playFM({
       freq: 215,
       endFreq: 660,
@@ -584,7 +584,7 @@ window.LAZY_GAMES.mallfighter = (function () {
 
   const sfxSuperBeam = () => {
     // MEGA LATE-FEE BEAM:
-    // Part 1: Dramatic SF2 Super-Flash freeze chime (shimmering high octave FM chime burst!)
+    // Part 1: Dramatic SF2 Super-Flash freeze chime (shimmering high octave FM chime burst)
     const flashNotes = [1567.98, 2093.0, 2637.02, 3135.96, 4186.01];
     flashNotes.forEach((f, idx) => {
       playFM({
@@ -600,7 +600,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     });
     // Freeze-time sub impact
     playTone(130, 0.18, "sine", 0.38, 36, 0, 0, { shaper: "heavy", room: 0.4 });
-    // Part 2 (145ms): Roaring bass-heavy plasma beam sweep!
+    // Part 2 (145ms): Roaring bass-heavy plasma beam sweep
     playTone(96, 0.58, "sine", 0.46, 42, 0.14, 0, { shaper: "heavy", sustainUntil: 0.36, room: 0.45 });
     playTone(110, 0.56, "sawtooth", 0.22, 64, 0.14, -8, {
       filterFreq: 420,
@@ -683,7 +683,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxWhistle = () => {
-    // Mall Security: Dual-frequency amplitude-modulated pea-whistle trill (2750Hz + 2920Hz fluttered at 34Hz!)
+    // Mall Security: Dual-frequency amplitude-modulated pea-whistle trill (2750Hz + 2920Hz fluttered at 34Hz)
     const ac = ensureAudio();
     if (!ac) return;
     try {
@@ -739,7 +739,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxVinyl = () => {
-    // 90s Mall Goth: Metallic wallet-chain jingle + classic turntable vinyl record scratch sweep!
+    // 90s Mall Goth: Metallic wallet-chain jingle + classic turntable vinyl record scratch sweep
     const chainFreqs = [3420, 4580, 5410, 6280, 4920];
     chainFreqs.forEach((f, idx) => {
       playFM({
@@ -790,7 +790,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxDialup = () => {
-    // Pager Bro: Crisp 1994 numeric pager BEEP-BEEP-BEEP (2400Hz) + authentic 56k dual-tone modem handshake screech!
+    // Pager Bro: Crisp 1994 numeric pager BEEP-BEEP-BEEP (2400Hz) + authentic 56k dual-tone modem handshake screech
     [0, 0.068, 0.136].forEach((d) => {
       playTone(2400, 0.044, "square", 0.16, null, d, 0, { filterFreq: 5400, room: 0.18 });
       playTone(2400, 0.044, "sine", 0.12, null, d);
@@ -823,7 +823,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxRoundStart = () => {
-    // Metallic arcade boxing/fighting gong-chime (double ring!)
+    // Metallic arcade boxing/fighting gong-chime (double ring)
     [0, 0.155].forEach((d, strikeIdx) => {
       const gainScale = strikeIdx === 0 ? 1.0 : 0.85;
       playFM({
@@ -844,7 +844,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxFight = () => {
-    // Hype Capcom arcade synth-brass stab on FIGHT! + gated snare punch
+    // Hype Capcom arcade synth-brass stab on FIGHT + gated snare punch
     const chord = [
       { f: 392.0, d: 0.0, dur: 0.11 },
       { f: 523.25, d: 0.075, dur: 0.18 },
@@ -866,13 +866,13 @@ window.LAZY_GAMES.mallfighter = (function () {
         room: 0.38,
       });
     });
-    // Hype drum slam on FIGHT!
+    // Hype drum slam on FIGHT
     playTone(145, 0.14, "sine", 0.34, 42, 0.145, 0, { shaper: "heavy", room: 0.3 });
     playNoise(0.11, 0.24, 1850, "bandpass", 0.145, 1.1, { shaper: "soft", room: 0.35 });
   };
 
   const sfxKO = () => {
-    // Iconic Street Fighter II 3-tap decaying echo slam (0ms, 190ms, 380ms low-passed thunder impact!)
+    // Iconic Street Fighter II 3-tap decaying echo slam (0ms, 190ms, 380ms low-passed thunder impact)
     [0, 0.19, 0.38].forEach((d, i) => {
       const scale = i === 0 ? 1.0 : i === 1 ? 0.64 : 0.38;
       playTone(148 - i * 16, 0.36, "sine", 0.52 * scale, 26, d, 0, { shaper: "heavy", room: 0.55 });
@@ -894,7 +894,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxVictory = () => {
-    // Crisp 16-bit Capcom FM brass victory fanfare riff!
+    // Crisp 16-bit Capcom FM brass victory fanfare riff
     const riff = [
       { f: 392.0, d: 0.00, dur: 0.09, v: 0.15 }, // G4
       { f: 523.25, d: 0.095, dur: 0.09, v: 0.16 }, // C5
@@ -902,7 +902,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       { f: 783.99, d: 0.285, dur: 0.16, v: 0.18 }, // G5
       { f: 659.25, d: 0.455, dur: 0.09, v: 0.15 }, // E5
       { f: 783.99, d: 0.55, dur: 0.11, v: 0.16 }, // G5
-      { f: 1046.5, d: 0.67, dur: 0.52, v: 0.20 }, // C6 triumphant hold!
+      { f: 1046.5, d: 0.67, dur: 0.52, v: 0.20 }, // C6 triumphant hold
     ];
     riff.forEach((n) => {
       playFM({
@@ -956,7 +956,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   };
 
   const sfxUppercut = () => {
-    // Rising Capcom Shoryuken roar!
+    // Rising Capcom Shoryuken roar
     playFM({
       freq: 195,
       endFreq: 940,
@@ -1321,7 +1321,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     id: "timber",
     name: "TIMBER",
     subtitle: "VIDEO STORE CLERK • FLANNEL WHIP MASTER",
-    quote: "BE KIND, REWIND, OR TASTE THE BUFFALO PLAID!",
+    quote: "BE KIND, REWIND, OR TASTE THE BUFFALO PLAID",
     portraitBg: "#0d3556",
     accent: "#18e0c8",
   };
@@ -1334,7 +1334,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       shortName: "BRENDA '94",
       subtitle: "STAGE 1 (EASY) • SUBURBAN TY COLLECTOR",
       specialName: "PLUSHIE BARRAGE",
-      quote: "OUTTA MY WAY! KB-ISH TOYS JUST GOT A PRINCESS DI BEAR!",
+      quote: "OUTTA MY WAY KB-ISH TOYS JUST GOT A PRINCESS DI BEAR",
       portraitBg: "#3d1857",
       accent: "#ff4fb8",
       maxHp: 82,
@@ -1376,7 +1376,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       shortName: "CHAD '94",
       subtitle: "STAGE 3 (HARD) • 56K MALL TYCOON",
       specialName: "90s DIAL-UP SLAM",
-      quote: "911 PAGE ME LATER, CHIMP - MY BRICK PHONE COSTS $3,000!",
+      quote: "911 PAGE ME LATER, CHIMP - MY BRICK PHONE COSTS $3,000",
       portraitBg: "#4a121b",
       accent: "#ff6b35",
       maxHp: 112,
@@ -1397,7 +1397,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       shortName: "CHIEF PAUL",
       subtitle: "FINAL BOSS • HEAD OF SUNRISE PLAZA SECURITY",
       specialName: "WHISTLE SONIC BLAST",
-      quote: "NO SKATEBOARDING! NO LOITERING! SHOW ME YOUR RECEIPT!",
+      quote: "NO SKATEBOARDING NO LOITERING SHOW ME YOUR RECEIPT",
       portraitBg: "#1a2b44",
       accent: "#ffd24c",
       maxHp: 126,
@@ -1414,7 +1414,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   ];
 
   // =========================================================================
-  // MOVE DATA DEFINITIONS (TIGHT SF2 FRAME TIMING + NEW FLANNEL WHIP!)
+  // MOVE DATA DEFINITIONS (TIGHT SF2 FRAME TIMING + NEW FLANNEL WHIP)
   // =========================================================================
   const MOVES = {
     punch: {
@@ -1465,14 +1465,14 @@ window.LAZY_GAMES.mallfighter = (function () {
       heavy: true,
       sfx: "kickHit",
     },
-    // TIMBER'S SIGNATURE MID-RANGE MOVE: FLANNEL WHIP!
+    // TIMBER'S SIGNATURE MID-RANGE MOVE: FLANNEL WHIP
     flannelWhip: {
-      name: "FLANNEL WHIP!",
+      name: "FLANNEL WHIP",
       startup: 0.08,
       active: 0.20,
       recovery: 0.22,
       damage: 18,
-      reach: 270, // Snaps his buffalo-plaid flannel ~200+ px across mid-range!
+      reach: 270, // Snaps his buffalo-plaid flannel ~200+ px across mid-range
       heightOffset: -106,
       boxH: 64,
       knockback: 315,
@@ -1578,7 +1578,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     down: false,
   };
 
-  // Seed deterministic 16-bit fountain sparkle points (normalized to stage_mall_sf2.jpg!)
+  // Seed deterministic 16-bit fountain sparkle points (normalized to stage_mall_sf2.jpg)
   const FOUNTAIN_SPARKLES = Array.from({ length: 28 }, (_, i) => ({
     u: 0.43 + ((i * 37) % 140) / 1000, // central fountain span (0.43 .. 0.57 of stage width)
     v: 0.42 + ((i * 53) % 210) / 1000, // 3 fountain tiers down to cyan basin (0.42 .. 0.63)
@@ -1741,7 +1741,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   }
 
   function spawnWhipSonicBurst(s, tipX, tipY, facing) {
-    // Signature sonic crack yellow/white pixel star burst at the flannel tip!
+    // Signature sonic crack yellow/white pixel star burst at the flannel tip
     s.sparks.push({
       kind: "starburst",
       x: tipX,
@@ -1824,7 +1824,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         f.vx = f.facing * 45;
         s.shakeTimer = Math.max(s.shakeTimer, 0.09);
         s.shakeMag = Math.max(s.shakeMag, 3);
-        addFloatText(s, f.x + f.facing * 95, -182, "FLANNEL WHIP!", "#ffd24c", 1.32);
+        addFloatText(s, f.x + f.facing * 95, -182, "FLANNEL WHIP", "#ffd24c", 1.32);
       }
     } else if (moveId === "special") {
       if (f.specialCooldown > 0 || isAir) return false;
@@ -1837,19 +1837,19 @@ window.LAZY_GAMES.mallfighter = (function () {
         s.shakeMag = 7;
         s.crowdExcitement = 1.6;
         fSfx.megaBeam();
-        addFloatText(s, f.x, -196, "MEGA LATE-FEE BEAM!!", "#18e0c8", 1.35);
+        addFloatText(s, f.x, -196, "MEGA LATE-FEE BEAM", "#18e0c8", 1.35);
       } else {
         f.specialCooldown = f.isPlayer ? 0.65 : 1.05;
         if (f.isPlayer) {
           fSfx.vhsWave();
-          addFloatText(s, f.x, -186, "VHS REWIND WAVE!", "#38bdf8", 1.1);
+          addFloatText(s, f.x, -186, "VHS REWIND WAVE", "#38bdf8", 1.1);
         } else {
           const oppId = f.id;
           if (oppId === "brenda") fSfx.beanieSqueak();
           else if (oppId === "paul") fSfx.whistle();
           else if (oppId === "raven") fSfx.vinylSpin();
           else if (oppId === "chad") fSfx.dialup();
-          addFloatText(s, f.x, -186, `${f.opp.specialName}!`, f.opp.accent, 1.08);
+          addFloatText(s, f.x, -186, `${f.opp.specialName}`, f.opp.accent, 1.08);
         }
       }
     } else if (isAir) {
@@ -1859,7 +1859,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       f.vy = -520;
       f.vx = f.facing * 120;
       fSfx.uppercut();
-      if (f.isPlayer) addFloatText(s, f.x, -185, "REWIND UPPERCUT!", "#ffd24c", 1.08);
+      if (f.isPlayer) addFloatText(s, f.x, -185, "REWIND UPPERCUT", "#ffd24c", 1.08);
     } else if (moveId === "dashAttack") {
       f.vx = f.facing * 390;
       fSfx.whoosh();
@@ -1880,7 +1880,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     const dir = f.facing;
     const px = f.x + dir * 64;
     if (f.isPlayer) {
-      // TIMBER: Electric-Blue Capcom Hadouken VHS Rewind Wave!
+      // TIMBER: Electric-Blue Capcom Hadouken VHS Rewind Wave
       s.projectiles.push({
         owner: "p1",
         kind: "vhs",
@@ -1901,7 +1901,7 @@ window.LAZY_GAMES.mallfighter = (function () {
 
     const scale = f.opp ? f.opp.ai.damageScale : 1;
     if (f.id === "brenda") {
-      // STAGE 1: PLUSHIE BARRAGE (2 spinning Beanie Baby bears with red TY heart tags!)
+      // STAGE 1: PLUSHIE BARRAGE (2 spinning Beanie Baby bears with red TY heart tags)
       const bearColors = ["#a855f7", "#ef4444", "#14b8a6"];
       for (let i = 0; i < 2; i++) {
         s.projectiles.push({
@@ -1923,7 +1923,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         });
       }
     } else if (f.id === "paul") {
-      // STAGE 2: WHISTLE SONIC BLAST (expanding golden sonic rings!)
+      // STAGE 2: WHISTLE SONIC BLAST (expanding golden sonic rings)
       s.projectiles.push({
         owner: "p2",
         kind: "whistle",
@@ -1940,7 +1940,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         trail: [],
       });
     } else if (f.id === "raven") {
-      // STAGE 3: DARK VINYL DISC (boomerang vinyl record!)
+      // STAGE 3: DARK VINYL DISC (boomerang vinyl record)
       s.projectiles.push({
         owner: "p2",
         kind: "vinyl",
@@ -1961,7 +1961,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         trail: [],
       });
     } else if (f.id === "chad") {
-      // STAGE 4 BOSS: 90s DIAL-UP SLAM (ground electric modem shockwave!)
+      // STAGE 4 BOSS: 90s DIAL-UP SLAM (ground electric modem shockwave)
       s.shakeTimer = 0.25;
       s.shakeMag = 6;
       spawnDust(s, f.x + dir * 38, 0, 10);
@@ -2013,11 +2013,11 @@ window.LAZY_GAMES.mallfighter = (function () {
       s.hitStop = Math.max(s.hitStop, 0.044);
       fSfx.block();
       spawnHitSparks(s, impactX, impactY, "block", attacker.facing);
-      addFloatText(s, defender.x, -178, "BLOCKED!", "#38bdf8", 0.95);
+      addFloatText(s, defender.x, -178, "BLOCKED", "#38bdf8", 0.95);
       return;
     }
 
-    // Clean hit!
+    // Clean hit
     defender.hp = Math.max(0, defender.hp - rawDamage);
     defender.hitFlash = 0.16;
     const pushDir = defender.x >= attacker.x ? 1 : -1;
@@ -2043,7 +2043,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       if (api && api.addScore) api.addScore(pts);
     }
 
-    // Hit-stop, screen shake & crowd hype!
+    // Hit-stop, screen shake & crowd hype
     s.hitStop = Math.max(s.hitStop, spec.hitstop || 0.055);
     s.shakeTimer = spec.heavy ? 0.19 : 0.09;
     s.shakeMag = spec.beam ? 8 : spec.whip ? 6.5 : spec.heavy ? 5.5 : 3;
@@ -2058,12 +2058,12 @@ window.LAZY_GAMES.mallfighter = (function () {
     if (attacker.comboCount >= 2) {
       const label =
         attacker.comboCount >= 4
-          ? `${attacker.comboCount} HIT LATE-FEE FURY!`
-          : `${attacker.comboCount} HIT COMBO!`;
+          ? `${attacker.comboCount} HIT LATE-FEE FURY`
+          : `${attacker.comboCount} HIT COMBO`;
       attacker.comboLabel = label;
-      addFloatText(s, defender.x, -196, `${attacker.comboCount} HIT!`, "#ffd24c", 1.22);
+      addFloatText(s, defender.x, -196, `${attacker.comboCount} HIT`, "#ffd24c", 1.22);
     } else if (spec.whip) {
-      addFloatText(s, defender.x, -186, `CRACK! -${rawDamage}`, "#fff275", 1.12);
+      addFloatText(s, defender.x, -186, `CRACK -${rawDamage}`, "#fff275", 1.12);
     } else if (spec.heavy) {
       addFloatText(s, defender.x, -182, `-${rawDamage}`, "#ff4d6d", 1.0);
     }
@@ -2087,8 +2087,8 @@ window.LAZY_GAMES.mallfighter = (function () {
     s.shakeTimer = 0.44;
     s.shakeMag = 9;
     s.crowdExcitement = 2.2;
-    s.bannerText = "K.O.!";
-    s.bannerSub = winner.isPlayer ? "TIMBER DELIVERS THE LATE FEE!" : `${winner.shortName} TAKES THE ROUND!`;
+    s.bannerText = "K.O.";
+    s.bannerSub = winner.isPlayer ? "TIMBER DELIVERS THE LATE FEE" : `${winner.shortName} TAKES THE ROUND`;
     s.bannerColor = "#ff3b5c";
     stopBgm(false);
     fSfx.ko();
@@ -2119,22 +2119,22 @@ window.LAZY_GAMES.mallfighter = (function () {
     s.phase = "roundEnd";
     s.phaseTimer = 2.55;
     if (perfect) {
-      s.bannerText = "PERFECT!";
-      s.bannerSub = "TIMBER WINS! (+2,500 PERFECT BONUS)";
+      s.bannerText = "PERFECT";
+      s.bannerSub = "TIMBER WINS (+2,500 PERFECT BONUS)";
       s.bannerColor = "#18e0c8";
     } else if (reason === "time") {
-      s.bannerText = "TIME OVER!";
-      s.bannerSub = p1Won ? "TIMBER WINS BY DECISION!" : `${s.p2.shortName} WINS BY DECISION!`;
+      s.bannerText = "TIME OVER";
+      s.bannerSub = p1Won ? "TIMBER WINS BY DECISION" : `${s.p2.shortName} WINS BY DECISION`;
       s.bannerColor = "#ffd24c";
     } else {
-      s.bannerText = p1Won ? "TIMBER WINS!" : `${s.p2.shortName} WINS!`;
-      s.bannerSub = p1Won ? `ROUND ${s.round} CLEAR` : "SHAKE IT OFF, TIMBER!";
+      s.bannerText = p1Won ? "TIMBER WINS" : `${s.p2.shortName} WINS`;
+      s.bannerSub = p1Won ? `ROUND ${s.round} CLEAR` : "SHAKE IT OFF, TIMBER";
       s.bannerColor = p1Won ? "#ffd24c" : "#ff4d6d";
     }
   }
 
   // =========================================================================
-  // SMART-BUT-FAIR ESCALATING AI
+  // SMART-BUT-FAIR ESCALATING automated
   // =========================================================================
   function updateAI(s, dt) {
     const ai = s.p2;
@@ -2302,7 +2302,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         f.vx *= Math.pow(0.04, dt);
       }
 
-      // Spawn sonic whip crack star burst on active frame!
+      // Spawn sonic whip crack star burst on active frame
       if (m.whip && !f.moveSpawned && f.moveElapsed >= m.startup) {
         f.moveSpawned = true;
         spawnWhipSonicBurst(s, f.x + f.facing * 265, f.y - 112, f.facing);
@@ -2442,14 +2442,14 @@ window.LAZY_GAMES.mallfighter = (function () {
         continue;
       }
 
-      // Projectile vs Projectile clash!
+      // Projectile vs Projectile clash
       let clashed = false;
       for (let j = i - 1; j >= 0; j--) {
         const q = s.projectiles[j];
         if (q.owner !== p.owner && Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r) {
           spawnHitSparks(s, (p.x + q.x) * 0.5, (p.y + q.y) * 0.5, "block", 0);
           fSfx.block();
-          addFloatText(s, (p.x + q.x) * 0.5, p.y - 28, "CLASH!", "#18e0c8", 0.95);
+          addFloatText(s, (p.x + q.x) * 0.5, p.y - 28, "CLASH", "#18e0c8", 0.95);
           s.projectiles.splice(i, 1);
           s.projectiles.splice(j, 1);
           i--;
@@ -2559,8 +2559,8 @@ window.LAZY_GAMES.mallfighter = (function () {
 
     if (s.phase === "roundIntro") {
       s.phaseTimer -= realDt;
-      if (s.phaseTimer <= 0.65 && s.bannerText !== "FIGHT!") {
-        s.bannerText = "FIGHT!";
+      if (s.phaseTimer <= 0.65 && s.bannerText !== "FIGHT") {
+        s.bannerText = "FIGHT";
         s.bannerSub = "";
         s.bannerColor = "#18e0c8";
         fSfx.fight();
@@ -2606,8 +2606,8 @@ window.LAZY_GAMES.mallfighter = (function () {
           if (api && api.addScore) api.addScore(stageClearPts);
           if (s.stageIndex + 1 >= OPPONENTS.length) {
             s.phase = "champion";
-            s.bannerText = "SUNRISE PLAZA CHAMPION!";
-            s.bannerSub = `FINAL SCORE: ${s.score} PTS • ALL LATE FEES COLLECTED!`;
+            s.bannerText = "SUNRISE PLAZA CHAMPION";
+            s.bannerSub = `FINAL SCORE: ${s.score} PTS • ALL LATE FEES COLLECTED`;
             s.bannerColor = "#ffd24c";
             s.confetti = Array.from({ length: 65 }, () => ({
               x: Math.random() * (api ? api.W : 760),
@@ -2639,7 +2639,7 @@ window.LAZY_GAMES.mallfighter = (function () {
           s.bannerColor = "#ff4d6d";
           if (!s.endReported) {
             s.endReported = true;
-            if (api && api.gameOver) api.gameOver(`DEFEATED BY ${s.p2.shortName}!`);
+            if (api && api.gameOver) api.gameOver(`DEFEATED BY ${s.p2.shortName}`);
           }
         } else {
           s.round += 1;
@@ -2667,17 +2667,17 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.imageSmoothingEnabled = false;
 
     if (stageImg) {
-      // Scale stage_mall_sf2.jpg (1376x768) full-bleed with horizontal SF2 camera parallax!
+      // Scale stage_mall_sf2.jpg (1376x768) full-bleed with horizontal SF2 camera parallax
       const drawW = 920;
       const drawH = Math.round(drawW * (stageImg.naturalHeight / stageImg.naturalWidth)); // ~514px
-      const maxPan = Math.max(0, drawW - W); // 160px of authentic horizontal pan!
+      const maxPan = Math.max(0, drawW - W); // 160px of authentic horizontal pan
       const camRatio = Math.max(0, Math.min(1, s.camX / Math.max(1, STAGE_W - W)));
       const bgX = Math.round(-camRatio * maxPan);
       const bgY = Math.round(H - drawH + 10); // Aligns terrazzo floor cleanly at GROUND_Y (~434px)
 
       ctx.drawImage(stageImg, bgX, bgY, drawW, drawH);
 
-      // Subtle animated 16-bit pixel sparkles over the central Sunrise Plaza fountain water!
+      // Subtle animated 16-bit pixel sparkles over the central Sunrise Plaza fountain water
       for (let i = 0; i < FOUNTAIN_SPARKLES.length; i++) {
         const sp = FOUNTAIN_SPARKLES[i];
         const wave = Math.sin(s.clock * sp.speed + sp.phase);
@@ -2763,7 +2763,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     const img = getReadyImage(spKey);
     const spec = SPRITE_SPEC[spKey] || { heightPx: 178, anchorX: 0.48 };
 
-    // Compute authentic Capcom SF2 motion juice transforms!
+    // Compute authentic Capcom SF2 motion juice transforms
     let scaleX = 1;
     let scaleY = 1;
     let offX = 0;
@@ -2816,7 +2816,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       const m = MOVES[f.moveId] || MOVES.punch;
       activeAttack = f.moveElapsed >= m.startup && f.moveElapsed <= m.startup + m.active + 0.05;
       if (f.moveId === "flannelWhip") {
-        // Dramatic snap recoil & stretch!
+        // Dramatic snap recoil & stretch
         if (activeAttack) {
           offX = 12;
           scaleX = 1.04;
@@ -2838,7 +2838,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         offX = activeAttack ? 14 : -10;
         rot = activeAttack ? 0.06 : -0.08;
       } else if (!f.isPlayer) {
-        // Opponents get crisp SF2 attack lunges & prop swings!
+        // Opponents get crisp SF2 attack lunges & prop swings
         offX = activeAttack ? 28 : -8;
         rot = activeAttack ? 0.13 : -0.06;
         scaleX = activeAttack ? 1.06 : 0.97;
@@ -2853,7 +2853,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.translate(sx, sy);
     ctx.scale(f.facing, 1);
 
-    // Super-Ready electric cyan/gold aura around Timber when Super Meter is MAX!
+    // Super-Ready electric cyan/gold aura around Timber when Super Meter is MAX
     if (f.isPlayer && f.superMeter >= MAX_SUPER) {
       ctx.save();
       const pulse = 0.35 + Math.sin(s.clock * 16) * 0.18;
@@ -2884,7 +2884,7 @@ window.LAZY_GAMES.mallfighter = (function () {
 
       ctx.drawImage(img, dx, dy, drawW, drawH);
 
-      // Crisp pixel-silhouette white hit-flash on damage!
+      // Crisp pixel-silhouette white hit-flash on damage
       if (f.hitFlash > 0) {
         const whiteImg = getWhiteSilhouette(spKey, img);
         if (whiteImg) {
@@ -2918,7 +2918,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         ctx.stroke();
         ctx.restore();
       } else if (f.moveId === "flannelWhip") {
-        // Crisp 16-bit sonic speed streaks along the snapped flannel + crack rays!
+        // Crisp 16-bit sonic speed streaks along the snapped flannel + crack rays
         ctx.save();
         ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
         ctx.fillRect(118, -124, 134, 3);
@@ -2942,7 +2942,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       }
     }
 
-    // Electric-cyan 16-bit guard shield aura when blocking!
+    // Electric-cyan 16-bit guard shield aura when blocking
     if (f.state === "block" || f.blockFlash > 0) {
       ctx.save();
       ctx.strokeStyle = "#38bdf8";
@@ -2975,7 +2975,7 @@ window.LAZY_GAMES.mallfighter = (function () {
 
     ctx.restore();
 
-    // Draw Timber's MEGA LATE-FEE BEAM full-court energy wave!
+    // Draw Timber's MEGA LATE-FEE BEAM full-court energy wave
     if (f.state === "attack" && f.moveId === "superBeam") {
       const m = MOVES.superBeam;
       if (f.moveElapsed >= m.startup && f.moveElapsed <= m.startup + m.active) {
@@ -3038,7 +3038,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.translate(sx, sy);
 
       if (p.kind === "vhs") {
-        // Authentic Electric-Blue Capcom Hadouken Energy Wave with Pixel VHS Core!
+        // Authentic Electric-Blue Capcom Hadouken Energy Wave with Pixel VHS Core
         ctx.scale(p.dir, 1);
         ctx.shadowColor = "#38bdf8";
         ctx.shadowBlur = 18;
@@ -3063,7 +3063,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         ctx.beginPath();
         ctx.arc(8, 0, 18, 0, Math.PI * 2);
         ctx.fill();
-        // Spinning pixel VHS cassette inside the Hadouken!
+        // Spinning pixel VHS cassette inside the Hadouken
         ctx.save();
         ctx.translate(4, 0);
         ctx.rotate(p.spin * 0.8);
@@ -3079,7 +3079,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         ctx.fillRect(3, 1, 5, 5);
         ctx.restore();
       } else if (p.kind === "beanie") {
-        // Spinning Beanie Baby Bear with iconic Red TY Heart Tag!
+        // Spinning Beanie Baby Bear with iconic Red TY Heart Tag
         ctx.rotate(p.spin);
         ctx.fillStyle = p.color || "#a855f7";
         ctx.beginPath();
@@ -3105,7 +3105,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         ctx.textAlign = "center";
         ctx.fillText("TY", 13, -10.5);
       } else if (p.kind === "whistle") {
-        // Officer Paul's Expanding Whistle Sonic Blast Rings!
+        // Officer Paul's Expanding Whistle Sonic Blast Rings
         ctx.shadowColor = "#ffd24c";
         ctx.shadowBlur = 12;
         for (let r = 0; r < 3; r++) {
@@ -3116,7 +3116,7 @@ window.LAZY_GAMES.mallfighter = (function () {
           ctx.stroke();
         }
       } else if (p.kind === "vinyl") {
-        // Raven's Boomerang Dark Vinyl Disc!
+        // Raven's Boomerang Dark Vinyl Disc
         ctx.shadowColor = "#c084fc";
         ctx.shadowBlur = 14;
         ctx.rotate(p.spin * 1.4);
@@ -3141,7 +3141,7 @@ window.LAZY_GAMES.mallfighter = (function () {
         ctx.arc(0, 0, 2, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.kind === "dialup") {
-        // Chad's 90s Dial-Up Slam Ground Electric Shockwave!
+        // Chad's 90s Dial-Up Slam Ground Electric Shockwave
         ctx.shadowColor = "#ff9f1c";
         ctx.shadowBlur = 16;
         ctx.fillStyle = "#ff9f1c";
@@ -3180,7 +3180,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(x, y, size, size);
 
-    // Draw cropped real SF2 pixel-art face!
+    // Draw cropped real SF2 pixel-art face
     const crop = PORTRAIT_CROP[fighterId];
     const img = crop ? getReadyImage(crop.key) : null;
     if (img) {
@@ -3232,7 +3232,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.fillRect(bx, barY, barW, barH);
     });
 
-    // P1 Health Bar (drains inward toward fiery K.O box!)
+    // P1 Health Bar (drains inward toward fiery K.O box)
     const p1RedW = (s.p1.redHp / MAX_HP) * barW;
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(p1BarX + (barW - p1RedW), barY, p1RedW, barH);
@@ -3248,7 +3248,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.fillRect(p1BarX + (barW - p1HpW), barY + 2, p1HpW, 3);
 
-    // P2 Health Bar (drains inward toward fiery K.O box!)
+    // P2 Health Bar (drains inward toward fiery K.O box)
     const p2Max = s.p2.maxHp || MAX_HP;
     const p2RedW = (s.p2.redHp / p2Max) * barW;
     ctx.fillStyle = "#ef4444";
@@ -3270,7 +3270,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.strokeRect(bx - 2, barY - 2, barW + 4, barH + 4);
     });
 
-    // Fiery SF2 Championship Edition Center K.O Emblem + Chunky Arcade Pixel Timer!
+    // Fiery SF2 Championship Edition Center K.O Emblem + Chunky Arcade Pixel Timer
     const koGrad = ctx.createLinearGradient(0, 10, 0, 42);
     koGrad.addColorStop(0, "#dc2626");
     koGrad.addColorStop(0.55, "#991b1b");
@@ -3348,15 +3348,15 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.fillText(`STAGE ${s.stageIndex + 1}/4 • RD ${s.round}`, p2BarX + barW + 47, 69);
     ctx.restore();
 
-    // Floating Slanted SF2 Combo Counter!
+    // Floating Slanted SF2 Combo Counter
     if (s.p1.comboCount >= 2 && s.p1.comboTimer > 0) {
       ctx.save();
       ctx.font = "italic 900 24px Impact, Consolas, sans-serif";
       ctx.textAlign = "left";
       ctx.fillStyle = "#000";
-      ctx.fillText(`${s.p1.comboCount} HIT COMBO!`, 24, 118);
+      ctx.fillText(`${s.p1.comboCount} HIT COMBO`, 24, 118);
       ctx.fillStyle = "#ffd24c";
-      ctx.fillText(`${s.p1.comboCount} HIT COMBO!`, 22, 116);
+      ctx.fillText(`${s.p1.comboCount} HIT COMBO`, 22, 116);
       ctx.restore();
     }
     if (s.p2.comboCount >= 2 && s.p2.comboTimer > 0) {
@@ -3364,9 +3364,9 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.font = "italic 900 22px Impact, Consolas, sans-serif";
       ctx.textAlign = "right";
       ctx.fillStyle = "#000";
-      ctx.fillText(`${s.p2.comboCount} HIT!`, W - 20, 118);
+      ctx.fillText(`${s.p2.comboCount} HIT`, W - 20, 118);
       ctx.fillStyle = "#ff4d6d";
-      ctx.fillText(`${s.p2.comboCount} HIT!`, W - 22, 116);
+      ctx.fillText(`${s.p2.comboCount} HIT`, W - 22, 116);
       ctx.restore();
     }
 
@@ -3399,12 +3399,12 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.textAlign = "left";
     ctx.fillStyle = isFull ? "#ffd24c" : "#7dd3fc";
     ctx.fillText(
-      isFull ? "★ MAX! [L/SPACE] MEGA LATE-FEE BEAM!" : "REWIND SUPER METER",
+      isFull ? "★ MAX [L/SPACE] MEGA LATE-FEE BEAM" : "REWIND SUPER METER",
       meterX,
       meterY - 3
     );
 
-    // Compact On-Screen Arcade Legend highlighting FLANNEL WHIP!
+    // Compact On-Screen Arcade Legend highlighting FLANNEL WHIP
     ctx.fillStyle = "rgba(8, 12, 26, 0.84)";
     ctx.fillRect(W - 494, H - 30, 480, 22);
     ctx.strokeStyle = "rgba(255, 210, 76, 0.35)";
@@ -3413,7 +3413,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.textAlign = "right";
     ctx.font = "bold 10px Consolas, monospace";
     ctx.fillStyle = "#e2e8f0";
-    ctx.fillText("[J] PUNCH  [K] KICK  [F/U/↓+K] FLANNEL WHIP!  [↓+J] UPPER  [L/SPC] VHS WAVE", W - 22, H - 15);
+    ctx.fillText("[J] PUNCH  [K] KICK  [F/U/↓+K] FLANNEL WHIP  [↓+J] UPPER  [L/SPC] VHS WAVE", W - 22, H - 15);
     ctx.restore();
   }
 
@@ -3455,7 +3455,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.closePath();
     ctx.fill();
 
-    // Large crisp SF2 Pixel-Art Fighter Previews!
+    // Large crisp SF2 Pixel-Art Fighter Previews
     const tImg = getReadyImage("timber_idle");
     if (tImg) {
       const th = 265;
@@ -3527,7 +3527,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     ctx.fillText(`"${opp.quote}"`, W * 0.5, H - 30);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "bold 11px Consolas, monospace";
-    ctx.fillText("GET READY! (PRESS ANY ATTACK OR CLICK TO START IMMEDIATELY)", W * 0.5, H - 11);
+    ctx.fillText("GET READY (PRESS ANY ATTACK OR CLICK TO START IMMEDIATELY)", W * 0.5, H - 11);
     ctx.restore();
   }
 
@@ -3595,7 +3595,7 @@ window.LAZY_GAMES.mallfighter = (function () {
     drawFighterShadow(ctx, s.p1, s.camX, floorY);
     drawFighterShadow(ctx, s.p2, s.camX, floorY);
 
-    // 3. Fighters (attacker drawn on top!)
+    // 3. Fighters (attacker drawn on top)
     if (s.p1.state === "attack") {
       drawFighter(ctx, s, s.p2, floorY);
       drawFighter(ctx, s, s.p1, floorY);
@@ -3615,7 +3615,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.save();
       ctx.globalAlpha = alpha;
       if (sp.kind === "starburst") {
-        // Authentic 16-bit SF2 spiky radial pixel burst!
+        // Authentic 16-bit SF2 spiky radial pixel burst
         const rad = sp.r * (0.65 + (1 - alpha) * 0.65);
         ctx.fillStyle = sp.color;
         ctx.beginPath();
@@ -3647,7 +3647,7 @@ window.LAZY_GAMES.mallfighter = (function () {
       ctx.restore();
     });
 
-    // 6. Bold Slanted Arcade Combat Popups (FLANNEL WHIP!, COMBO!, CRACK!)
+    // 6. Bold Slanted Arcade Combat Popups (FLANNEL WHIP, COMBO, CRACK)
     s.popups.forEach((p) => {
       const alpha = Math.min(1, p.life * 2.1);
       const sx = Math.max(90, Math.min(W - 90, Math.round(p.x - s.camX)));
@@ -3700,7 +3700,7 @@ window.LAZY_GAMES.mallfighter = (function () {
   }
 
   // =========================================================================
-  // INPUT HANDLERS (DESKTOP KEYBOARD + TOUCH / POINTER + FLANNEL WHIP!)
+  // INPUT HANDLERS (DESKTOP KEYBOARD + TOUCH / POINTER + FLANNEL WHIP)
   // =========================================================================
   function init(api) {
     cabinetActive = true;
@@ -3761,12 +3761,12 @@ window.LAZY_GAMES.mallfighter = (function () {
 
     const holdingDown = keys.down || (api && api.input && api.input.down);
     if (k === "f" || k === "u") {
-      // TIMBER SIGNATURE MOVE: FLANNEL WHIP!
+      // TIMBER SIGNATURE MOVE: FLANNEL WHIP
       startAttack(state, state.p1, "flannelWhip");
     } else if (k === "j" || k === "z") {
       startAttack(state, state.p1, holdingDown ? "uppercut" : "punch");
     } else if (k === "k" || k === "x") {
-      // Down + Kick also triggers FLANNEL WHIP!
+      // Down + Kick also triggers FLANNEL WHIP
       startAttack(state, state.p1, holdingDown ? "flannelWhip" : "kick");
     } else if (k === "l" || k === "c" || k === " ") {
       startAttack(state, state.p1, "special");

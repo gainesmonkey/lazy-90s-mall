@@ -1,6 +1,6 @@
 // CABINET #09: VCR DROP-BOX LANDER (16-Bit Lunar Lander Tribute)
 // Starry 1994 parking lot night sky above the Video Palace brick facade.
-// Gently thrust and steer a chunky 16-bit Rented VCR onto glowing 1x or 3x After-Hours Return Chute pads!
+// Gently thrust and steer a chunky 16-bit Rented VCR onto glowing 1x or 3x After-Hours Return Chute pads
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -286,7 +286,7 @@ window.LAZY_GAMES.lander = (function () {
         vcr.fuel = Math.min(vcr.maxFuel, vcr.fuel + 15);
         api.addScore(150);
         api.sfx.bonus();
-        api.addPopup(bonusTape.x, by - 16, "+150 +FUEL!", "#4ef2b8");
+        api.addPopup(bonusTape.x, by - 16, "+150 +FUEL", "#4ef2b8");
         api.spawnParticles(bonusTape.x, by, "#ffd24c", 14);
       }
     }
@@ -307,7 +307,7 @@ window.LAZY_GAMES.lander = (function () {
         const speedOk = vcr.vy <= SAFE_VY && Math.abs(vcr.vx) <= SAFE_VX;
         const angleOk = Math.abs(vcr.angle) <= SAFE_ANGLE;
         if (speedOk && angleOk) {
-          // Soft Landing!
+          // Soft Landing
           vcr.y = pad.y - LANDER_FOOT_Y;
           vcr.vx = 0;
           vcr.vy = 0;
@@ -320,16 +320,16 @@ window.LAZY_GAMES.lander = (function () {
           const totalPts = (250 + fuelBonus) * pad.mult;
           api.addScore(totalPts);
           api.sfx.wave();
-          api.addPopup(vcr.x, vcr.y - 36, `SOFT LANDING! +${totalPts} (${pad.mult}x)`, "#4ef2b8");
+          api.addPopup(vcr.x, vcr.y - 36, `SOFT LANDING +${totalPts} (${pad.mult}x)`, "#4ef2b8");
           api.spawnParticles(vcr.x, pad.y - 4, pad.color, 26);
           api.spawnParticles(vcr.x, pad.y - 10, "#ffd24c", 18);
         } else if (!speedOk) {
-          triggerCrash(api, "TOO FAST! VCR SMASHED!");
+          triggerCrash(api, "TOO FAST VCR SMASHED");
         } else {
-          triggerCrash(api, "TILTED LANDING! CRASH!");
+          triggerCrash(api, "TILTED LANDING CRASH");
         }
       } else {
-        triggerCrash(api, "MISSED RETURN CHUTE!");
+        triggerCrash(api, "MISSED RETURN CHUTE");
       }
     }
   }
@@ -612,7 +612,7 @@ window.LAZY_GAMES.lander = (function () {
     const flashDanger = !isSafe && Math.floor(t * 10) % 2 === 0;
     ctx.fillStyle = isSafe ? "#4ef2b8" : (flashDanger ? "#ffffff" : "#ff4d6d");
     ctx.font = "bold 12px Consolas, monospace";
-    ctx.fillText(isSafe ? `SAFE SPEED (${vy})` : `TOO FAST! (${vy})`, 16, 52);
+    ctx.fillText(isSafe ? `SAFE SPEED (${vy})` : `TOO FAST (${vy})`, 16, 52);
 
     // 2. Fuel Meter (Center-Left)
     ctx.fillStyle = "#94a3b8";
@@ -721,7 +721,7 @@ window.LAZY_GAMES.lander = (function () {
   }
 
   return {
-    hint: "Desktop: Up/Space Thrust, Left/Right Steer | Mobile/Tablet: D-Pad + ACTION or Tap Sky to Pulse-Thrust!",
+    hint: "Desktop: Up/Space Thrust, Left/Right Steer | Mobile/Tablet: D-Pad + ACTION or Tap Sky to Pulse-Thrust",
     init,
     update,
     draw,

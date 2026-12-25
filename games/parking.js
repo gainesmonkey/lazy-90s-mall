@@ -1,6 +1,6 @@
 // CABINET #04: MALL PARKING LOT DASH (32-Bit Frogger Tribute)
 // Hop Timber across 5 bustling 1994 parking lot lanes and a median sidewalk safe zone
-// to reach all 5 glowing Sunrise Plaza Entrance Doors before the 9:00 PM gate drops!
+// to reach all 5 glowing Sunrise Plaza Entrance Doors before the 9:00 PM gate drops
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -13,11 +13,11 @@ window.LAZY_GAMES.parking = (function () {
 
   // 5 Traffic Lanes (rows 1, 2, 3 above median; rows 5, 6 below median)
   const LANE_SPECS = [
-    { row: 1, dir: 1, baseSpeed: 165, kind: "convertible", width: 74, count: 3, gap: 255, msg: "CLIPPED BY TEAL CONVERTIBLE!" },
-    { row: 2, dir: -1, baseSpeed: 122, kind: "security", width: 70, count: 3, gap: 255, msg: "BUSTED BY MALL SECURITY!" },
-    { row: 3, dir: 1, baseSpeed: 138, kind: "carts", width: 78, count: 3, gap: 250, msg: "SMASHED BY RUNAWAY CARTS!" },
-    { row: 5, dir: -1, baseSpeed: 108, kind: "minivan", width: 98, count: 3, gap: 265, msg: "BUMPED BY 1994 MINIVAN!" },
-    { row: 6, dir: 1, baseSpeed: 94, kind: "minivan_mix", width: 88, count: 3, gap: 260, msg: "WATCH FOR PARKING TRAFFIC!" },
+    { row: 1, dir: 1, baseSpeed: 165, kind: "convertible", width: 74, count: 3, gap: 255, msg: "CLIPPED BY TEAL CONVERTIBLE" },
+    { row: 2, dir: -1, baseSpeed: 122, kind: "security", width: 70, count: 3, gap: 255, msg: "BUSTED BY MALL SECURITY" },
+    { row: 3, dir: 1, baseSpeed: 138, kind: "carts", width: 78, count: 3, gap: 250, msg: "SMASHED BY RUNAWAY CARTS" },
+    { row: 5, dir: -1, baseSpeed: 108, kind: "minivan", width: 98, count: 3, gap: 265, msg: "BUMPED BY 1994 MINIVAN" },
+    { row: 6, dir: 1, baseSpeed: 94, kind: "minivan_mix", width: 88, count: 3, gap: 260, msg: "WATCH FOR PARKING TRAFFIC" },
   ];
 
   // Rich 32-bit 1994 minivan metallic palettes
@@ -169,7 +169,7 @@ window.LAZY_GAMES.parking = (function () {
         api.addPopup(
           timber.x,
           ROW_Y[1] - 24,
-          matchedDoor === -1 ? "AIM FOR AN OPEN DOOR!" : "DOOR ALREADY FULL!",
+          matchedDoor === -1 ? "AIM FOR AN OPEN DOOR" : "DOOR ALREADY FULL",
           "#ff9f1c"
         );
         return;
@@ -205,17 +205,17 @@ window.LAZY_GAMES.parking = (function () {
     const pts = 200 + timeBonus;
     api.addScore(pts);
     api.sfx.bonus();
-    api.addPopup(DOOR_XS[doorIdx], 52, `+${pts} MADE IT INSIDE!`, "#4ef2b8");
+    api.addPopup(DOOR_XS[doorIdx], 52, `+${pts} MADE IT INSIDE`, "#4ef2b8");
     api.spawnParticles(DOOR_XS[doorIdx], 64, "#ffd24c", 16);
     api.spawnParticles(DOOR_XS[doorIdx], 64, "#4ef2b8", 12);
 
-    // Check if all 5 Sunrise Plaza doors are filled -> Wave Clear!
+    // Check if all 5 Sunrise Plaza doors are filled -> Wave Clear
     if (doorsFilled.every(Boolean)) {
       const nextW = api.getWave() + 1;
       api.addScore(500);
       api.setWave(nextW);
       api.sfx.wave();
-      api.addPopup(api.W / 2, 185, `+500 ALL 5 DOORS! WAVE ${nextW}`, "#ffd24c");
+      api.addPopup(api.W / 2, 185, `+500 ALL 5 DOORS WAVE ${nextW}`, "#ffd24c");
       api.spawnParticles(api.W / 2, 160, "#ffd24c", 28);
       doorsFilled = [false, false, false, false, false];
       gateMax = maxTimeForWave(nextW);
@@ -248,7 +248,7 @@ window.LAZY_GAMES.parking = (function () {
     if (gateTimer <= 0) {
       gateTimer = gateMax;
       resetTimber(true);
-      api.loseLife("9:00 PM MALL GATE DROPPED!");
+      api.loseLife("9:00 PM MALL GATE DROPPED");
       return;
     }
 
@@ -282,7 +282,7 @@ window.LAZY_GAMES.parking = (function () {
         timber.landSquash = 1;
         spawnDustPuff(timber.x, timber.y + 12, 6, 36);
 
-        // Arrived at Entrance Door!
+        // Arrived at Entrance Door
         if (timber.row === 0) {
           let doorIdx = 0;
           let bestD = Infinity;
@@ -302,7 +302,7 @@ window.LAZY_GAMES.parking = (function () {
         medianQuarter.active = false;
         api.addScore(150);
         api.sfx.coin();
-        api.addPopup(medianQuarter.x, ROW_Y[4] - 24, "+150 LOT QUARTER!", "#ffd24c");
+        api.addPopup(medianQuarter.x, ROW_Y[4] - 24, "+150 LOT QUARTER", "#ffd24c");
         api.spawnParticles(medianQuarter.x, ROW_Y[4], "#ffd24c", 14);
       }
     }
@@ -425,7 +425,7 @@ window.LAZY_GAMES.parking = (function () {
       ctx.strokeRect(left + w / 2 + 1, top + 2, w / 2 - 3, h - 4);
 
       if (filled) {
-        // Safe Timber icon inside door!
+        // Safe Timber icon inside door
         api.drawSprite(api.imgs.timber, dx, top + h - 3, 38);
         ctx.fillStyle = "#082920";
         ctx.fillRect(left + 10, top + 4, w - 20, 13);
@@ -435,7 +435,7 @@ window.LAZY_GAMES.parking = (function () {
         ctx.fillStyle = "#4ef2b8";
         ctx.font = "bold 9px Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillText("SAFE!", dx, top + 14);
+        ctx.fillText("SAFE", dx, top + 14);
       } else {
         // Pulsing OPEN neon sign
         ctx.fillStyle = "#0b1326";
@@ -909,7 +909,7 @@ window.LAZY_GAMES.parking = (function () {
       ctx.roundRect(-hw, -14, v.width, 28, [4, 7, 7, 4]);
       ctx.stroke();
     } else if (v.kind === "convertible") {
-      // Gleaming 32-Bit Teal Sports Convertible!
+      // Gleaming 32-Bit Teal Sports Convertible
       drawHeadlightCones(ctx, hw, -7.5, 7.5, 48, 10);
       drawTaillightGlow(ctx, -hw, -7.5, 7.5);
 
@@ -1010,7 +1010,7 @@ window.LAZY_GAMES.parking = (function () {
       ctx.roundRect(-hw, -12, v.width, 24, [5, 10, 10, 5]);
       ctx.stroke();
     } else if (v.kind === "security") {
-      // 32-Bit Mall Security Golf Cart with Flashing Red/Blue Light-Bar!
+      // 32-Bit Mall Security Golf Cart with Flashing Red/Blue Light-Bar
       drawHeadlightCones(ctx, hw, -7.5, 7.5, 38, 9);
       drawTaillightGlow(ctx, -hw, -7.5, 7.5);
 
@@ -1079,7 +1079,7 @@ window.LAZY_GAMES.parking = (function () {
       ctx.fillStyle = "#fef08a";
       ctx.fillRect(-15, -1, 2, 2);
 
-      // Dual Flashing Red / Blue Rooftop Light-Bar!
+      // Dual Flashing Red / Blue Rooftop Light-Bar
       const redPhase = Math.floor(t * 14 + v.phase) % 2 === 0;
       const barX = 1;
       // Alternating neon strobe pools across asphalt
@@ -1124,7 +1124,7 @@ window.LAZY_GAMES.parking = (function () {
       ctx.roundRect(-hw, -13, v.width, 26, 5);
       ctx.stroke();
     } else {
-      // Detailed Metallic Shopping Cart Train (3 nested 32-bit wire carts!)
+      // Detailed Metallic Shopping Cart Train (3 nested 32-bit wire carts)
       const rattle = Math.sin(t * 26 + v.phase) * 1.4;
       ctx.translate(0, rattle);
 
@@ -1232,7 +1232,7 @@ window.LAZY_GAMES.parking = (function () {
     const hopSin = isHopping ? Math.sin(timber.hopT * Math.PI) : 0;
     const hopArc = hopSin * 20;
 
-    // Nintendo-style squash & stretch!
+    // Nintendo-style squash & stretch
     let scaleX = 1;
     let scaleY = 1;
     let idleBob = 0;
@@ -1284,7 +1284,7 @@ window.LAZY_GAMES.parking = (function () {
       const drawW = img.naturalWidth * ratio;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      // Anchor pivot at Timber's feet so squash-and-stretch grounds cleanly!
+      // Anchor pivot at Timber's feet so squash-and-stretch grounds cleanly
       ctx.translate(timber.x, footY);
       if (tilt) ctx.rotate(tilt);
       ctx.scale((flipX ? -1 : 1) * scaleX, scaleY);
@@ -1369,7 +1369,7 @@ window.LAZY_GAMES.parking = (function () {
   }
 
   return {
-    hint: "Desktop: Arrows/WASD Hop Lanes | Mobile/Tablet: Tap Above/Below/Left/Right of Timber, or use D-Pad!",
+    hint: "Desktop: Arrows/WASD Hop Lanes | Mobile/Tablet: Tap Above/Below/Left/Right of Timber, or use D-Pad",
     init,
     update,
     draw,

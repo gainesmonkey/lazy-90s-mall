@@ -2,9 +2,64 @@
 // Replace AMAZON_TAG with your live Amazon Associates tag when ready.
 const AMAZON_TAG = "lazyent-20";
 
-function amzUrl(query) {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(query)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
+function amzUrl(target) {
+  if (typeof target === "string" && target.startsWith("dp:")) {
+    const asin = target.slice(3).trim();
+    return `https://www.amazon.com/dp/${encodeURIComponent(asin)}?tag=${encodeURIComponent(AMAZON_TAG)}`;
+  }
+  return `https://www.amazon.com/s?k=${encodeURIComponent(target)}&tag=${encodeURIComponent(AMAZON_TAG)}`;
 }
+
+function trackLazyEvent(eventName, params = {}) {
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params);
+    }
+  } catch (_) {}
+}
+window.LAZY_TRACK_EVENT = trackLazyEvent;
+
+function showStripeConfirmBanner(title, detail) {
+  const banner = document.getElementById("stripe-confirm-banner");
+  const titleEl = document.getElementById("stripe-confirm-title");
+  const detailEl = document.getElementById("stripe-confirm-detail");
+  if (!banner || !titleEl || !detailEl) return;
+  titleEl.textContent = title || "Payment Confirmed";
+  detailEl.textContent = detail || "";
+  banner.classList.remove("hidden");
+}
+window.LAZY_SHOW_STRIPE_BANNER = showStripeConfirmBanner;
+
+const btnStripeBannerClose = document.getElementById("btn-stripe-banner-close");
+if (btnStripeBannerClose) {
+  btnStripeBannerClose.addEventListener("click", () => {
+    const banner = document.getElementById("stripe-confirm-banner");
+    if (banner) banner.classList.add("hidden");
+  });
+}
+
+const HASH_TO_STORE = {
+  "#arcade": "video",
+  "#video": "video",
+  "#101": "video",
+  "#bank": "bank",
+  "#102": "bank",
+  "#party": "party",
+  "#103": "party",
+  "#kiosk": "kiosk",
+  "#104": "kiosk",
+  "#shops": "retail",
+  "#retail": "retail",
+  "#105": "retail",
+};
+
+const STORE_TO_HASH = {
+  video: "#arcade",
+  bank: "#bank",
+  party: "#party",
+  kiosk: "#kiosk",
+  retail: "#shops",
+};
 
 // =========================================================================
 // 1. INTERACTIVE 1994 MALL FLOORPLAN + SIDE DIRECTORY NAVIGATION
@@ -27,7 +82,7 @@ function highlightRetailShop(shopSlug) {
   }, 3200);
 }
 
-function openStore(target, shopSlug = null, focusTop = true) {
+function openStore(target, shopSlug = null, focusTop = true, updateHash = true) {
   if (!target) return;
   mapStores.forEach((s) => {
     const isActive =
@@ -54,6 +109,12 @@ function openStore(target, shopSlug = null, focusTop = true) {
   });
   panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
 
+  if (updateHash && STORE_TO_HASH[target] && window.history && window.history.replaceState) {
+    const nextUrl = `${window.location.pathname}${window.location.search}${STORE_TO_HASH[target]}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+  trackLazyEvent("mall_suite_view", { suite: target, shop: shopSlug || "" });
+
   if (focusTop) {
     document.body.classList.add("in-store");
     if (target === "retail" && shopSlug) {
@@ -67,6 +128,15 @@ function openStore(target, shopSlug = null, focusTop = true) {
 }
 
 window.openStore = openStore;
+
+function applyRouteFromHash(focusTop = true) {
+  const h = (window.location.hash || "").trim().toLowerCase();
+  const mapped = HASH_TO_STORE[h];
+  if (mapped) {
+    openStore(mapped, null, focusTop, false);
+  }
+}
+window.addEventListener("hashchange", () => applyRouteFromHash(true));
 
 // First-Visit Visitor's Guide (persisted via localStorage) + Arcade Bridge Links
 const GUIDE_STORAGE_KEY = "lazy_mall_guide_dismissed";
@@ -170,7 +240,7 @@ const YEARS_90S = {
     stamp: "$0.25",
     tvShow: "The Fresh Prince of Bel-Air",
     craze: "Super Soaker 50 & Game Boy",
-    slang: "Not! / Radical",
+    slang: "Not / Radical",
     movies: ["Home Alone", "Goodfellas", "Total Recall"],
     snacks: ["Dunkaroos", "Hi-C Ecto Cooler", "Bagel Bites"],
     trivia: [
@@ -189,7 +259,7 @@ const YEARS_90S = {
     stamp: "$0.29",
     tvShow: "Home Improvement",
     craze: "Super Nintendo (SNES) Launch",
-    slang: "All That / Psyche!",
+    slang: "All That / Psyche",
     movies: ["Terminator 2", "Point Break", "The Silence of the Lambs"],
     snacks: ["Gushers", "Crystal Pepsi", "3D Doritos"],
     trivia: [
@@ -208,7 +278,7 @@ const YEARS_90S = {
     stamp: "$0.29",
     tvShow: "Batman: The Animated Series",
     craze: "Dream Team & Sonic the Hedgehog 2",
-    slang: "Schwing! / Booyah",
+    slang: "Schwing / Booyah",
     movies: ["Wayne's World", "Aladdin", "A League of Their Own"],
     snacks: ["Fruit by the Foot", "Capri Sun", "Totino's Pizza Rolls"],
     trivia: [
@@ -233,7 +303,7 @@ const YEARS_90S = {
     trivia: [
       { q: "Which Steven Spielberg blockbuster smashed box office records with digital dinosaurs in June 1993?", a: "Jurassic Park." },
       { q: "What collectible plush line debuted from Ty Inc. in 1993 with its original nine animals?", a: "Beanie Babies." },
-      { q: "What iconic baseball quote from 1993's The Sandlot begins 'You're killing me...'?", a: "'You're killing me, Smalls!'" },
+      { q: "What iconic baseball quote from 1993's The Sandlot begins 'You're killing me...'?", a: "'You're killing me, Smalls'" },
       { q: "Which legendary sitcom aired its 11th and final season finale from a Boston bar in May 1993?", a: "Cheers." },
       { q: "What martial arts superhero kids' show premiered on Fox Kids in August 1993?", a: "Mighty Morphin Power Rangers." },
     ],
@@ -273,7 +343,7 @@ const YEARS_90S = {
       { q: "What Rolling Stones song was licensed by Microsoft to launch Windows 95 in August 1995?", a: "'Start Me Up'." },
       { q: "What online auction site launched as AuctionWeb over Labor Day weekend in 1995?", a: "eBay." },
       { q: "Which gray 32-bit CD game console debuted in North America in September 1995 for $299?", a: "The original Sony PlayStation." },
-      { q: "Which 1995 Beverly Hills teen comedy popularized the phrase 'As if!'?", a: "Clueless." },
+      { q: "Which 1995 Beverly Hills teen comedy popularized the phrase 'As if'?", a: "Clueless." },
     ],
   },
   1996: {
@@ -341,7 +411,7 @@ const YEARS_90S = {
     stamp: "$0.33",
     tvShow: "SpongeBob SquarePants",
     craze: "Sega Dreamcast, Napster & Y2K Prep",
-    slang: "Y2K / Wassup!",
+    slang: "Y2K / Wassup",
     movies: ["The Matrix", "Office Space", "The Sixth Sense"],
     snacks: ["Oreo O's", "Mountain Dew", "Cosmic Brownies"],
     trivia: [
@@ -411,12 +481,12 @@ function getReverseVerdict(year, salary, mult, info) {
   const salStr = Math.round(salary).toLocaleString();
   const eqSalStr = equivSalary.toLocaleString();
   if (equivSalary >= info.salary * 1.65) {
-    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo, buying full-price CDs, and keeping a fresh roll of arcade quarters!`;
+    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo, buying full-price CDs, and keeping a fresh roll of arcade quarters`;
   }
   if (equivSalary >= info.salary * 0.85) {
-    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo and paying cash for VHS rentals!`;
+    return `Your $${salStr} today felt like $${eqSalStr} in ${year}: you'd be renting a 2BR for $${info.rent}/mo and paying cash for VHS rentals`;
   }
-  return `Your $${salStr} today felt like $${eqSalStr} in ${year}: with $${info.rent}/mo rent and $${info.gas.toFixed(2)}/gal gas, your dollar still stretched way further at Sunrise Plaza!`;
+  return `Your $${salStr} today felt like $${eqSalStr} in ${year}: with $${info.rent}/mo rent and $${info.gas.toFixed(2)}/gal gas, your dollar still stretched way further at Sunrise Plaza`;
 }
 
 function syncBankLabels(year, mode) {
@@ -743,7 +813,7 @@ function downloadInflationReceipt() {
   ctx.fillStyle = "#5f5a50";
   ctx.font = "14px Consolas, 'Courier New', monospace";
   ctx.fillText("Kids Money Smarts: FlannelFinanceClub.com ($29)", canvas.width / 2, footY + 28);
-  ctx.fillText("Free Cash Flow Tools: suite.gainescapitalbooks.com", canvas.width / 2, footY + 52);
+  ctx.fillText("Gaines Financial Suite ($49/mo): suite.gainescapitalbooks.com", canvas.width / 2, footY + 52);
 
   // Retro Receipt Barcode
   const barY = footY + 76;
@@ -767,6 +837,7 @@ function downloadInflationReceipt() {
     : `inflation-receipt-${year}-to-2026.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
+  trackLazyEvent("bank_receipt_download", { year, mode: isReverse ? "reverse" : "forward" });
 }
 
 btnDownloadReceipt.addEventListener("click", downloadInflationReceipt);
@@ -897,6 +968,43 @@ if (btnPrintParty) {
     window.print();
   });
 }
+
+// Suite 103 Live Group Trivia 1-field waitlist capture
+(function initTriviaWaitlist() {
+  const TRIVIA_WAITLIST_KEY = "lazy_trivia_waitlist_v1";
+  const form = document.getElementById("trivia-waitlist-form");
+  const emailInput = document.getElementById("trivia-waitlist-email");
+  const feedbackEl = document.getElementById("trivia-waitlist-feedback");
+  const confirmedEl = document.getElementById("trivia-waitlist-confirmed");
+  if (!form || !emailInput || !confirmedEl) return;
+
+  try {
+    const saved = localStorage.getItem(TRIVIA_WAITLIST_KEY);
+    if (saved) {
+      form.classList.add("hidden");
+      confirmedEl.textContent = `You are on the Live Group Trivia launch list (${saved}).`;
+      confirmedEl.classList.remove("hidden");
+    }
+  } catch (_) {}
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = (emailInput.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (feedbackEl) feedbackEl.textContent = "Please enter a valid email address.";
+      emailInput.focus();
+      return;
+    }
+    if (feedbackEl) feedbackEl.textContent = "";
+    try {
+      localStorage.setItem(TRIVIA_WAITLIST_KEY, email);
+    } catch (_) {}
+    trackLazyEvent("trivia_waitlist_signup", { suite: "party" });
+    form.classList.add("hidden");
+    confirmedEl.textContent = `You are on the Live Group Trivia launch list (${email}).`;
+    confirmedEl.classList.remove("hidden");
+  });
+})();
 
 // =========================================================================
 // 5. SUITE 104: THE TIME-CAPSULE KIOSK (1970-1999 + MONTH BROADSHEET CANVAS)
@@ -1069,7 +1177,7 @@ const KIOSK_YEARS_70S_80S = {
     craze: "Rubik's Cube & Pac-Man Arcade Mania",
     slang: "Totally / Gag Me",
     headline: "Miracle on Ice Stuns Lake Placid & Pac-Man Invades Malls",
-    movies: ["The Empire Strikes Back", "Airplane!", "9 to 5"],
+    movies: ["The Empire Strikes Back", "Airplane", "9 to 5"],
     snacks: ["Jell-O Pudding Pops", "7UP", "Combos"],
   },
   1981: {
@@ -1127,7 +1235,7 @@ const KIOSK_YEARS_70S_80S = {
     cpiMult: 3.11,
     tvShow: "The Cosby Show & Miami Vice",
     craze: "Apple Macintosh, Transformers & Swatch",
-    slang: "Bogus / Psych!",
+    slang: "Bogus / Psych",
     headline: "Apple Unveils the Macintosh & Los Angeles Hosts Olympics",
     movies: ["Beverly Hills Cop", "Ghostbusters", "The Karate Kid"],
     snacks: ["Cherry Coke", "Skittles", "Fruit Corners"],
@@ -1145,7 +1253,7 @@ const KIOSK_YEARS_70S_80S = {
     slang: "Wicked / Choice",
     headline: "Nintendo NES Arrives in U.S. & Back to the Future Rules",
     movies: ["Back to the Future", "The Breakfast Club", "The Goonies"],
-    snacks: ["New Coke (Briefly!)", "Push-Up Pops", "Cool Ranch Doritos"],
+    snacks: ["New Coke (Briefly)", "Push-Up Pops", "Cool Ranch Doritos"],
   },
   1986: {
     movie: "Top Gun",
@@ -1406,14 +1514,14 @@ function syncKioskUnlockUI() {
   if (unlocked) {
     if (kioskPriceTag) kioskPriceTag.textContent = "PAID";
     if (kioskPriceTitle) kioskPriceTitle.textContent = "High-Res Poster Pass Unlocked";
-    if (kioskPriceSub) kioskPriceSub.textContent = "Watermark removed. Download unlimited 900x1160 print-ready PNG posters below.";
-    if (kioskPreviewStatus) kioskPreviewStatus.textContent = "UNLOCKED PRESS EDITION * WATERMARK-FREE 900x1160 READY";
-    if (btnKioskDownload) btnKioskDownload.textContent = "Download High-Res Poster (900x1160 PNG)";
+    if (kioskPriceSub) kioskPriceSub.textContent = "Watermark removed. Download unlimited 2700x3480 print-ready PNG posters below.";
+    if (kioskPreviewStatus) kioskPreviewStatus.textContent = "UNLOCKED PRESS EDITION * WATERMARK-FREE 2700x3480 READY";
+    if (btnKioskDownload) btnKioskDownload.textContent = "Download High-Res Poster (2700x3480 PNG)";
     if (kioskGateNote) kioskGateNote.textContent = "Your high-res print license is active on this browser. Zero watermark on download.";
   } else {
     if (kioskPriceTag) kioskPriceTag.textContent = "$15";
     if (kioskPriceTitle) kioskPriceTitle.textContent = "$15 Instant High-Res Download";
-    if (kioskPriceSub) kioskPriceSub.textContent = "One-time unlock * Full 900x1160 print-ready PNG with zero watermark";
+    if (kioskPriceSub) kioskPriceSub.textContent = "One-time unlock * Full 2700x3480 print-ready PNG with zero watermark";
     if (kioskPreviewStatus) kioskPreviewStatus.textContent = "LIVE PRESS PREVIEW * WATERMARKED PROOF";
     if (btnKioskDownload) {
       btnKioskDownload.textContent = hasCheckoutUrl
@@ -1480,7 +1588,7 @@ function drawPreviewWatermark(ctx, W, H) {
     if (idx === 1) {
       ctx.fillStyle = "rgba(124, 32, 51, 0.17)";
       ctx.font = "bold 19px Consolas, 'Courier New', monospace";
-      ctx.fillText("SUITE 104 PROOF  *  $15 UNLOCKS CLEAN 900x1160 PRINT", 0, offsetY + 42);
+      ctx.fillText("SUITE 104 PROOF  *  $15 UNLOCKS CLEAN 2700x3480 PRINT", 0, offsetY + 42);
     }
   });
   ctx.restore();
@@ -1491,8 +1599,12 @@ function renderKioskPoster() {
 
   const canvas = document.getElementById("kiosk-canvas");
   if (!canvas) return;
+  if (canvas.width !== 2700 || canvas.height !== 3480) {
+    canvas.width = 2700;
+    canvas.height = 3480;
+  }
   const ctx = canvas.getContext("2d");
-  const name = (kioskNameInput.value || "LEGEND").trim().toUpperCase();
+  const name = (kioskNameInput.value || "YOUR NAME").trim().toUpperCase();
   const yr = Number(kioskYearSel.value) || 1976;
   const month = kioskMonthSel ? kioskMonthSel.value : "";
   const monthUpper = month ? month.toUpperCase() : "";
@@ -1519,8 +1631,12 @@ function renderKioskPoster() {
       ? `From glowing mall arcades and hand-labeled mixtapes to neon windbreakers and VHS rentals, ${yr} defined a generation.`
       : `From Friday night video store aisles and dial-up modems to flannel shirts and Center Court fountains, ${yr} was unforgettable.`;
 
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 900;
+  const H = 1160;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(3, 3);
 
   // Vintage Newsprint Paper Background + Subtle Edge Vignette
   const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 760);
@@ -1834,6 +1950,7 @@ function renderKioskPoster() {
   if (!unlocked) {
     drawPreviewWatermark(ctx, W, H);
   }
+  ctx.restore();
 }
 
 [kioskNameInput, kioskYearSel, kioskMonthSel, kioskOccSel, kioskDedicationInput]
@@ -1848,10 +1965,12 @@ btnKioskDownload.addEventListener("click", () => {
   renderKioskPoster();
   const checkoutUrl = String(window.LAZY_POSTER_CHECKOUT_URL || "").trim();
   if (checkoutUrl && !isKioskPosterUnlocked()) {
+    trackLazyEvent("kiosk_checkout_click", { year: kioskYearSel.value });
     saveKioskDraft();
     window.location.href = checkoutUrl;
     return;
   }
+  trackLazyEvent("kiosk_poster_download", { year: kioskYearSel.value });
   const canvas = document.getElementById("kiosk-canvas");
   const monthSlug = kioskMonthSel && kioskMonthSel.value ? `${kioskMonthSel.value.toLowerCase()}-` : "";
   const a = document.createElement("a");
@@ -1865,6 +1984,7 @@ window.addEventListener("load", () => {
   syncKioskUnlockUI();
 });
 checkKioskUnlockParams();
+applyRouteFromHash(true);
 renderKioskPoster();
 
 // =========================================================================
@@ -1879,9 +1999,9 @@ const PARODY_STORES = [
     slogan: "MAKE IT A BROKE-BUSTER NIGHT",
     desc: "Be kind, please rewind. Classic 90s box sets, VHS decor, and Friday night movie gear.",
     items: [
-      ["90s Classic Movie Blu-ray Box Sets", "90s movie collection blu ray box set"],
+      ["90s Classic Movie Blu-ray Box Sets", "dp:B08GXY57W4"],
       ["Retro VHS Tape Lamp & Shelf Decor", "retro vhs tape lamp decor"],
-      ["Stovetop & Microwave Popcorn Popper", "retro movie night popcorn popper bowl"],
+      ["Stovetop & Microwave Popcorn Popper", "dp:B07DJ1Q1HK"],
       ["90s Cult Classic Movie Poster Pack", "90s movie posters wall decor"],
     ],
   },
@@ -1893,10 +2013,10 @@ const PARODY_STORES = [
     slogan: "YOU'VE GOT QUESTIONS, WE NEED YOUR ZIP CODE",
     desc: "We still ask for your phone number for a pack of AA batteries. Pocket handhelds, cassette decks, and desk tech.",
     items: [
-      ["Retro Handheld Game Consoles", "anbernic retro handheld game console"],
-      ["Portable Cassette Tape Players", "portable cassette tape player walkman style"],
-      ["Classic 90s Digital Wristwatches", "casio retro digital watch 90s"],
-      ["Mini Tabletop Arcade Machines", "my arcade retro mini arcade machine"],
+      ["Retro Handheld Game Consoles", "dp:B0DDHFBJCZ"],
+      ["Portable Cassette Tape Players", "dp:B012M1ZL8K"],
+      ["Classic 90s Digital Wristwatches", "dp:B000GAWSDG"],
+      ["Mini Tabletop Arcade Machines", "dp:B0C63SJG5R"],
     ],
   },
   {
@@ -1907,8 +2027,8 @@ const PARODY_STORES = [
     slogan: "STACKED TO THE DROP-CEILING TILES",
     desc: "Barking mechanical dogs by the entrance, board games, keychain pets, and living-room trivia classics.",
     items: [
-      ["Classic 90s Family Board Games", "classic 90s board games family"],
-      ["Tamagotchi Original Digital Pets", "tamagotchi original 90s"],
+      ["Classic 90s Family Board Games", "dp:B07WMWNYNN"],
+      ["Tamagotchi Original Digital Pets", "dp:B0D4W1HHF5"],
       ["90s Nostalgia Trivia Card Games", "90s trivia card game"],
       ["Retro 90s Water Ring Toss & Fidget Toys", "retro 90s toys nostalgia gift"],
     ],
@@ -1985,6 +2105,13 @@ document.getElementById("retail-grid").innerHTML = PARODY_STORES.map(
   `
 ).join("");
 
+document.getElementById("retail-grid").addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+  if (!link) return;
+  const label = link.querySelector(".retail-item-label")?.textContent || link.textContent || "";
+  trackLazyEvent("amazon_affiliate_click", { item: label.slice(0, 80), href: link.href });
+});
+
 // =========================================================================
 // 7. 2 CLICKABLE 1994 WALL PAYPHONES (WEB AUDIO DIAL-TONE + DTMF + 30 GAGS)
 // =========================================================================
@@ -1997,17 +2124,17 @@ const PAYPHONE_LINES = {
       "TIMBER: Hey, you left your laminated membership card on the counter. Also, Jurassic Park is 4 days overdue. That is $8.",
       "DIAL-UP MODEM: *BEEEE-DOOOO-KSHHHHHH-BZZZZZT* ... Your little sister just picked up the kitchen extension.",
       "MOM: Be home by 10:00 PM. If I have to drive the minivan back to Sunrise Plaza, you are grounded until Easter.",
-      "ARCADE KID: Dude, somebody just put their quarter up on the Tapper bezel. Get back over here before you lose next game!",
+      "ARCADE KID: Dude, somebody just put their quarter up on the Tapper bezel. Get back over here before you lose next game",
       "COLLECT CALL: Will you accept a collect call from... 'WeHadABabyItsABoy'? Press 1 to accept or hang up to avoid long-distance fees.",
       "TIMBER REWIND POLICE: Friendly reminder from Suite 101: returning Speed unrewound triggers an automatic $1.00 rewind penalty.",
-      "94.5 THE ROCK FM: Congratulations, you are caller #8! So close! Caller #9 wins two lawn seats to Hootie & the Blowfish!",
+      "94.5 THE ROCK FM: Congratulations, you are caller #8 So close Caller #9 wins two lawn seats to Hootie & the Blowfish",
       "YOUR DAD: Why did you page me 911? If nobody is bleeding and the car is not on fire, never use 911 on my beeper again.",
       "COLUMBIA HOUSE COLLECTIONS: You ordered 12 CDs for one penny in March and still owe us 6 full-price clubs. Please hold.",
-      "BLOCKBUSTER RIVAL: Hey, stop hanging out at Timber's Video Palace! Okay fine, their arcade is way better, we admit it.",
-      "DIAL-UP AOL VOICE: *DING!* Welcome! You've got mail! Just kidding, you spent 14 minutes downloading one JPEG of a sports car.",
+      "BLOCKBUSTER RIVAL: Hey, stop hanging out at Timber's Video Palace Okay fine, their arcade is way better, we admit it.",
+      "DIAL-UP AOL VOICE: *DING* Welcome You've got mail Just kidding, you spent 14 minutes downloading one JPEG of a sports car.",
       "PRANK CALLER: Hello, do you have Prince Albert in a can? Wait, why can I hear skee-ball machines behind you?",
-      "BEST FRIEND'S ANSWERING MACHINE: *BEEP!* Hey, leave a message after the tone. If this is Matt, bring over GoldenEye and two extra controllers.",
-      "MOM CURFEW WARNING #2: It is 9:47 PM. Your brother is already eating the last Bagel Bites. Get to the South Entrance now!",
+      "BEST FRIEND'S ANSWERING MACHINE: *BEEP* Hey, leave a message after the tone. If this is Matt, bring over GoldenEye and two extra controllers.",
+      "MOM CURFEW WARNING #2: It is 9:47 PM. Your brother is already eating the last Bagel Bites. Get to the South Entrance now",
     ],
   },
   east: {
@@ -2016,15 +2143,15 @@ const PAYPHONE_LINES = {
     gags: [
       "MALL SECURITY: Attention shopper, whoever parked a teal 1992 Geo Metro by the East Entrance left their headlights on.",
       "WEATHER & TIME LINE: At the tone, the time will be 7:42 PM. Current temperature: 68 degrees and flannel-ready. *BEEP*",
-      "MOVIE PHONE: Hello and welcome to Sunrise Plaza Movie Line! Press 1 for Speed, press 2 for Forrest Gump, or stay on the line.",
-      "FOOD COURT PAGER: Your giant cinnamon pretzel order is up! Please stop feeding quarters to the Center Court fountain.",
+      "MOVIE PHONE: Hello and welcome to Sunrise Plaza Movie Line Press 1 for Speed, press 2 for Forrest Gump, or stay on the line.",
+      "FOOD COURT PAGER: Your giant cinnamon pretzel order is up Please stop feeding quarters to the Center Court fountain.",
       "PRANK CALLER: Hey, is your refrigerator running? Never mind, you are calling from a mall wall payphone in 1994. Nice try.",
       "RADIOSHACKLED CALLBACK: Hi, you bought two AAA batteries twenty minutes ago and forgot to give us your zip code and street address.",
       "MALL SECURITY ALERT: Whoever is doing kickflips down the North Escalator in Jnco jeans, please report to the Center Court bench.",
-      "KISS 107.9 REQUEST LINE: You're caller #9! Wait... no, sorry, static on the line! Call back after Ace of Base finishes!",
+      "KISS 107.9 REQUEST LINE: You're caller #9 Wait... no, sorry, static on the line Call back after Ace of Base finishes",
       "BEEPER DISPATCH: Incoming numeric page from 555-0194: '143 823 411'. Translation: Meet me by the Orange Smoothie stand right now.",
       "FIRST NATIONAL TELLER #04: Your check for $18.42 cleared, and yes, a gallon of gas really is still $1.15 outside.",
-      "FOOD COURT SBARRO COUNTER: Order #47, your pepperoni slice the size of a hubcap is getting cold under the heat lamp!",
+      "FOOD COURT SBARRO COUNTER: Order #47, your pepperoni slice the size of a hubcap is getting cold under the heat lamp",
       "HOMEWORK HOTLINE: Press 1 for algebra, press 2 for state capitals, or press 3 if you forgot your textbook in your locker again.",
       "PRANK CALLER #2: Hey, is Seymour there? Last name Butts? Tell him his Tamagotchi is beeping in the Food Court.",
       "SCHOOL SNOW-DAY LINE: All buses are running on normal schedule tomorrow. Put the sled back in the garage and finish your book report.",

@@ -2,7 +2,7 @@
 // Barefoot flannel-chimp Timber carves a 1994 neon skateboard down Sunrise Estates,
 // kicking off the asphalt, dodging spinning sprinklers, rogue skaters, parked minivans,
 // and running barking dogs while chucking Red Overdue VHS Notices into Mailboxes (+150),
-// Front Porches (+75), and Bay Windows (+50 gag)!
+// Front Porches (+75), and Bay Windows (+50 gag)
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -310,7 +310,7 @@ window.LAZY_GAMES.latefee = (function () {
     if (throwAnim > 0) {
       const prevThrow = throwAnim;
       throwAnim = Math.max(0, throwAnim - dt);
-      // Trigger crisp landing squash + dust puff when kick-tail ollie touches down!
+      // Trigger crisp landing squash + dust puff when kick-tail ollie touches down
       if (prevThrow > 0 && throwAnim === 0) {
         ollieSquash = 1.0;
         spawnSkatePuff(playerX, playerY + 8, "dust", 4);
@@ -462,7 +462,7 @@ window.LAZY_GAMES.latefee = (function () {
           api.addScore(150);
           api.sfx.bonus();
           api.spawnParticles(mbX, mbY, "#ffd24c", 14);
-          api.addPopup(mbX + 18, mbY - 16, "+150 MAILBOX!", "#ffd24c");
+          api.addPopup(mbX + 18, mbY - 16, "+150 MAILBOX", "#ffd24c");
           notices.splice(i, 1);
           hitSomething = true;
           break;
@@ -481,7 +481,7 @@ window.LAZY_GAMES.latefee = (function () {
           api.addScore(75);
           api.sfx.hit();
           api.spawnParticles(n.x, n.y, "#18e0c8", 9);
-          api.addPopup(n.x + 12, n.y - 16, "+75 PORCH!", "#18e0c8");
+          api.addPopup(n.x + 12, n.y - 16, "+75 PORCH", "#18e0c8");
           hitSomething = true;
           break;
         }
@@ -497,7 +497,7 @@ window.LAZY_GAMES.latefee = (function () {
           api.addScore(50);
           api.sfx.hit();
           api.spawnParticles(n.x, n.y, "#bfefff", 16);
-          api.addPopup(n.x + 18, n.y - 12, "+50 CRASH! GAG!", "#ff9f1c");
+          api.addPopup(n.x + 18, n.y - 12, "+50 CRASH GAG", "#ff9f1c");
           notices.splice(i, 1);
           hitSomething = true;
           break;
@@ -525,7 +525,7 @@ window.LAZY_GAMES.latefee = (function () {
         api.addScore(100);
         api.sfx.bonus();
         api.spawnParticles(p.x, p.y, "#4ef2b8", 12);
-        api.addPopup(p.x, p.y - 18, "+100 VHS FOUND!", "#4ef2b8");
+        api.addPopup(p.x, p.y - 18, "+100 VHS FOUND", "#4ef2b8");
         pickups.splice(i, 1);
         continue;
       }
@@ -550,23 +550,23 @@ window.LAZY_GAMES.latefee = (function () {
         if (o.kind === "minivan") {
           if (Math.abs(px - o.x) < o.w / 2 + 13 && Math.abs(py - o.y) < o.h / 2 + 16) {
             o.hit = true;
-            crashPlayer("SMASHED A 1994 MINIVAN!", api);
+            crashPlayer("SMASHED A 1994 MINIVAN", api);
           }
         } else if (o.kind === "sprinkler") {
           const sprayReach = 34 + Math.sin(o.phase) * 26;
           if (px >= o.x - 10 && px <= o.x + sprayReach && Math.abs(py - o.y) < 18) {
             o.hit = true;
-            crashPlayer("SOAKED BY SPRINKLER!", api);
+            crashPlayer("SOAKED BY SPRINKLER", api);
           }
         } else if (o.kind === "skateboard") {
           if (Math.hypot(px - o.x, py - o.y) < 24) {
             o.hit = true;
-            crashPlayer("CLIPPED A SKATER!", api);
+            crashPlayer("CLIPPED A SKATER", api);
           }
         } else if (o.kind === "dog") {
           if (Math.hypot(px - o.x, py - o.y) < 24) {
             o.hit = true;
-            crashPlayer("CHASED BY BARKING DOG!", api);
+            crashPlayer("CHASED BY BARKING DOG", api);
           }
         }
       }
@@ -580,7 +580,7 @@ window.LAZY_GAMES.latefee = (function () {
       api.setWave(nextWave);
       api.addScore(250);
       api.sfx.wave();
-      api.addPopup(api.W / 2, 180, `BLOCK ${nextWave} - FASTER ROUTE! +250`, "#ffd24c");
+      api.addPopup(api.W / 2, 180, `BLOCK ${nextWave} - FASTER ROUTE +250`, "#ffd24c");
       api.spawnParticles(api.W / 2, 195, "#ffd24c", 20);
       setupBlock(nextWave);
     }
@@ -835,7 +835,7 @@ window.LAZY_GAMES.latefee = (function () {
         ctx.fillRect(172, dTop + 8, LAWN_RIGHT - 178, 5);
         ctx.fillRect(172, dTop + 25, LAWN_RIGHT - 178, 5);
 
-        // Attached Garage Wing Wall + Detailed Sectional Garage Door!
+        // Attached Garage Wing Wall + Detailed Sectional Garage Door
         ctx.fillStyle = "rgba(10, 24, 14, 0.36)";
         ctx.fillRect(22, dTop + 2, 158, dH + 4);
 
@@ -963,7 +963,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.lineWidth = 2;
       ctx.strokeRect(12, y + 10, 168, 106);
 
-      // 5. Front Porch (+75 Target!) with wood plank deck, steps, railings & warm glowing porch light!
+      // 5. Front Porch (+75 Target) with wood plank deck, steps, railings & warm glowing porch light
       ctx.fillStyle = "rgba(0,0,0,0.34)";
       ctx.fillRect(175, y + 50, 56, 58);
       const porchGrad = ctx.createLinearGradient(172, y + 46, 224, y + 46);
@@ -1024,7 +1024,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.textAlign = "center";
       ctx.fillText(String(h.houseNum).slice(-2), 171, y + 98);
 
-      // Warm Glowing Porch Light Sconce casting golden light pool over the porch!
+      // Warm Glowing Porch Light Sconce casting golden light pool over the porch
       const lampX = 177;
       const lampY = y + 55;
       const lampFlicker = 0.34 + Math.sin(t * 5.2 + h.lampPhase) * 0.05;
@@ -1162,7 +1162,7 @@ window.LAZY_GAMES.latefee = (function () {
         ctx.fillRect(wx, wy + wh / 2 - 1, ww, 2);
       }
 
-      // 8. Curbside 32-bit Mailbox (+150 Bullseye!)
+      // 8. Curbside 32-bit Mailbox (+150 Bullseye)
       const mbX = LAWN_RIGHT - 12;
       const mbY = y + h.mailboxYOffset;
 
@@ -1318,7 +1318,7 @@ window.LAZY_GAMES.latefee = (function () {
         ctx.roundRect(x, y, o.w, o.h, 6);
         ctx.stroke();
       } else if (o.kind === "sprinkler") {
-        // 32-Bit Spinning Sprinkler with Animated Water-Spray Droplets & Splash Ripples!
+        // 32-Bit Spinning Sprinkler with Animated Water-Spray Droplets & Splash Ripples
         const sprayReach = 34 + Math.sin(o.phase) * 26;
         const spinAng = t * 14 + o.phase;
 
@@ -1390,7 +1390,7 @@ window.LAZY_GAMES.latefee = (function () {
           ctx.stroke();
         }
 
-        // Animated flying spinning water-spray droplets along the arcs & radial rotor spray!
+        // Animated flying spinning water-spray droplets along the arcs & radial rotor spray
         for (let d = 0; d < 10; d++) {
           const prog = (t * 2.6 + d * 0.1 + o.phase * 0.15) % 1;
           const lane = (d % 3) - 1;
@@ -1441,7 +1441,7 @@ window.LAZY_GAMES.latefee = (function () {
         ctx.fillRect(o.x + 7, o.y + 4, 3, 5);
         api.drawSprite(api.imgs[o.rider], o.x, o.y + 4, 48, o.vx < 0, o.vx * 0.002);
       } else if (o.kind === "dog") {
-        // Animated Running & Barking 32-Bit Neighborhood Dog!
+        // Animated Running & Barking 32-Bit Neighborhood Dog
         const runCycle = o.phase * 2.6;
         const bodyBounce = Math.abs(Math.sin(runCycle)) * -3.5;
         const bodyPitch = Math.cos(runCycle) * 0.08;
@@ -1548,7 +1548,7 @@ window.LAZY_GAMES.latefee = (function () {
 
         ctx.restore();
 
-        // Comic ARF! bubble synced with open-jaw bark
+        // Comic ARF bubble synced with open-jaw bark
         if (barking) {
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(o.x + 6, o.y - 31, 34, 14);
@@ -1558,7 +1558,7 @@ window.LAZY_GAMES.latefee = (function () {
           ctx.fillStyle = "#e0243d";
           ctx.font = "bold 9px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("ARF!", o.x + 23, o.y - 21);
+          ctx.fillText("ARF", o.x + 23, o.y - 21);
         }
       }
     });
@@ -1625,7 +1625,7 @@ window.LAZY_GAMES.latefee = (function () {
 
     if (invulnTimer > 0 && Math.floor(t * 16) % 2 === 0) return;
 
-    // 1. Kick-tail Ollie Pop kinematics (on notice toss!)
+    // 1. Kick-tail Ollie Pop kinematics (on notice toss)
     const throwProg = throwAnim > 0 ? 1 - throwAnim / 0.30 : 0; // 0 -> 1 across throw
     const isOllie = throwAnim > 0;
     const ollieSin = isOllie ? Math.sin(throwProg * Math.PI) : 0;
@@ -1668,7 +1668,7 @@ window.LAZY_GAMES.latefee = (function () {
     const px = playerX + bodySwayX;
     const spriteBottomY = playerY + 12 + pumpBob + crouchY - ollieLift;
 
-    // 4. Soft Oval Ground Shadow on pavement (separates & shrinks during kick-tail ollie pop!)
+    // 4. Soft Oval Ground Shadow on pavement (separates & shrinks during kick-tail ollie pop)
     const shadowScale = Math.max(0.62, 1 - ollieLift * 0.022);
     const shadowAlpha = Math.max(0.24, 0.56 - ollieLift * 0.014);
     const shadowGrad = ctx.createRadialGradient(
@@ -1722,7 +1722,7 @@ window.LAZY_GAMES.latefee = (function () {
     });
     ctx.restore();
 
-    // 6. Animated Kicking / Pushing Bare Chimp Foot & Cuffed Jean Leg (extends off rear tail!)
+    // 6. Animated Kicking / Pushing Bare Chimp Foot & Cuffed Jean Leg (extends off rear tail)
     if (pushing) {
       // Foot sweeps from deck -> down onto pavement -> pushes backward -> lifts back to tail
       const kickBackX = 16 + Math.sin(pushT * Math.PI) * 14 + (pushT > 0.35 ? (pushT - 0.35) * 14 : 0);
@@ -1754,7 +1754,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.lineTo(footX - 3, footY - 4);
       ctx.stroke();
 
-      // Furry brown ankle + bare chimp foot pushing off asphalt!
+      // Furry brown ankle + bare chimp foot pushing off asphalt
       ctx.fillStyle = "#6e3819";
       ctx.beginPath();
       ctx.arc(footX - 1, footY - 2, 4.5, 0, Math.PI * 2);
@@ -1769,7 +1769,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.restore();
     }
 
-    // 7. Render 32-bit Skateboarding Timber (`api.imgs.timberSkate`) with live squash/stretch & carve tilt!
+    // 7. Render 32-bit Skateboarding Timber (`api.imgs.timberSkate`) with live squash/stretch & carve tilt
     const skateSprite =
       api.imgs.timberSkate && api.imgs.timberSkate.complete && api.imgs.timberSkate.naturalWidth
         ? api.imgs.timberSkate
@@ -1789,7 +1789,7 @@ window.LAZY_GAMES.latefee = (function () {
       api.drawSprite(skateSprite, px, spriteBottomY, drawH, false, totalTilt);
     }
 
-    // 8. Visibly Animated Throwing Arm & Fluttering Rolled Red Overdue Notice!
+    // 8. Visibly Animated Throwing Arm & Fluttering Rolled Red Overdue Notice
     const shoulderX = px - 14;
     const shoulderY = spriteBottomY - 54;
     if (isOllie) {
@@ -1829,7 +1829,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.lineWidth = 1.3;
       ctx.stroke();
 
-      // Fluttering Rolled Red Overdue Notice whipping out of Timber's hand during release!
+      // Fluttering Rolled Red Overdue Notice whipping out of Timber's hand during release
       if (throwProg < 0.58) {
         const flutter = Math.sin(t * 48) * 0.25;
         ctx.save();
@@ -1863,7 +1863,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.stroke();
       ctx.restore();
     } else {
-      // Subtle animated wind-flutter on the rolled red Overdue Notice Timber holds while skating!
+      // Subtle animated wind-flutter on the rolled red Overdue Notice Timber holds while skating
       const nx = px - 25 + Math.sin(wheelPhase * 0.9) * 1.2;
       const ny = spriteBottomY - 68 + Math.cos(wheelPhase * 0.9) * 1.4;
       const flutter = Math.sin(t * 16) * 0.14;
@@ -1940,7 +1940,7 @@ window.LAZY_GAMES.latefee = (function () {
       ctx.lineWidth = 1;
       ctx.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
       drawShadowText(
-        `BLOCK ${api.getWave()} - SKATE & CHUCK OVERDUE NOTICES!`,
+        `BLOCK ${api.getWave()} - SKATE & CHUCK OVERDUE NOTICES`,
         api.W / 2,
         by + 28,
         "#ffd24c",
@@ -1975,7 +1975,7 @@ window.LAZY_GAMES.latefee = (function () {
   }
 
   return {
-    hint: "Desktop: Arrows + Space to chuck notices | Mobile/Tablet: Tap left houses to toss, tap street or D-Pad to carve your skateboard!",
+    hint: "Desktop: Arrows + Space to chuck notices | Mobile/Tablet: Tap left houses to toss, tap street or D-Pad to carve your skateboard",
     init,
     update,
     draw,

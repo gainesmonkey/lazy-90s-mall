@@ -1,6 +1,6 @@
 // CABINET #03: DIAL-UP INVADERS (16-Bit Space Invaders / Galaga Tribute)
 // Pilot Timber's 56k Modem Ship across a 1994 CRT cyberspace grid to blast marching Free-Trial Internet CDs,
-// red Busy Signal drones, and bonus 56k UFOs while defending 3 destructible Floppy-Disk shields!
+// red Busy Signal drones, and bonus 56k UFOs while defending 3 destructible Floppy-Disk shields
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -261,7 +261,7 @@ window.LAZY_GAMES.dialup = (function () {
       api.addScore(300);
       api.setWave(nextW);
       api.sfx.wave();
-      api.addPopup(api.W / 2, 180, `+300 WAVE ${nextW} - FASTER BAUD!`, "#ffd24c");
+      api.addPopup(api.W / 2, 180, `+300 WAVE ${nextW} - FASTER BAUD`, "#ffd24c");
       api.spawnParticles(api.W / 2, 180, "#18e0c8", 24);
       playerShots = [];
       enemyShots = [];
@@ -271,7 +271,7 @@ window.LAZY_GAMES.dialup = (function () {
     }
 
     const ratio = aliveList.length / 36;
-    // Authentic Space Invaders acceleration curve: deliberate & readable when full, frantic on the last few invaders!
+    // Authentic Space Invaders acceleration curve: deliberate & readable when full, frantic on the last few invaders
     const panicCurve = Math.pow(1 - ratio, 1.85);
     const marchSpeed = (18 + (wave - 1) * 6) + panicCurve * (135 + wave * 12);
     const formationShift = marchDir * marchSpeed * dt;
@@ -378,7 +378,7 @@ window.LAZY_GAMES.dialup = (function () {
       if (ufo && Math.abs(b.x - ufo.x) < 30 && Math.abs(b.y - ufo.y) < 16) {
         api.addScore(ufo.pts);
         api.sfx.bonus();
-        api.addPopup(ufo.x, ufo.y + 8, `+${ufo.pts} 56K TURBO UFO!`, "#ffd24c");
+        api.addPopup(ufo.x, ufo.y + 8, `+${ufo.pts} 56K TURBO UFO`, "#ffd24c");
         api.spawnParticles(ufo.x, ufo.y, "#ffd24c", 18);
         api.spawnParticles(ufo.x, ufo.y, "#ff4d6d", 10);
         ufo = null;
@@ -400,7 +400,7 @@ window.LAZY_GAMES.dialup = (function () {
           api.sfx.hit();
           const col = e.type === "busy" ? "#ff4d6d" : e.type === "cd_gold" ? "#ffd24c" : "#18e0c8";
           api.spawnParticles(e.x, e.y, col, 12);
-          if (e.diving) api.addPopup(e.x, e.y - 10, `+${pts} SWOOP!`, "#ffd24c");
+          if (e.diving) api.addPopup(e.x, e.y - 10, `+${pts} SWOOP`, "#ffd24c");
           break;
         }
       }
@@ -425,7 +425,7 @@ window.LAZY_GAMES.dialup = (function () {
         enemyShots.splice(i, 1);
         shipInvuln = 1.6;
         api.spawnParticles(shipX, SHIP_Y, "#ff4d6d", 18);
-        api.loseLife("56K LINK DISCONNECTED!");
+        api.loseLife("56K LINK DISCONNECTED");
         return;
       }
     }
@@ -443,7 +443,7 @@ window.LAZY_GAMES.dialup = (function () {
         if (e.diving) e.alive = false;
         shipInvuln = 1.6;
         api.spawnParticles(shipX, SHIP_Y, "#ff4d6d", 20);
-        api.loseLife("CRASHED INTO TRIAL CD!");
+        api.loseLife("CRASHED INTO TRIAL CD");
         return;
       }
     }
@@ -457,7 +457,7 @@ window.LAZY_GAMES.dialup = (function () {
         e.diving = false;
       });
       shipInvuln = 1.5;
-      api.loseLife("FREE TRIAL CD OVERLOAD!");
+      api.loseLife("FREE TRIAL CD OVERLOAD");
     }
   }
 
@@ -664,7 +664,7 @@ window.LAZY_GAMES.dialup = (function () {
     ctx.fillStyle = "#ffd24c";
     ctx.fillRect(-2, -26, 4, 4);
 
-    // Glass Canopy with Timber Pilot Icon!
+    // Glass Canopy with Timber Pilot Icon
     ctx.fillStyle = "#102845";
     ctx.beginPath();
     ctx.arc(0, -4, 13, Math.PI, 0);
@@ -774,7 +774,7 @@ window.LAZY_GAMES.dialup = (function () {
   }
 
   return {
-    hint: "Desktop: Left/Right + Space Fire | Mobile/Tablet: Drag on Screen to Steer & Auto-Fire, or use D-Pad + ACTION!",
+    hint: "Desktop: Left/Right + Space Fire | Mobile/Tablet: Drag on Screen to Steer & Auto-Fire, or use D-Pad + ACTION",
     init,
     update,
     draw,

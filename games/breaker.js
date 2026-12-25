@@ -1,7 +1,7 @@
 // CABINET #05: REWIND BREAKER (32-Bit Arkanoid Tribute)
 // Glossy VHS-cassette paddle, spinning tape-spool ball, Late Fee / Unrewound / Gold Staff Pick /
 // Gold Jackpot bricks, Wave Score Multiplier (1x, 2x, 3x...), WIDE VHS, MULTI-BALL, SLOW-MO,
-// Wave 2+ Twin LASER cannons, rare Wave 3+ 1-UP extra life capsules, and Wave Clear Fireworks!
+// Wave 2+ Twin LASER cannons, rare Wave 3+ 1-UP extra life capsules, and Wave Clear Fireworks
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -151,7 +151,7 @@ window.LAZY_GAMES.breaker = (function () {
 
     const jackpotSpec = {
       kind: "jackpot",
-      label: "JACKPOT!",
+      label: "JACKPOT",
       c1: "#fffbe0",
       c2: "#ffd23f",
       c3: "#b87400",
@@ -277,7 +277,7 @@ window.LAZY_GAMES.breaker = (function () {
       type = "oneup";
       oneUpSpawnedThisWave = true;
     } else if (wave >= 2) {
-      // Wave 2+ includes LASER power-up capsule!
+      // Wave 2+ includes LASER power-up capsule
       const roll = Math.random();
       if (roll < 0.28) type = "laser";
       else if (roll < 0.54) type = "wide";
@@ -309,29 +309,29 @@ window.LAZY_GAMES.breaker = (function () {
     if (cap.type === "oneup") {
       api.setLives(Math.min(9, api.getLives() + 1));
       api.sfx.wave();
-      api.addPopup(cap.x, cap.y - 18, `1-UP! EXTRA LIFE! +${capPts}`, "#4ef276");
+      api.addPopup(cap.x, cap.y - 18, `1-UP EXTRA LIFE +${capPts}`, "#4ef276");
       api.spawnParticles(cap.x, cap.y, "#4ef276", 18);
       api.spawnParticles(cap.x, cap.y, "#ffd24c", 12);
     } else if (cap.type === "laser") {
       laserTimer = 14.0;
       api.sfx.bonus();
-      api.addPopup(cap.x, cap.y - 16, `TWIN LASER! +${capPts} (${wave}x)`, "#ff4d94");
+      api.addPopup(cap.x, cap.y - 16, `TWIN LASER +${capPts} (${wave}x)`, "#ff4d94");
       api.spawnParticles(cap.x, cap.y, "#ff4d94", 16);
       api.spawnParticles(cap.x, cap.y, "#18e0c8", 10);
     } else if (cap.type === "wide") {
       wideTimer = 14.0;
       targetPaddleW = WIDE_PADDLE_W;
       api.sfx.bonus();
-      api.addPopup(cap.x, cap.y - 16, `WIDE VHS! +${capPts} (${wave}x)`, "#18e0c8");
+      api.addPopup(cap.x, cap.y - 16, `WIDE VHS +${capPts} (${wave}x)`, "#18e0c8");
       api.spawnParticles(cap.x, cap.y, "#18e0c8", 14);
     } else if (cap.type === "slow") {
       slowTimer = 11.0;
       api.sfx.bonus();
-      api.addPopup(cap.x, cap.y - 16, `SLOW-MO! +${capPts} (${wave}x)`, "#4ef2b8");
+      api.addPopup(cap.x, cap.y - 16, `SLOW-MO +${capPts} (${wave}x)`, "#4ef2b8");
       api.spawnParticles(cap.x, cap.y, "#4ef2b8", 14);
     } else if (cap.type === "multi") {
       api.sfx.bonus();
-      api.addPopup(cap.x, cap.y - 16, `MULTI-BALL! +${capPts} (${wave}x)`, "#ff66cc");
+      api.addPopup(cap.x, cap.y - 16, `MULTI-BALL +${capPts} (${wave}x)`, "#ff66cc");
       api.spawnParticles(cap.x, cap.y, "#ff66cc", 16);
       const current = balls.slice();
       for (let i = 0; i < current.length && balls.length < 6; i++) {
@@ -372,14 +372,14 @@ window.LAZY_GAMES.breaker = (function () {
     if (br.hp <= 0) {
       let earned = 0;
       if (br.kind === "jackpot") {
-        // Special Gold Jackpot Brick: +300 * wave + guaranteed bonus capsule!
+        // Special Gold Jackpot Brick: +300 * wave + guaranteed bonus capsule
         earned = 300 * wave;
         api.addScore(earned);
         api.sfx.bonus();
         api.spawnParticles(cx, cy, "#ffd24c", 18);
         api.spawnParticles(cx, cy, "#ffffff", 10);
         spawnFireworkBurst(cx, cy, ["#ffd24c", "#fff5a8", "#ff9f1c"]);
-        api.addPopup(cx, cy - 8, `+${earned} JACKPOT! (${wave}x)`, "#ffd24c");
+        api.addPopup(cx, cy - 8, `+${earned} JACKPOT (${wave}x)`, "#ffd24c");
         maybeSpawnCapsule(cx, cy, wave, true, true);
       } else {
         const comboBonus = fromLaser ? 0 : Math.min(100, (combo - 1) * 10);
@@ -388,9 +388,9 @@ window.LAZY_GAMES.breaker = (function () {
         api.sfx.hit();
         api.spawnParticles(cx, cy, br.c2, 11);
         if (br.kind === "staff") {
-          api.addPopup(cx, cy - 6, `+${earned} STAFF PICK! (${wave}x)`, "#ffd24c");
+          api.addPopup(cx, cy - 6, `+${earned} STAFF PICK (${wave}x)`, "#ffd24c");
         } else if (!fromLaser && combo >= 4) {
-          api.addPopup(cx, cy - 6, `+${earned} x${combo} (${wave}x)!`, "#18e0c8");
+          api.addPopup(cx, cy - 6, `+${earned} x${combo} (${wave}x)`, "#18e0c8");
         } else if (wave >= 2) {
           api.addPopup(cx, cy - 6, `+${earned} (${wave}x)`, br.c1);
         }
@@ -404,7 +404,7 @@ window.LAZY_GAMES.breaker = (function () {
       api.addScore(crackPts);
       api.sfx.step();
       api.spawnParticles(cx, cy, "#fff2a6", 8);
-      api.addPopup(cx, br.y - 4, `CRACKED! +${crackPts} (${wave}x)`, "#ffd24c");
+      api.addPopup(cx, br.y - 4, `CRACKED +${crackPts} (${wave}x)`, "#ffd24c");
     }
   }
 
@@ -641,14 +641,14 @@ window.LAZY_GAMES.breaker = (function () {
       targetPaddleW = BASE_PADDLE_W;
       combo = 0;
       capsules = [];
-      const dead = api.loseLife("TAPE UNSPOOLED!");
+      const dead = api.loseLife("TAPE UNSPOOLED");
       if (!dead) {
         spawnDockedBall(api.getWave());
       }
       return;
     }
 
-    // Check Wave Clear -> Escalating Wave Clear Bonus (+500 * wave) + Starburst Fireworks!
+    // Check Wave Clear -> Escalating Wave Clear Bonus (+500 * wave) + Starburst Fireworks
     if (bricks.length === 0) {
       const clearedWave = api.getWave();
       const waveBonus = 500 * clearedWave;
@@ -657,7 +657,7 @@ window.LAZY_GAMES.breaker = (function () {
       api.setWave(nextWave);
       api.sfx.wave();
       spawnCelebrationFireworks();
-      api.addPopup(api.W / 2, 175, `WAVE ${clearedWave} CLEAR! +${waveBonus} (${nextWave}x NEXT!)`, "#ffd24c");
+      api.addPopup(api.W / 2, 175, `WAVE ${clearedWave} CLEAR +${waveBonus} (${nextWave}x NEXT)`, "#ffd24c");
       api.spawnParticles(api.W / 2, 195, "#ffd24c", 28);
       api.spawnParticles(api.W / 2, 195, "#18e0c8", 20);
       buildWave(nextWave);
@@ -787,7 +787,7 @@ window.LAZY_GAMES.breaker = (function () {
       const isJackpot = br.kind === "jackpot";
       const isCracked = br.maxHp > 1 && br.hp === 1;
 
-      // Golden pulsing outer aura on Special Gold Jackpot Bricks!
+      // Golden pulsing outer aura on Special Gold Jackpot Bricks
       if (isJackpot) {
         const pulse = 0.25 + Math.sin(t * 9 + br.x) * 0.14;
         ctx.fillStyle = `rgba(255, 214, 64, ${pulse})`;
@@ -1030,7 +1030,7 @@ window.LAZY_GAMES.breaker = (function () {
     ctx.fillStyle = "rgba(255,255,255,0.36)";
     ctx.fillRect(x + 14, y + 2, paddleW - 28, 3);
 
-    // Brass Bumpers (Left & Right) + Twin Neon Laser Cannons when LASER is active!
+    // Brass Bumpers (Left & Right) + Twin Neon Laser Cannons when LASER is active
     const bumperW = 14;
     [x, x + paddleW - bumperW].forEach((bx, side) => {
       const bg = ctx.createLinearGradient(bx, y, bx, y + PADDLE_H);
@@ -1145,12 +1145,12 @@ window.LAZY_GAMES.breaker = (function () {
       ctx.fillStyle = `rgba(255, 210, 76, ${alpha})`;
       ctx.font = "bold 14px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("PRESS ACTION / SPACE OR TAP TO LAUNCH SPOOL!", api.W / 2, PADDLE_Y - 38);
+      ctx.fillText("PRESS ACTION / SPACE OR TAP TO LAUNCH SPOOL", api.W / 2, PADDLE_Y - 38);
     } else if (running && laserTimer > 0 && Math.floor(t * 4) % 2 === 0) {
       ctx.fillStyle = "rgba(255, 122, 179, 0.85)";
       ctx.font = "bold 11px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("LASERS ONLINE! PRESS ACTION / SPACE OR TAP TO FIRE!", api.W / 2, PADDLE_Y - 26);
+      ctx.fillText("LASERS ONLINE PRESS ACTION / SPACE OR TAP TO FIRE", api.W / 2, PADDLE_Y - 26);
     }
 
     if (running && waveBannerTimer > 0) {
@@ -1162,7 +1162,7 @@ window.LAZY_GAMES.breaker = (function () {
       ctx.fillStyle = "#ffd24c";
       ctx.font = "bold 16px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(`WAVE ${wave} - ${wave}x SCORE MULTIPLIER!`, api.W / 2, 263);
+      ctx.fillText(`WAVE ${wave} - ${wave}x SCORE MULTIPLIER`, api.W / 2, 263);
     }
   }
 
@@ -1186,7 +1186,7 @@ window.LAZY_GAMES.breaker = (function () {
   }
 
   return {
-    hint: "Desktop: Left/Right + Space (Launch / Twin Lasers) | Mobile/Tablet: Slide canvas to move VHS paddle, Tap or ACTION to Launch / Fire!",
+    hint: "Desktop: Left/Right + Space (Launch / Twin Lasers) | Mobile/Tablet: Slide canvas to move VHS paddle, Tap or ACTION to Launch / Fire",
     init,
     update,
     draw,

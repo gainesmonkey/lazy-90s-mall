@@ -1,6 +1,6 @@
 // TIMBER'S VIDEO TAPPER (16-Bit Arcade Edition) - L.A.Z.Y. Entertainment
 // Desktop: Up/Down (or W/S) to switch aisles, Space/Enter to slide VHS, M to mute music.
-// Mobile/Tablet: Tap LEFT/MIDDLE of any aisle to jump & slide VHS; tap RIGHT side of an aisle to jump & catch returns without throwing!
+// Mobile/Tablet: Tap LEFT/MIDDLE of any aisle to jump & slide VHS; tap RIGHT side of an aisle to jump & catch returns without throwing
 
 (function () {
   const canvas = document.getElementById("tapper-canvas");
@@ -177,7 +177,7 @@
       sfxCoin();
       syncHud();
       closeChangeMachine();
-      addPopup(W / 2, 165, `+${add} QUARTERS LOADED!`, "#4ef2b8");
+      addPopup(W / 2, 165, `+${add} QUARTERS LOADED`, "#4ef2b8");
     });
   });
   const btnCloseChange = document.getElementById("btn-close-change");
@@ -208,7 +208,7 @@
     shakeTimer = 0;
     btnStart.textContent = "Restart (1 Quarter)";
     sfxCoin();
-    addPopup(W / 2, 165, "WAVE 1 - FRIDAY NIGHT RUSH!", "#ffd24c");
+    addPopup(W / 2, 165, "WAVE 1 - FRIDAY NIGHT RUSH", "#ffd24c");
     syncHud();
   }
 
@@ -336,7 +336,7 @@
           customers.splice(hitIdx, 1);
           score += 100;
           waveServed += 1;
-          addPopup(COUNTER_LEFT + 52, LANE_Y[cust.lane] - 28, "+100 RENTED!", "#4ef2b8");
+          addPopup(COUNTER_LEFT + 52, LANE_Y[cust.lane] - 28, "+100 RENTED", "#4ef2b8");
           spawnParticles(COUNTER_LEFT + 22, LANE_Y[cust.lane] - 12, "#ffd24c", 12);
 
           // 70% chance customer slides a return tape back down the counter
@@ -354,7 +354,7 @@
             wave += 1;
             waveServed = 0;
             sfxWave();
-            addPopup(W / 2, 165, `WAVE ${wave} - MORE CUSTOMERS!`, "#ffd24c");
+            addPopup(W / 2, 165, `WAVE ${wave} - MORE CUSTOMERS`, "#ffd24c");
           }
           syncHud();
         }
@@ -364,7 +364,7 @@
       if (t.x < COUNTER_LEFT - 10) {
         outgoingTapes.splice(i, 1);
         spawnParticles(COUNTER_LEFT, LANE_Y[t.lane], "#ff4d6d", 14);
-        loseLife("WASTED VHS SMASHED!");
+        loseLife("WASTED VHS SMASHED");
         return;
       }
     }
@@ -376,12 +376,12 @@
       else c.x += c.speed * dt;
 
       if (c.x >= COUNTER_RIGHT - 18) {
-        loseLife("CUSTOMER REACHED TIMBER!");
+        loseLife("CUSTOMER REACHED TIMBER");
         return;
       }
     }
 
-    // Returning VHS tapes sliding Left -> Right (Catch on right edge!)
+    // Returning VHS tapes sliding Left -> Right (Catch on right edge)
     for (let i = returnTapes.length - 1; i >= 0; i--) {
       const r = returnTapes[i];
       r.x += r.speed * dt;
@@ -401,14 +401,14 @@
           addPopup(
             COUNTER_RIGHT - 36,
             LANE_Y[r.lane] - 32,
-            r.unrewound ? "+150 REWOUND!" : "+50 RETURN CAUGHT!",
+            r.unrewound ? "+150 REWOUND" : "+50 RETURN CAUGHT",
             r.unrewound ? "#ff9f1c" : "#ffd24c"
           );
           syncHud();
         } else if (r.x >= COUNTER_RIGHT + 14) {
           returnTapes.splice(i, 1);
           spawnParticles(COUNTER_RIGHT + 10, LANE_Y[r.lane], "#ff4d6d", 16);
-          loseLife("DROPPED RETURNED VHS!");
+          loseLife("DROPPED RETURNED VHS");
           return;
         }
       }
@@ -523,7 +523,7 @@
           drawSprite(imgs.vhsFresh, t.x, y + 4, 28, false, 0);
         });
 
-      // Returning VHS tapes (Fresh or Flashing Red Un-Rewound!)
+      // Returning VHS tapes (Fresh or Flashing Red Un-Rewound)
       returnTapes
         .filter((r) => r.lane === l)
         .forEach((r) => {
@@ -533,11 +533,11 @@
             ctx.fillStyle = "#ff4d6d";
             ctx.font = "bold 10px Consolas, monospace";
             ctx.textAlign = "center";
-            ctx.fillText("REWIND!", r.x, y - 24);
+            ctx.fillText("REWIND", r.x, y - 24);
           }
         });
 
-      // Draw Canonical TIMBER (flannel chimp!) on the active lane
+      // Draw Canonical TIMBER (flannel chimp) on the active lane
       if (active) {
         const idleBob = Math.sin(clockTime * 6) * 2;
         const lungeX = timberThrowAnim > 0 ? -12 : 0;
@@ -589,7 +589,7 @@
 
       const prompt = quarters > 0
         ? `PRESS START SHIFT (1 QUARTER - ${quarters} LEFT)`
-        : "OUT OF QUARTERS! TAP CHANGE MACHINE BELOW";
+        : "OUT OF QUARTERS TAP CHANGE MACHINE BELOW";
       ctx.fillStyle = "#ff9f1c";
       ctx.font = "bold 16px Consolas, monospace";
       ctx.fillText(prompt, W / 2, 360);
@@ -644,8 +644,8 @@
       }
     }
     timberLane = closest;
-    // Tap on the right dock (near Timber) = jump to catch returns WITHOUT throwing a wasted tape!
-    // Tap anywhere on the counter/left = jump & slide a VHS!
+    // Tap on the right dock (near Timber) = jump to catch returns WITHOUT throwing a wasted tape
+    // Tap anywhere on the counter/left = jump & slide a VHS
     if (x < COUNTER_RIGHT - 40) {
       slideVhs();
     } else {

@@ -355,7 +355,7 @@ window.LAZY_GAMES.aislerunner = (function () {
           comboCount = 0;
           timberTrail = [];
           api.sfx.bonus();
-          api.addPopup(tileCenterX(tc), tileCenterY(tr) - 18, "JOLT COLA POWER!", "#4ef2b8");
+          api.addPopup(tileCenterX(tc), tileCenterY(tr) - 18, "JOLT COLA POWER", "#4ef2b8");
           api.spawnParticles(tileCenterX(tc), tileCenterY(tr), "#4ef2b8", 18);
           api.spawnParticles(tileCenterX(tc), tileCenterY(tr), "#ffd24c", 8);
           // Reverse roaming customers immediately
@@ -370,7 +370,7 @@ window.LAZY_GAMES.aislerunner = (function () {
     if (!bonusSpawned && dotsLeft <= Math.floor(totalDots * 0.5)) {
       bonusSpawned = true;
       bonusVhs = { x: tileCenterX(9), y: tileCenterY(7), timer: 11.0 };
-      api.addPopup(tileCenterX(9), tileCenterY(7) - 24, "BONUS VHS DROPPED!", "#ff9f1c");
+      api.addPopup(tileCenterX(9), tileCenterY(7) - 24, "BONUS VHS DROPPED", "#ff9f1c");
     }
 
     if (bonusVhs) {
@@ -378,7 +378,7 @@ window.LAZY_GAMES.aislerunner = (function () {
       if (Math.hypot(timber.x - bonusVhs.x, timber.y - bonusVhs.y) < 22) {
         api.addScore(300);
         api.sfx.wave();
-        api.addPopup(bonusVhs.x, bonusVhs.y - 20, "+300 BONUS VHS!", "#ffd24c");
+        api.addPopup(bonusVhs.x, bonusVhs.y - 20, "+300 BONUS VHS", "#ffd24c");
         api.spawnParticles(bonusVhs.x, bonusVhs.y, "#ffd24c", 18);
         bonusVhs = null;
       } else if (bonusVhs.timer <= 0) {
@@ -386,12 +386,12 @@ window.LAZY_GAMES.aislerunner = (function () {
       }
     }
 
-    // Wave cleared!
+    // Wave cleared
     if (dotsLeft <= 0 && waveClearTimer <= 0) {
       waveClearTimer = 1.4;
       api.addScore(500);
       api.sfx.wave();
-      api.addPopup(api.W / 2, 220, "AISLES CLEARED! +500", "#ffd24c");
+      api.addPopup(api.W / 2, 220, "AISLES CLEARED +500", "#ffd24c");
       api.spawnParticles(api.W / 2, 220, "#18e0c8", 24);
     }
   }
@@ -547,12 +547,12 @@ window.LAZY_GAMES.aislerunner = (function () {
           const pts = 200 * comboCount;
           api.addScore(pts);
           api.sfx.bonus();
-          api.addPopup(c.x, c.y - 22, `+${pts} LATE FEE PAID!`, "#4ef2b8");
+          api.addPopup(c.x, c.y - 22, `+${pts} LATE FEE PAID`, "#4ef2b8");
           api.spawnParticles(c.x, c.y, "#38bdf8", 18);
           c.state = "returning";
         } else {
           api.spawnParticles(timber.x, timber.y, "#ff4d6d", 18);
-          const dead = api.loseLife("CAUGHT BY LATE CUSTOMER!");
+          const dead = api.loseLife("CAUGHT BY LATE CUSTOMER");
           if (!dead) resetPositions(api.getWave());
           return;
         }
@@ -886,7 +886,7 @@ window.LAZY_GAMES.aislerunner = (function () {
   }
 
   function drawQuarter(ctx, cx, cy, t, col, row) {
-    // 32-bit Fluffy Buttered Movie Popcorn Kernel!
+    // 32-bit Fluffy Buttered Movie Popcorn Kernel
     const bob = Math.sin(t * 3.6 + col * 0.65 + row * 0.8) * 1.1;
     const py = cy + bob;
 
@@ -1006,14 +1006,14 @@ window.LAZY_GAMES.aislerunner = (function () {
 
       ctx.fillStyle = blink ? "#ffd24c" : "#4ef2b8";
       ctx.font = "bold 11px Consolas, monospace";
-      ctx.fillText("JOLT COLA RUSH - TAG CUSTOMERS!", 380, 38);
+      ctx.fillText("JOLT COLA RUSH - TAG CUSTOMERS", 380, 38);
     } else {
       ctx.fillStyle = "#18e0c8";
       ctx.font = "bold 13px Consolas, monospace";
       ctx.fillText(`AISLE WAVE ${api.getWave()}`, 380, 22);
       ctx.fillStyle = "#f9a8d4";
       ctx.font = "11px Consolas, monospace";
-      ctx.fillText("GRAB CORNER JOLT COLA TO TAG!", 380, 37);
+      ctx.fillText("GRAB CORNER JOLT COLA TO TAG", 380, 37);
     }
 
     // Right panel: Warp & Combo Badge
@@ -1208,7 +1208,7 @@ window.LAZY_GAMES.aislerunner = (function () {
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Crisp "TAG!" panic badge + exclamation sparks
+        // Crisp "TAG" panic badge + exclamation sparks
         ctx.fillStyle = "#081024";
         ctx.fillRect(c.x - 15, c.y - 28 + lift, 30, 11);
         ctx.strokeStyle = frightBlink ? "#ffd24c" : "#38bdf8";
@@ -1217,7 +1217,7 @@ window.LAZY_GAMES.aislerunner = (function () {
         ctx.fillStyle = frightBlink ? "#ffd24c" : "#ffffff";
         ctx.font = "bold 9px Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillText("TAG!", c.x, c.y - 19 + lift);
+        ctx.fillText("TAG", c.x, c.y - 19 + lift);
         ctx.restore();
       }
     });
@@ -1304,7 +1304,7 @@ window.LAZY_GAMES.aislerunner = (function () {
       else if (timber.dir === "up") dirTilt = (timber.facingLeft ? 0.09 : -0.09) + strideSin * 0.06;
       else if (timber.dir === "down") dirTilt = (timber.facingLeft ? -0.09 : 0.09) + strideSin * 0.06;
 
-      // timber.png naturally faces LEFT, so flipX = !timber.facingLeft faces right cleanly
+      // timber.png naturally faces LEFT, so flipX = timber.facingLeft faces right cleanly
       drawSpriteAnimated(
         ctx,
         api.imgs.timber,
@@ -1343,7 +1343,7 @@ window.LAZY_GAMES.aislerunner = (function () {
       ctx.fillStyle = "#ffd24c";
       ctx.font = "bold 18px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("AISLE RUN READY!", api.W / 2, 239);
+      ctx.fillText("AISLE RUN READY", api.W / 2, 239);
     }
   }
 
@@ -1367,7 +1367,7 @@ window.LAZY_GAMES.aislerunner = (function () {
   }
 
   return {
-    hint: "Desktop: Arrow Keys / WASD | Mobile/Tablet: D-Pad or Tap Direction to steer Timber through the aisles!",
+    hint: "Desktop: Arrow Keys / WASD | Mobile/Tablet: D-Pad or Tap Direction to steer Timber through the aisles",
     init,
     update,
     draw,

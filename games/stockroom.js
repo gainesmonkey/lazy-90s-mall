@@ -1,6 +1,6 @@
 // CABINET #02: STOCKROOM SHELF CLIMB (16-Bit Donkey Kong Tribute)
 // Climb multi-tier steel stockroom girders and yellow ladders to grab the glowing Golden VHS New Release
-// while dodging rolling VHS reels tossed by the Angry Mall Manager!
+// while dodging rolling VHS reels tossed by the Angry Mall Manager
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -11,7 +11,7 @@ window.LAZY_GAMES.stockroom = (function () {
   const JUMP_VEL = -305;
 
   // 6 Platforms: 0 (Ground) -> 1 -> 2 -> 3 -> 4 (Manager) -> 5 (Goal Shelf)
-  // Slopes match reel roll directions cleanly!
+  // Slopes match reel roll directions cleanly
   const FLOORS = [
     { x1: 34, x2: 726, y1: 440, y2: 430, rollDir: -1 }, // 0: Ground (rolls left to Rewind Bin)
     { x1: 56, x2: 668, y1: 350, y2: 366, rollDir: 1 },  // 1: Rolls right
@@ -265,7 +265,7 @@ window.LAZY_GAMES.stockroom = (function () {
           player.vy += GRAVITY * dt;
           player.y += player.vy * dt;
 
-          // Land ONLY on current floor or lower girders (classic Donkey Kong: ladders are the only way UP!)
+          // Land ONLY on current floor or lower girders (classic Donkey Kong: ladders are the only way UP)
           if (player.vy >= 0) {
             for (let fi = player.floor; fi >= 0; fi--) {
               const f = FLOORS[fi];
@@ -377,7 +377,7 @@ window.LAZY_GAMES.stockroom = (function () {
         }
       }
 
-      // Jump-over bonus check!
+      // Jump-over bonus check
       if (
         !r.jumpedOver &&
         !player.grounded &&
@@ -390,7 +390,7 @@ window.LAZY_GAMES.stockroom = (function () {
         r.jumpedOver = true;
         api.addScore(100);
         api.sfx.bonus();
-        api.addPopup(player.x, player.y - 44, "+100 JUMP OVER!", "#ffd24c");
+        api.addPopup(player.x, player.y - 44, "+100 JUMP OVER", "#ffd24c");
         api.spawnParticles(player.x, player.y - 12, "#ffd24c", 10);
       }
 
@@ -405,7 +405,7 @@ window.LAZY_GAMES.stockroom = (function () {
           resetPlayer();
           managerTimer = 1.25;
           api.spawnParticles(px, py, "#ff4d6d", 16);
-          api.loseLife("BONKED BY VHS REEL!");
+          api.loseLife("BONKED BY VHS REEL");
           return;
         }
       }
@@ -419,7 +419,7 @@ window.LAZY_GAMES.stockroom = (function () {
         bonusItem.active = false;
         api.addScore(200);
         api.sfx.bonus();
-        api.addPopup(bonusItem.x, bonusItem.y - 16, "+200 FREE RENTAL!", "#4ef2b8");
+        api.addPopup(bonusItem.x, bonusItem.y - 16, "+200 FREE RENTAL", "#4ef2b8");
         api.spawnParticles(bonusItem.x, bonusItem.y, "#4ef2b8", 14);
       }
     }
@@ -429,7 +429,7 @@ window.LAZY_GAMES.stockroom = (function () {
       reels = [];
       resetPlayer();
       managerTimer = 1.2;
-      api.loseLife("CAUGHT BY THE MANAGER!");
+      api.loseLife("CAUGHT BY THE MANAGER");
       return;
     }
 
@@ -440,7 +440,7 @@ window.LAZY_GAMES.stockroom = (function () {
       api.addScore(pts);
       api.setWave(w + 1);
       api.sfx.wave();
-      api.addPopup(GOAL_X, 54, `+${pts} GOLDEN VHS! WAVE ${w + 1}`, "#ffd24c");
+      api.addPopup(GOAL_X, 54, `+${pts} GOLDEN VHS WAVE ${w + 1}`, "#ffd24c");
       api.spawnParticles(GOAL_X, 60, "#ffd24c", 26);
       api.spawnParticles(GOAL_X, 60, "#18e0c8", 16);
       reels = [];
@@ -710,7 +710,7 @@ window.LAZY_GAMES.stockroom = (function () {
     ctx.fillStyle = "#ff4d6d";
     ctx.font = "bold 9px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(managerThrowAnim > 0 ? "HEY!!" : "MGR", MANAGER_X, manY - 56);
+    ctx.fillText(managerThrowAnim > 0 ? "HEY" : "MGR", MANAGER_X, manY - 56);
 
     // Rolling VHS Reels
     reels.forEach((r) => {
@@ -759,7 +759,7 @@ window.LAZY_GAMES.stockroom = (function () {
     ctx.fillStyle = "#ffd24c";
     ctx.font = "bold 11px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(`WAVE ${api.getWave()} - GRAB TOP VHS!`, api.W - 101, 28);
+    ctx.fillText(`WAVE ${api.getWave()} - GRAB TOP VHS`, api.W - 101, 28);
   }
 
   function onKeyDown(key, api) {
@@ -776,7 +776,7 @@ window.LAZY_GAMES.stockroom = (function () {
     if (!player) return;
     const dx = x - player.x;
     const dy = y - (player.y - 22);
-    // Tap clearly above Timber -> climb if near ladder, otherwise jump!
+    // Tap clearly above Timber -> climb if near ladder, otherwise jump
     if (dy < -42 && Math.abs(dx) < 95) {
       const ladIdx = findNearbyLadder(player.x, player.y, -1);
       if (ladIdx !== -1 || player.climbing) {
@@ -802,7 +802,7 @@ window.LAZY_GAMES.stockroom = (function () {
   }
 
   return {
-    hint: "Desktop: Arrows/WASD Climb & Walk + Space Jump | Mobile: D-Pad + ACTION or Tap Left/Right/Above Timber!",
+    hint: "Desktop: Arrows/WASD Climb & Walk + Space Jump | Mobile: D-Pad + ACTION or Tap Left/Right/Above Timber",
     init,
     update,
     draw,

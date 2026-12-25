@@ -53,10 +53,10 @@ window.LAZY_GAMES.tapper = (function () {
     customers.push({
       lane,
       kind,
-      x: DOOR_X, // ALWAYS starts strictly at the left doorway!
+      x: DOOR_X, // ALWAYS starts strictly at the left doorway
       speed: 40 + api.getWave() * 7 + Math.random() * 12,
       bobOffset: Math.random() * Math.PI * 2,
-      served: false, // Once served by a VHS, smoothly slides ALL the way out the left door!
+      served: false, // Once served by a VHS, smoothly slides ALL the way out the left door
     });
   }
 
@@ -90,14 +90,14 @@ window.LAZY_GAMES.tapper = (function () {
       if (hitIdx !== -1) {
         const cust = customers[hitIdx];
         outgoingTapes.splice(i, 1);
-        cust.served = true; // Smoothly slides out the left door with their VHS - never teleports or regenerates mid-aisle!
+        cust.served = true; // Smoothly slides out the left door with their VHS - never teleports or regenerates mid-aisle
         api.sfx.hit();
         api.spawnParticles(cust.x + 12, LANE_Y[cust.lane] - 10, "#18e0c8", 10);
-        api.addPopup(cust.x, LANE_Y[cust.lane] - 32, "GOT IT!", "#4ef2b8");
+        api.addPopup(cust.x, LANE_Y[cust.lane] - 32, "GOT IT", "#4ef2b8");
         continue;
       }
 
-      // Forgiving empty-lane miss: bounce off door & lose 25 pts (no cheap instant death!)
+      // Forgiving empty-lane miss: bounce off door & lose 25 pts (no cheap instant death)
       if (t.x < COUNTER_LEFT - 4) {
         outgoingTapes.splice(i, 1);
         api.addScore(-25);
@@ -106,7 +106,7 @@ window.LAZY_GAMES.tapper = (function () {
       }
     }
 
-    // Customers marching Left -> Right from doorway (or sliding smoothly out left door once served!)
+    // Customers marching Left -> Right from doorway (or sliding smoothly out left door once served)
     for (let i = customers.length - 1; i >= 0; i--) {
       const c = customers[i];
       if (c.served) {
@@ -115,7 +115,7 @@ window.LAZY_GAMES.tapper = (function () {
           customers.splice(i, 1);
           api.addScore(100);
           waveServed += 1;
-          api.addPopup(COUNTER_LEFT + 54, LANE_Y[c.lane] - 28, "+100 RENTED!", "#4ef2b8");
+          api.addPopup(COUNTER_LEFT + 54, LANE_Y[c.lane] - 28, "+100 RENTED", "#4ef2b8");
           api.spawnParticles(COUNTER_LEFT + 22, LANE_Y[c.lane] - 12, "#ffd24c", 12);
 
           if (Math.random() < 0.72) {
@@ -131,7 +131,7 @@ window.LAZY_GAMES.tapper = (function () {
             api.setWave(api.getWave() + 1);
             waveServed = 0;
             api.sfx.wave();
-            api.addPopup(api.W / 2, 165, `WAVE ${api.getWave()} - FRIDAY RUSH!`, "#ffd24c");
+            api.addPopup(api.W / 2, 165, `WAVE ${api.getWave()} - FRIDAY RUSH`, "#ffd24c");
           }
         }
         continue;
@@ -143,7 +143,7 @@ window.LAZY_GAMES.tapper = (function () {
         outgoingTapes = [];
         returnTapes = [];
         spawnTimer = 1.0;
-        api.loseLife("CUSTOMER REACHED TIMBER!");
+        api.loseLife("CUSTOMER REACHED TIMBER");
         return;
       }
     }
@@ -159,14 +159,14 @@ window.LAZY_GAMES.tapper = (function () {
         api.addScore(pts);
         api.sfx.bonus();
         api.spawnParticles(COUNTER_RIGHT, LANE_Y[r.lane] - 8, r.unrewound ? "#ff9f1c" : "#ffd24c", r.unrewound ? 16 : 9);
-        api.addPopup(COUNTER_RIGHT - 36, LANE_Y[r.lane] - 32, r.unrewound ? "+150 REWOUND!" : "+50 CAUGHT!", r.unrewound ? "#ff9f1c" : "#ffd24c");
+        api.addPopup(COUNTER_RIGHT - 36, LANE_Y[r.lane] - 32, r.unrewound ? "+150 REWOUND" : "+50 CAUGHT", r.unrewound ? "#ff9f1c" : "#ffd24c");
       } else if (r.x > COUNTER_RIGHT + 20) {
         returnTapes.splice(i, 1);
         customers = [];
         outgoingTapes = [];
         returnTapes = [];
         spawnTimer = 1.0;
-        api.loseLife("DROPPED RETURNED VHS!");
+        api.loseLife("DROPPED RETURNED VHS");
         return;
       }
     }
@@ -222,7 +222,7 @@ window.LAZY_GAMES.tapper = (function () {
       ctx.lineWidth = 2;
       ctx.strokeRect(COUNTER_LEFT, y - 2, COUNTER_RIGHT - COUNTER_LEFT, 22);
 
-      // Customers (clipped smoothly so they emerge right out of the doorway!)
+      // Customers (clipped smoothly so they emerge right out of the doorway)
       customers.filter((c) => c.lane === l).forEach((c) => {
         const bob = Math.sin(t * 11 + c.bobOffset) * 2.5;
         const tilt = c.served ? -0.22 : 0;
@@ -253,7 +253,7 @@ window.LAZY_GAMES.tapper = (function () {
           ctx.fillStyle = "#ff4d6d";
           ctx.font = "bold 10px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("REWIND!", r.x, y - 24);
+          ctx.fillText("REWIND", r.x, y - 24);
         }
       });
 
@@ -296,7 +296,7 @@ window.LAZY_GAMES.tapper = (function () {
   }
 
   return {
-    hint: "Desktop: Up/Down + Space | Mobile/Tablet: Tap counter to slide VHS, or tap Timber's right dock to catch!",
+    hint: "Desktop: Up/Down + Space | Mobile/Tablet: Tap counter to slide VHS, or tap Timber's right dock to catch",
     init,
     update,
     draw,

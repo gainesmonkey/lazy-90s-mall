@@ -1,7 +1,7 @@
 // CABINET #10: Y2K BUG DEFENSE (32-Bit Neo Geo / Capcom Missile Command Tribute)
 // Dec 31 1999 starry midnight skyline rooftop with 6 beige 1994 CRT desktops (crtPc)
-// and Nintendo-style button-mashing Timber operating the central Patch Server Console & Turret!
-// Desktop: Click sky or aim crosshair with Arrows/WASD + Space | Mobile/Tablet: Tap anywhere in the sky!
+// and Nintendo-style button-mashing Timber operating the central Patch Server Console & Turret
+// Desktop: Click sky or aim crosshair with Arrows/WASD + Space | Mobile/Tablet: Tap anywhere in the sky
 
 window.LAZY_GAMES = window.LAZY_GAMES || {};
 
@@ -143,7 +143,7 @@ window.LAZY_GAMES.y2k = (function () {
     fireCooldown = 0.12;
     ammo -= 1;
 
-    // Trigger Nintendo-style button-mashing animation on the retro console!
+    // Trigger Nintendo-style button-mashing animation on the retro console
     mashTimer = MASH_DUR;
     mashCount += 1;
     const sectorBtn = clampedX < 280 ? 0 : (clampedX <= 480 ? 1 : 2);
@@ -243,12 +243,12 @@ window.LAZY_GAMES.y2k = (function () {
     const remaining = aliveCrtList().length;
     if (remaining === 4 || remaining === 2 || remaining === 0) {
       const msg = remaining === 0
-        ? "ALL 6 CRTs HIT BY Y2K!"
-        : `CRT #${crt.id} CRASHED! (${remaining} LEFT)`;
+        ? "ALL 6 CRTs HIT BY Y2K"
+        : `CRT #${crt.id} CRASHED (${remaining} LEFT)`;
       api.loseLife(msg);
     } else {
       api.sfx.miss();
-      api.addPopup(crt.x, crt.y - 46, `CRT #${crt.id} Y2K CRASH!`, "#ff4d6d");
+      api.addPopup(crt.x, crt.y - 46, `CRT #${crt.id} Y2K CRASH`, "#ff4d6d");
     }
   }
 
@@ -308,7 +308,7 @@ window.LAZY_GAMES.y2k = (function () {
           const deadCrt = crts.find((c) => !c.alive);
           if (deadCrt) {
             deadCrt.alive = true;
-            api.addPopup(deadCrt.x, deadCrt.y - 46, `CRT #${deadCrt.id} REBUILT!`, "#4ef2b8");
+            api.addPopup(deadCrt.x, deadCrt.y - 46, `CRT #${deadCrt.id} REBUILT`, "#4ef2b8");
             api.setLives(Math.min(3, Math.ceil(aliveCrtList().length / 2)));
           }
         }
@@ -396,10 +396,10 @@ window.LAZY_GAMES.y2k = (function () {
 
           if (bl.kills >= 3) {
             api.sfx.bonus();
-            api.addPopup(bug.x, bug.y - 16, `MEGA PATCH! +${pts}`, "#ffd24c");
+            api.addPopup(bug.x, bug.y - 16, `MEGA PATCH +${pts}`, "#ffd24c");
           } else if (bl.kills === 2) {
             api.sfx.bonus();
-            api.addPopup(bug.x, bug.y - 16, `DOUBLE PATCH! +${pts}`, "#4ef2b8");
+            api.addPopup(bug.x, bug.y - 16, `DOUBLE PATCH +${pts}`, "#4ef2b8");
           } else {
             api.sfx.hit();
             api.addPopup(bug.x, bug.y - 14, `+${pts} PATCHED`, "#18e0c8");
@@ -412,7 +412,7 @@ window.LAZY_GAMES.y2k = (function () {
         api.addScore(250);
         ammo = Math.min(maxAmmo, ammo + 4);
         api.sfx.bonus();
-        api.addPopup(ufo.x, ufo.y - 18, "+250 +4 PATCHES!", "#ffd24c");
+        api.addPopup(ufo.x, ufo.y - 18, "+250 +4 PATCHES", "#ffd24c");
         api.spawnParticles(ufo.x, ufo.y, "#ffd24c", 18);
         spawnBlast(ufo.x, ufo.y, 44, true);
         ufo = null;
@@ -469,7 +469,7 @@ window.LAZY_GAMES.y2k = (function () {
         const total = crtBonus + ammoBonus;
         api.addScore(total);
         api.sfx.wave();
-        api.addPopup(api.W / 2, 195, `WAVE ${wave} DEFENDED! +${total}`, "#ffd24c");
+        api.addPopup(api.W / 2, 195, `WAVE ${wave} DEFENDED +${total}`, "#ffd24c");
         api.addPopup(api.W / 2, 224, `${aliveCount} CRTs SAVED (+${crtBonus}) | +${ammoBonus} AMMO`, "#4ef2b8");
         waveClearTimer = 1.9;
       }
@@ -735,7 +735,7 @@ window.LAZY_GAMES.y2k = (function () {
   }
 
   function drawTimberConsoleArm(ctx, shoulderX, shoulderY, pawX, pawY, isSlamming) {
-    // Articulated 2-segment Nintendo arcade arm (shoulder -> bent elbow -> furry forearm -> mashing paw!)
+    // Articulated 2-segment Nintendo arcade arm (shoulder -> bent elbow -> furry forearm -> mashing paw)
     const elbowX = (shoulderX + pawX) * 0.5 + 1;
     const elbowY = Math.min(shoulderY, pawY) - (isSlamming ? 4.5 : 2.5);
 
@@ -772,7 +772,7 @@ window.LAZY_GAMES.y2k = (function () {
     // Red-and-navy plaid flannel rolled cuff at Timber's shoulder
     drawConsolePlaidCuff(ctx, shoulderX - 3, shoulderY - 4, 7, 7);
 
-    // Animated chimpanzee paw mashing/pushing down onto the glowing console button!
+    // Animated chimpanzee paw mashing/pushing down onto the glowing console button
     ctx.fillStyle = "#140a05";
     ctx.fillRect(pawX - 4, pawY - 4, 9, 8);
     ctx.fillStyle = "#df9766";
@@ -824,7 +824,7 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.fillStyle = cabGrad;
     ctx.fillRect(cx + 2, cy + 12, cw - 4, ch - 12);
 
-    // Gleaming Slanted Control Deck (trapezoid angled toward Timber!)
+    // Gleaming Slanted Control Deck (trapezoid angled toward Timber)
     const deckGrad = ctx.createLinearGradient(cx, cy, cx, cy + 13);
     deckGrad.addColorStop(0, "#94a3b8");
     deckGrad.addColorStop(0.3, "#334155");
@@ -867,7 +867,7 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.fillRect(cx + 6, cy + 25, cw - 12, 1.5);
     ctx.fillRect(cx + 6, cy + 28, cw - 12, 1.5);
 
-    // 3 Chunky Blinking Retro Arcade Buttons: RED, GREEN, YELLOW!
+    // 3 Chunky Blinking Retro Arcade Buttons: RED, GREEN, YELLOW
     const blinkCycle = Math.floor(t * 6);
     for (let i = 0; i < CONSOLE_BUTTONS.length; i++) {
       const btn = CONSOLE_BUTTONS[i];
@@ -909,7 +909,7 @@ window.LAZY_GAMES.y2k = (function () {
       ctx.fillRect(btn.x - 2, btn.y - 5.2 + pressDrop, 2.2, 1.4);
     }
 
-    // Pressed button bright light flare + crisp pixel starburst!
+    // Pressed button bright light flare + crisp pixel starburst
     if (isPressing && mashStrength > 0.05) {
       const btn = CONSOLE_BUTTONS[activeBtnIdx];
       const fx = btn.x;
@@ -982,7 +982,7 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(22 - kickPx, -2, 6, 4);
 
-    // Muzzle flash star burst on firing!
+    // Muzzle flash star burst on firing
     if (muzzleFlash > 0) {
       const fScale = muzzleFlash / 0.11;
       const mGrad = ctx.createRadialGradient(30, 0, 2, 30, 0, 20 * fScale);
@@ -1018,7 +1018,7 @@ window.LAZY_GAMES.y2k = (function () {
     ctx.arc(lensX, lensY, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Central Patch Server Armored Rack Pedestal (clean gap beside retro console!)
+    // Central Patch Server Armored Rack Pedestal (clean gap beside retro console)
     const rackX = TURRET_X - 20;
     const rackY = TURRET_Y - 5;
     const rackW = 64;
@@ -1079,11 +1079,11 @@ window.LAZY_GAMES.y2k = (function () {
     const mashStrength = isPressPhase ? Math.sin((mashProg / 0.56) * Math.PI) : 0;
     const lookUpPhase = isMashing && mashProg >= 0.45 ? Math.sin(((mashProg - 0.45) / 0.55) * Math.PI) : 0;
 
-    // Lively 2-frame Nintendo idle toe-tap & sky-scanning rhythm between shots!
-    const idleFrame = Math.floor(t * 4.8) % 2; // Crisp 2-frame toggle!
+    // Lively 2-frame Nintendo idle toe-tap & sky-scanning rhythm between shots
+    const idleFrame = Math.floor(t * 4.8) % 2; // Crisp 2-frame toggle
     const scanFrame = Math.floor(t * 2.1) % 2;
 
-    // Track active explosion or last targeted sky coordinates for energetic upward head bob!
+    // Track active explosion or last targeted sky coordinates for energetic upward head bob
     let watchX = lastTargetX;
     let watchY = lastTargetY;
     if (blasts.length > 0) {
@@ -1102,14 +1102,14 @@ window.LAZY_GAMES.y2k = (function () {
 
     if (isMashing) {
       if (isPressPhase) {
-        // Frame A (Slam): Lean eagerly forward onto the glowing retro console buttons!
+        // Frame A (Slam): Lean eagerly forward onto the glowing retro console buttons
         timberX += 5.5 * mashStrength;
         timberBottomY += 2.2 * mashStrength;
         scaleX = 1 + 0.1 * mashStrength;
         scaleY = 1 - 0.085 * mashStrength;
         leanTilt = 0.15 * mashStrength;
       } else {
-        // Frame B (Sky Look-Up): Energetic head bob popping up to watch the targeted sky explosion!
+        // Frame B (Sky Look-Up): Energetic head bob popping up to watch the targeted sky explosion
         timberX -= 2.0 * lookUpPhase;
         timberBottomY -= 5.2 * lookUpPhase;
         scaleX = 1 - 0.055 * lookUpPhase;
@@ -1124,7 +1124,7 @@ window.LAZY_GAMES.y2k = (function () {
       scaleX = 0.98;
       scaleY = 1.03;
     } else {
-      // Crisp 2-frame Nintendo idle toe-tap & scanning head movement!
+      // Crisp 2-frame Nintendo idle toe-tap & scanning head movement
       timberBottomY += idleFrame === 1 ? -2.2 : 0.4;
       scaleX = idleFrame === 1 ? 0.97 : 1.03;
       scaleY = idleFrame === 1 ? 1.03 : 0.97;
@@ -1132,7 +1132,7 @@ window.LAZY_GAMES.y2k = (function () {
       leanTilt = (scanFrame === 0 ? -0.055 : 0.045) + aimScan;
     }
 
-    // Idle toe-tap kinetic tick right by Timber's tapping foot on rooftop deck!
+    // Idle toe-tap kinetic tick right by Timber's tapping foot on rooftop deck
     if (!isMashing && idleFrame === 1) {
       ctx.save();
       ctx.strokeStyle = "rgba(78, 242, 184, 0.72)";
@@ -1160,7 +1160,7 @@ window.LAZY_GAMES.y2k = (function () {
       1
     );
 
-    // Energetic sky-watch excitement glints by Timber's head as he bobs to watch the explosion!
+    // Energetic sky-watch excitement glints by Timber's head as he bobs to watch the explosion
     if (isMashing && lookUpPhase > 0.25) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, lookUpPhase * 1.3);
@@ -1179,10 +1179,10 @@ window.LAZY_GAMES.y2k = (function () {
       ctx.restore();
     }
 
-    // Gleaming Retro Arcade / Server Control Console right in front of Timber!
+    // Gleaming Retro Arcade / Server Control Console right in front of Timber
     drawRetroControlConsole(ctx, t, mashButtonIdx, isPressPhase, mashStrength);
 
-    // Animated Chimpanzee Paw reaching onto the flashing button (or hovering eagerly when idle!)
+    // Animated Chimpanzee Paw reaching onto the flashing button (or hovering eagerly when idle)
     const activeBtn = CONSOLE_BUTTONS[mashButtonIdx];
     const idleBtn = CONSOLE_BUTTONS[idleFrame % CONSOLE_BUTTONS.length];
     const shoulderX = timberX + 6;
@@ -1191,7 +1191,7 @@ window.LAZY_GAMES.y2k = (function () {
     let pawX;
     let pawY;
     if (isPressPhase) {
-      // Slam directly onto the pressed glowing button!
+      // Slam directly onto the pressed glowing button
       pawX = activeBtn.x;
       pawY = activeBtn.y - 4 + mashStrength * 3.5;
     } else if (isMashing) {
@@ -1199,7 +1199,7 @@ window.LAZY_GAMES.y2k = (function () {
       pawX = activeBtn.x - 2;
       pawY = activeBtn.y - 10 - lookUpPhase * 3.5;
     } else {
-      // 2-frame poised hover right above the blinking console buttons ready to mash!
+      // 2-frame poised hover right above the blinking console buttons ready to mash
       pawX = idleBtn.x - 1;
       pawY = idleBtn.y - (idleFrame === 1 ? 9 : 6.5);
     }
@@ -1456,7 +1456,7 @@ window.LAZY_GAMES.y2k = (function () {
 
   function drawPlasmaBlasts(ctx, t) {
     // Gorgeous multi-layered 32-bit expanding plasma blast spheres:
-    // white-hot core -> cyan/magenta/gold shockwave ring -> glowing embers!
+    // white-hot core -> cyan/magenta/gold shockwave ring -> glowing embers
     blasts.forEach((bl) => {
       const r = Math.max(4, bl.r);
       const shrinkFade = bl.phase === "shrink" ? Math.max(0.15, bl.r / bl.maxR) : 1;
@@ -1662,7 +1662,7 @@ window.LAZY_GAMES.y2k = (function () {
       ctx.fillStyle = "#ffd24c";
       ctx.font = "bold 16px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(`WAVE ${api.getWave()} - STOP THE Y2K BUGS!`, api.W / 2, 174);
+      ctx.fillText(`WAVE ${api.getWave()} - STOP THE Y2K BUGS`, api.W / 2, 174);
     }
   }
 
@@ -1677,7 +1677,7 @@ window.LAZY_GAMES.y2k = (function () {
   }
 
   return {
-    hint: "Desktop: Click Sky or Aim with Arrows + Space | Mobile/Tablet: Tap Anywhere in the Sky to Launch Patch Bursts!",
+    hint: "Desktop: Click Sky or Aim with Arrows + Space | Mobile/Tablet: Tap Anywhere in the Sky to Launch Patch Bursts",
     init,
     update,
     draw,
